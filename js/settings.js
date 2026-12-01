@@ -9,7 +9,8 @@
     {id:'hacker',group:'areas',label:'Hackerské doupě',description:'Počítač útočníka, podvodný e-mail a server s falešnou knihovnou.',requires:['mail'],regions:['hacker','phish']},
     {id:'printer',group:'services',label:'Tiskárna',description:'Místní tisk z dokumentu na notebooku.',nodes:['printer']},
     {id:'dns',group:'services',label:'DNS server',description:'Překlad názvů webů na IP adresy. Bez rozšíření se tento krok vynechá.',nodes:['dns']},
-    {id:'tls',group:'services',label:'Šifrování komunikace (TLS)',description:'Šifrovaný web, e-mail a správa podvodného serveru. Bez této volby je obsah těchto přenosů čitelný. VPN má vlastní šifrování.'},
+    {id:'https',group:'services',label:'HTTPS – šifrovaný přenos',description:'Šifrovaný web, pošta a správa webu. Navázání zabezpečeného spojení se předpokládá hotové.'},
+    {id:'tls',group:'services',label:'Navázání zabezpečeného spojení (TLS)',description:'Zobrazí úvodní komunikaci HTTPS: ClientHello, odpověď serveru s certifikátem, jeho ověření a dokončení spojení.',requires:['https']},
     {id:'cookies',group:'services',label:'Cookies',description:'Rozpoznání prohlížeče, záznamy návštěv a cookies přihlašovacích relací.'},
     {id:'wifi',group:'services',label:'Wi-Fi v domácnostech',description:'Bezdrátové připojení na Lipové, u Matěje a na chatě. Platí pro zapnuté domácnosti.',nodes:['ap','friend-ap','cabin-ap']},
     {id:'connection-timing',group:'services',label:'Šířka pásma a Latence',description:'Volby šířky pásma a latence v Podrobnostech připojení na počítačích a telefonu. Umožní porovnat rozestupy paketů a zdržení přenosu.'},
@@ -46,6 +47,8 @@
     toggle(id,on) {
       if(!featureById.has(id)||!on&&this.requiredBy(id).length)return this;
       const selected=new Set(this.selected);on?selected.add(id):selected.delete(id);
+      // Hiding handshake details keeps the encrypted mode enabled.
+      if(id==='tls'&&(on||this.has('tls')))selected.add('https');
       return new LabSettings({features:[...selected],details:this.details});
     }
     sameNetwork(other) {return this.details.nat===other.details.nat&&FEATURES.every(f=>this.has(f.id)===other.has(f.id));}

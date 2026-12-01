@@ -20,7 +20,7 @@
     accepts(type){return type==='phish-results';}
     validate(type,payload){return type==='phish-results'&&payload.device==='hacker';}
     start(){
-      const s=this.sim;this.tls=this.net.featureEnabled('tls')?new globalThis.InternetLab.ModelTLS(s.run,s.clientId()):null;if(this.tls)this.tls.ready=true;
+      const s=this.sim;this.tls=this.net.featureEnabled('https')?new globalThis.InternetLab.ModelTLS(s.run,s.clientId()):null;if(this.tls)this.tls.ready=true;
       Object.assign(this.state.hacker,{state:'loading',notice:'Připravuje se dotaz na záznamy podvodného serveru.'});
       s.next([{kind:'phishing-prepare',node:s.clientId(),title:'Útočník načítá záznamy podvodného webu',description:'Přenos spusť krokováním nebo přehráním.'}]);
     }

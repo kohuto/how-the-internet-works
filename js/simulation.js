@@ -102,7 +102,7 @@
     }
     start(type,payload={}) {
       if(this.status==='running')return false;
-      if(type==='web'&&!this.net.featureEnabled('tls')){
+      if(type==='web'&&!this.net.featureEnabled('https')){
         const address=this.net.webAddress(payload.address||'knihovna.test');
         if(address)payload={...payload,address:address.url};
       }
@@ -149,8 +149,8 @@
         if(payload.authOp)this.auth.begin(this.clientId());
         if(payload.privacyOp){this.privacy.begin(this.action.payload);this.lastAction.payload={...this.action.payload};}
         const secure=!!webAddress(payload.address||'knihovna.test')?.secure;
-        Object.assign(this.browser(),{state:'loading',error:'',address:payload.address||'knihovna.test',secure,tlsPhase:this.net.featureEnabled('dns')?'dns':secure?'handshake':'request',certificateVerified:false});
-        this.next([{kind:'prepare',title:`${this.clientName()} připravuje otevření webu`,description:this.net.featureEnabled('dns')?'Nejprve potřebuje IP adresu serveru.':secure?'Naváže zabezpečené spojení a požádá server o stránku.':'Požádá server o stránku.',node:this.clientId()}]);
+        Object.assign(this.browser(),{state:'loading',error:'',address:payload.address||'knihovna.test',secure,tlsPhase:this.net.featureEnabled('dns')?'dns':secure&&this.net.featureEnabled('tls')?'handshake':'request',certificateVerified:false});
+        this.next([{kind:'prepare',title:`${this.clientName()} připravuje otevření webu`,description:this.net.featureEnabled('dns')?'Nejprve potřebuje IP adresu serveru.':secure?(this.net.featureEnabled('tls')?'Naváže zabezpečené spojení a požádá server o stránku.':'Použije připravené zabezpečené spojení a požádá server o stránku.'):'Požádá server o stránku.',node:this.clientId()}]);
       } else if(type==='print') {
         this.net.printer.state='sending';
         this.next([{kind:'prepare',title:'Dokument je připravený k odeslání',description:'Tiskárna má adresu ve stejné podsíti jako notebook.',node:this.clientId()}]);
@@ -346,6 +346,13 @@
     webTarget() {return this.ads.address()?.server||'web';}
     webHost() {return this.ads.address()?.host||'knihovna.test';}
     webSecure() {return !!this.ads.address()?.secure;}
+    webCertificate(target=this.webTarget()) {return this.ads.certificate(target)||(target==='phish-web'?this.net.phishing.certificate:this.net.server.certificate);}
+    verifyWebCertificate(cert,packet=null) {
+      if(cert.name!==this.webHost()||!cert.valid||!cert.trusted) {
+        this.failure(`HTTPS nelze navázat: certifikát serveru není platný, důvěryhodný nebo nepatří doméně ${this.webHost()}. Požadavek s formulářem nebyl odeslán.`,packet,this.clientId());return false;
+      }
+      this.browser().certificateVerified=true;return true;
+    }
     prepareWebCookies() {
       delete this.webRequest.cookie;
       if(!this.net.featureEnabled('cookies'))return;
@@ -357,8 +364,16 @@
       const client=this.clientId(),b=this.browser(),target=this.webTarget();
       if(!this.net.nodeAvailable(target)){this.failure('Tato webová služba není v současné sestavě zapnutá.',null,client);return;}
       if(this.webSecure()) {
-        this.tls=new ModelTLS(this.run*2+(this.ads.embedded?1:0),client);b.tlsPhase='handshake';
-        this.next([this.originate(this.createPacket('tls-client-hello',client,target,{publicText:`ClientHello · TLS 1.3\nServer Name (SNI): ${this.webHost()}\nNabídka parametrů a veřejný příspěvek k dohodě klíčů.`}))]);
+        this.tls=new ModelTLS(this.run*2+(this.ads.embedded?1:0),client);
+        if(this.net.featureEnabled('tls')) {
+          b.tlsPhase='handshake';
+          this.next([this.originate(this.createPacket('tls-client-hello',client,target,{publicText:`ClientHello · TLS 1.3\nServer Name (SNI): ${this.webHost()}\nNabídka parametrů a veřejný příspěvek k dohodě klíčů.`}))]);
+        }else {
+          // HTTPS assumes an established, authenticated connection; only the handshake is omitted.
+          if(!this.verifyWebCertificate(this.webCertificate(target)))return;
+          this.tls.ready=true;b.tlsPhase='established';
+          this.next([{kind:'web-encrypt-request',node:client,title:'Prohlížeč šifruje HTTP požadavek',description:'Požadavek odešle přes připravené zabezpečené spojení.'}]);
+        }
       } else {
         b.tlsPhase='request';this.prepareWebCookies();
         this.next([this.originate(this.createPacket('http-request',client,target,this.webRequest))]);
@@ -401,8 +416,8 @@
       try {
         if(e.kind==='tls-verify') {
           const cert=this.mitm.certificateFor(p)||this.tls.open(p.payload.record,client,'handshake');
-          if(cert.name!==this.webHost()||!cert.valid||!cert.trusted)return this.failure(`HTTPS nelze navázat: certifikát serveru není platný, důvěryhodný nebo nepatří doméně ${this.webHost()}. Požadavek s formulářem nebyl odeslán.`,p,client);
-          b.certificateVerified=true;b.tlsPhase='finishing';
+          if(!this.verifyWebCertificate(cert,p))return this.current;
+          b.tlsPhase='finishing';
           e.description=`Prohlížeč ověřil doménu ${this.webHost()}, platnost a důvěryhodnost certifikátu. Certifikát ověřuje doménu, nikoli poctivost provozovatele.`;
           this.next([this.originate(this.createPacket('tls-finished',client,target,{record:this.tls.seal('finished',{confirmed:true},target)}))]);
         } else if(e.kind==='web-encrypt-request') {
@@ -707,9 +722,9 @@
         } else if(p.kind==='dns-response') {
           this.browser().dnsCache[p.payload.name]=p.payload.answer;
           this.webConnect();
-          e.description=`Zařízení zná IP adresu. ${this.webSecure()?'Nejprve naváže TLS spojení se serverem. HTTPS samo nešifruje tento běžný DNS dotaz.':'Nyní může odeslat HTTP požadavek.'}`;
+          e.description=`Zařízení zná IP adresu. ${this.webSecure()?(this.net.featureEnabled('tls')?'Nejprve naváže TLS spojení se serverem.':'Použije připravené zabezpečené spojení HTTPS.')+' HTTPS samo nešifruje tento běžný DNS dotaz.':'Nyní může odeslat HTTP požadavek.'}`;
         } else if(p.kind==='tls-client-hello') {
-          const record=this.tls.seal('handshake',this.ads.certificate(p.destination)||(p.destination==='phish-web'?this.net.phishing.certificate:this.net.server.certificate),p.source);
+          const record=this.tls.seal('handshake',this.webCertificate(p.destination),p.source);
           this.next([this.originate(this.replyPacket('tls-server-response',p,{publicText:'ServerHello · TLS 1.3\nVolba parametrů a veřejný příspěvek k dohodě klíčů.',record}))]);
           e.description='Server odpovídá parametry TLS a chráněnou částí handshake s certifikátem. Jde o zjednodušený společný přenos několika TLS zpráv.';
         } else if(p.kind==='tls-server-response') {

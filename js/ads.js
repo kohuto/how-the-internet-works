@@ -11,7 +11,7 @@
     }
     reset(){this.context=null;this.pending=null;}
     get embedded(){return this.context?.phase==='partner';}
-    address(){const secure=this.net.featureEnabled('tls');return this.embedded?{host:HOSTS.ads,server:'ads',secure,path:'/vyber',url:`${secure?'https':'http'}://reklamy.test/vyber`}:webAddress(this.sim.browser().address);}
+    address(){const secure=this.net.featureEnabled('https');return this.embedded?{host:HOSTS.ads,server:'ads',secure,path:'/vyber',url:`${secure?'https':'http'}://reklamy.test/vyber`}:webAddress(this.sim.browser().address);}
     certificate(target){return this.state.certificates[target];}
     page(request,packet){
       const kind=packet.destination,topic=kind==='shop'?(/(?:\?|&)tema=(cyklistika|hudba|cestovani)(?:&|$)/.exec(request.path)?.[1]||'cyklistika'):'obecna';
@@ -30,7 +30,7 @@
       const client=this.state.clients[sim.clientId()];
       const data={site:c.site,context:c.topic,...(client.allowed?{event:c.kind==='shop'?'prohlizeni':'zobrazeni',...(c.kind==='shop'?{topic:c.topic}:{})}:{event:'kontextova-reklama'})};
       sim.webRequest={method:'POST',host:HOSTS.ads,path:'/vyber',contentType:'application/json',message:JSON.stringify(data)};
-      Object.assign(sim.browser(),{tlsPhase:this.net.featureEnabled('dns')?'dns':this.address().secure?'handshake':'request',certificateVerified:false});
+      Object.assign(sim.browser(),{tlsPhase:this.net.featureEnabled('dns')?'dns':this.address().secure&&this.net.featureEnabled('tls')?'handshake':'request',certificateVerified:false});
       if(!this.net.featureEnabled('dns')||sim.browser().dnsCache[HOSTS.ads])sim.webConnect();
       else sim.next([sim.originate(sim.createPacket('dns-query',sim.clientId(),'dns',{name:HOSTS.ads,type:'A'}))]);
     }

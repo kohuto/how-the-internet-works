@@ -43,7 +43,7 @@
       if(this.state.dialogue.length>160)this.state.dialogue.shift();
     }
     session(from,to,protocol,phase){
-      const id=`mail-${this.sim.run}-${++this.#sessionSerial}`,tls=this.net.featureEnabled('tls')?new ModelTLS(this.sim.run*100+this.#sessionSerial,from):null;if(tls)tls.ready=true;
+      const id=`mail-${this.sim.run}-${++this.#sessionSerial}`,tls=this.net.featureEnabled('https')?new ModelTLS(this.sim.run*100+this.#sessionSerial,from):null;if(tls)tls.ready=true;
       const session={id,from,to,protocol,phase,tls,requestSeq:1001,responseSeq:8001,lastRequest:null};this.#sessions.set(id,session);return session;
     }
     encodePlain(session,value,response){

@@ -331,7 +331,7 @@
     featureEnabled(id) {return this.settings?.has(id)??true;}
     webAddress(value) {
       const address=globalThis.InternetLab.webAddress(value);
-      return address&&!this.featureEnabled('tls')?{...address,secure:false,url:address.url.replace(/^https:/,'http:')}:address;
+      return address&&!this.featureEnabled('https')?{...address,secure:false,url:address.url.replace(/^https:/,'http:')}:address;
     }
     detailEnabled(id) {return this.settings?.details[id]??true;}
     displayType(node) {
