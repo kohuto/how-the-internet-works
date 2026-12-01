@@ -19,7 +19,6 @@
     ui.privacyOpen={cafe:false,laptop:false,friend:false,phone:false,cabin:false};
     ui.cookieOpen={cafe:false,laptop:false,friend:false,phone:false,cabin:false};
     ui.chatbot={laptop:'',friend:'',phone:'',cabin:''};
-    ui.webMessages={cafe:'Ahoj z kavárny, prosím o prodloužení výpůjčky.',friend:'Ahoj, píše Matěj.',cabin:'Ahoj z chaty! Zpráva putuje přes satelit.',laptop:'Ahoj, prosím o prodloužení výpůjčky.',phone:'Ahoj, prosím o prodloužení výpůjčky.'};
     ui.files=Object.fromEntries(Object.keys(net.cloud.clients).map(device=>[device,{view:'files',localId:null,name:'',content:'',editorKey:0}]));
     ui.cloud=Object.fromEntries(Object.keys(net.cloud.clients).map(device=>[device,{view:'files',editorKey:0,remoteId:null,remoteVersion:null,cloudName:'',cloudContent:'',shareId:null,shareUser:'',downloadSerial:0,resultSerial:0,uploadOpen:false,uploadId:null,downloadNotice:null}]));
     return ui;
@@ -30,7 +29,7 @@
     if(ui.transferOutcome?.device===device)ui.transferOutcome=null;
     const initial=createUI();ui[tabs[device]]='desktop';
     for(const field of ['address','message','messageType']){const key=field==='address'?addressKey(device):messageKey(device,field);if(Object.hasOwn(initial,key))ui[key]=initial[key];}
-    for(const field of ['mailComposer','authDraft','phishDraft','privacyOpen','cookieOpen','chatbot','webMessages','cloud','files'])if(Object.hasOwn(initial[field],device))ui[field][device]=initial[field][device];
+    for(const field of ['mailComposer','authDraft','phishDraft','privacyOpen','cookieOpen','chatbot','cloud','files'])if(Object.hasOwn(initial[field],device))ui[field][device]=initial[field][device];
     delete ui.connectionDrafts[device];delete ui.networkDrafts[device];if(ui.networkPanel===device)ui.networkPanel=null;
     if(device==='laptop')ui.document=initial.document;
     if(device==='cafe-attacker')ui.mitmSsid=initial.mitmSsid;
@@ -539,7 +538,6 @@
     if(e.target.dataset.authField){ui.authDraft[ui.monitorDevice][e.target.dataset.authField]=e.target.value;return;}
     if(e.target.dataset.mailField){const field=e.target.dataset.mailField,draft=ui.mailComposer[ui.monitorDevice];draft[field]=e.target.value;if(field==='search'){draft.sentId=null;net.phishing.clients[ui.monitorDevice].opened=false;}if(['target','search'].includes(field)&&!e.isComposing)render();return;}
     if(['phishUsername','phishPassword'].includes(e.target.dataset.field)){ui.phishDraft[ui.monitorDevice][e.target.dataset.field==='phishUsername'?'username':'password']=e.target.value;return;}
-    if(e.target.dataset.field==='webMessage'){ui.webMessages[ui.monitorDevice]=e.target.value;return;}
     if(e.target.dataset.field==='chatPrompt'){ui.chatbot[ui.monitorDevice]=e.target.value;return;}
     if(['filesName','filesContent'].includes(e.target.dataset.field)){ui.files[ui.monitorDevice][e.target.dataset.field==='filesName'?'name':'content']=e.target.value;return;}
     if(['cloudName','cloudContent'].includes(e.target.dataset.field)) {ui.cloud[ui.monitorDevice][e.target.dataset.field]=e.target.value;return;}
@@ -563,11 +561,6 @@
     if(form==='phish-mail'){if(ui.monitorDevice==='hacker'){const {target,phishBody,phishSubject}=ui.mailComposer.hacker;startMail('phish-send',{target,...(phishSubject!==null&&phishSubject!==undefined?{subject:phishSubject}:{}),...(phishBody!==null&&phishBody!==undefined?{body:phishBody}:{})});}return;}
     if(form==='mail-send'){const {target,subject,body}=ui.mailComposer[ui.monitorDevice];startMail('mail-send',{target:fixedMailRecipient(ui.monitorDevice)||target,subject,body});return;}
     if(form==='phish-login'){const b=net.browserFor(ui.monitorDevice);ui[addressKey(ui.monitorDevice)]=`${b.loadedSecure?'https':'http'}://knihovna-podpora.test/overeni${b.loadedMessageId?'?zprava='+b.loadedMessageId:''}`;startAction('web',{method:'POST',phishLogin:true,...ui.phishDraft[ui.monitorDevice]});
-    }else if(form==='web-message') {
-      const device=ui.monitorDevice,b=net.browserFor(device),address=b.loadedSecure?'https://knihovna.test':'http://knihovna.test';
-      if(!ui.webMessages[device].trim()){notify('Nejprve napiš vzkaz.');return;}
-      ui[addressKey(device)]=address;
-      startAction('web',{address,method:'POST',message:ui.webMessages[device]});
     } else if(form==='files-save') {
       if(saveLocal()){notify('Soubor je uložený v tomto zařízení.');render();}
     } else if(form==='cloud-save') {

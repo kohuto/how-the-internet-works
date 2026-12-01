@@ -50,16 +50,8 @@
 .browser-library-home .library-kicker{margin:0 0 14px;font-size:10px;letter-spacing:1.2px;color:#829173}
 .browser-library-home .library-title{margin:0 0 18px;font-size:clamp(25px,3vw,34px);line-height:1.13;letter-spacing:-.7px;font-weight:400;max-width:460px;font-family:Georgia,"Times New Roman",serif;color:#294437;overflow-wrap:anywhere}
 .browser-library-home>p:not(.library-kicker){font-size:12px;line-height:1.7;color:#72806a;max-width:390px;margin:0 0 20px}
-.browser-site-cta{display:inline-flex;align-items:center;gap:10px;font-size:12px;padding:10px 14px;border-radius:6px}
 .browser-site-footer{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;padding:12px 0;margin:0 23px;border-top:1px solid #dde4d5;font-size:11px;color:#859078}
-.browser-site-section{padding:24px 25px 28px;flex:1}
-.browser-site-section h3,.browser-account h3{font-family:Georgia,"Times New Roman",serif;font-size:25px;font-weight:400;line-height:1.2;color:#294437;margin:0 0 22px}
-.browser-site-section .web-message-form{margin:0;padding:0;border:0;background:none}
-.browser-site-section .web-message-form textarea{font-size:13px;min-height:96px;padding:12px;background:#fffef9}
-.browser-site-section .web-message-form label{font-size:12px}
-.browser-site-section .web-message-form>div{gap:10px;flex-wrap:wrap}
-.browser-site-section .web-message-form>div>span{font-size:11px}
-.browser-site-section .web-message-form button{font-size:12px}
+.browser-account h3{font-family:Georgia,"Times New Roman",serif;font-size:25px;font-weight:400;line-height:1.2;color:#294437;margin:0 0 22px}
 .browser-lesson{margin:18px 0 0;font-size:11px;line-height:1.7;color:#70816c}
 .browser-lesson>summary{font-size:11px;cursor:pointer;line-height:1.7;color:#51724c}
 .browser-lesson[open]>summary{margin-bottom:12px}
@@ -118,7 +110,7 @@
   .browser-site-header{margin:0 17px;padding:17px 0 14px}
   .browser-library-home{padding:25px 18px 30px}
   .browser-site-footer{margin:0 17px}
-  .browser-site-section,.browser-account.auth-panel,.browser-library .privacy-panel{padding:21px 18px}
+  .browser-account.auth-panel,.browser-library .privacy-panel{padding:21px 18px}
   .browser-popover{max-height:min(290px,var(--browser-panel-height,65vh))}
   .browser-drawer{padding:17px}
 }
@@ -143,7 +135,7 @@
   .browser-library-home .library-title{font-size:26px}
   .browser-popover{max-height:min(245px,var(--browser-panel-height,65vh))}
 }
-@media(pointer:coarse){.browser-address-text,.browser-account input,.browser-site-section textarea{font-size:16px}.browser-icon,.browser-tab-close{min-height:36px}.browser-bookmarks button{min-height:36px}}
+@media(pointer:coarse){.browser-address-text,.browser-account input{font-size:16px}.browser-icon,.browser-tab-close{min-height:36px}.browser-bookmarks button{min-height:36px}}
 
 /* Back, forward and reload are decorative toolbar icons. */
 .browser-icon-disabled,.browser-icon-disabled:hover{background:none;opacity:.4;cursor:default;pointer-events:none}

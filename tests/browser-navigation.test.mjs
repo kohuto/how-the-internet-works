@@ -57,9 +57,9 @@ test('Switching tabs restores the actual protocol and verification state',()=>{
   nav.add('laptop');visit(sim,nav,'http://knihovna.test');assert.equal(net.browser.certificateVerified,false);
   nav.select('laptop',secure);assert.equal(net.browser.loadedSecure,true);assert.equal(net.browser.certificateVerified,true);assert.equal(net.browser.secure,true);
 });
-test('POST forms and reloads preserve the site section and do not duplicate history',()=>{
-  const {sim,nav}=setup();visit(sim,nav,'https://knihovna.test');nav.active('laptop').page='message';
-  visit(sim,nav,'https://knihovna.test','laptop',{method:'POST',message:'Pozdrav knihovně'});
-  assert.equal(nav.active('laptop').page,'message');assert.equal(nav.active('laptop').history.length,1);
-  visit(sim,nav,'https://knihovna.test','laptop',{browserReload:true});assert.equal(nav.active('laptop').page,'message');assert.equal(nav.active('laptop').history.length,1);
+test('Account actions and reloads preserve the site section and do not duplicate history',()=>{
+  const {sim,nav}=setup();visit(sim,nav,'https://knihovna.test');nav.active('laptop').page='account';
+  visit(sim,nav,'https://knihovna.test','laptop',{authOp:'status'});
+  assert.equal(nav.active('laptop').page,'account');assert.equal(nav.active('laptop').history.length,1);
+  visit(sim,nav,'https://knihovna.test','laptop',{browserReload:true});assert.equal(nav.active('laptop').page,'account');assert.equal(nav.active('laptop').history.length,1);
 });

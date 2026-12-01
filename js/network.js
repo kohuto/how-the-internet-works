@@ -267,7 +267,7 @@
       }
       this.version=1;
       this.server={
-        files:{'index.html':{name:'index.html',mediaType:'text/html; charset=utf-8',content:{brand:'knihovna na rohu',kicker:'MĚSTSKÁ KNIHOVNA LIPOV',title:'Dnes otevřeno do 16 hodin',description:'Vítejte v knihovně na rohu. Spravujte své výpůjčky nebo nám napište.'}}},
+        files:{'index.html':{name:'index.html',mediaType:'text/html; charset=utf-8',content:{brand:'knihovna na rohu',kicker:'MĚSTSKÁ KNIHOVNA LIPOV',title:'Dnes otevřeno do 16 hodin',description:'Vítejte v knihovně na rohu. Objevte místo pro čtení a nové příběhy.'}}},
         get title(){return this.files['index.html'].content.title;},
         set title(value){this.files['index.html'].content.title=value;},
         revision:1,certificate:{name:'knihovna.test',issuer:'Výuková certifikační autorita',trusted:true,valid:true},lastRequest:null

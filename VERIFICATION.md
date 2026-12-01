@@ -1,5 +1,13 @@
 # Záznam ověření
 
+## Knihovna bez psaní vzkazů · 1. prosince 2026
+
+Z webu knihovny odstraněny tlačítko Napsat knihovně, formulář vzkazu a jeho potvrzení, rozepsané zprávy v uživatelském stavu, obsluha psaní/odeslání a nepoužívané styly. Úvodní stránka obsahuje pouze dosavadní značku, název a popis; uvítání již nevybízí k napsání zprávy. Nové přihlašování nebylo přidáno. Dosavadní samostatná rozšíření účtů, soukromí a phishingu zůstávají. README nyní porovnává HTTP a HTTPS pomocí načtení statické stránky a odpovědi HTML. Prostředky `v=205`.
+
+Prošlo **58 souvisejících testů** (`node --test --test-reporter=tap tests/browser-navigation.test.mjs tests/web.test.mjs tests/https-levels.test.mjs tests/cookies.test.mjs tests/device-power.test.mjs tests/phishing-ui.test.mjs`). Starší test zachování sekce po odeslání vzkazu nyní používá existující dotaz na stav účtu. Syntaxe tří změněných skriptů ověřena.
+
+V odděleném prohlížeči při 1047 × 858 px načtena knihovna pomocí dvou HTTP paketů, dvou chráněných HTTPS paketů a znovu přes HTTP z nabídky prohlížeče. Vždy požadavek GET, aktualizovaný text, žádné pole, formulář ani ovládání zprávy. Při zapnutí všech rozšíření ověřeno také DNS a úplné navázání TLS. Na telefonu při 320 × 568 px se stejná knihovna načte přes HTTPS s ověřeným certifikátem, bez zpráv a vodorovného přetékání. Konzole bez chyb a varování; uživatelská karta nezměněna.
+
 ## Rozšiřující HTTPS a pokročilé zobrazení navázání TLS · 1. prosince 2026
 
 Do Rozšiřujících možností přidána volba HTTPS – šifrovaný přenos. Původní TLS v Pokročilých možnostech přejmenováno na Navázání zabezpečeného spojení (TLS) a vyžaduje HTTPS. Zapnutí TLS automaticky přidá HTTPS a při aktivním TLS jej nelze vypnout. Po vypnutí zobrazení handshake zůstane HTTPS zapnuté. Popis HTTPS výslovně předpokládá již hotové navázání zabezpečeného spojení; do samotné stránky nepřibývá vysvětlující panel.
