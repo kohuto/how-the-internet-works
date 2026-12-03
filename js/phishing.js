@@ -5,7 +5,7 @@
   const CLIENTS=['laptop','friend','phone','cabin','cafe'];
   const MAIL_CLIENTS=[...CLIENTS,'hacker'];
   const PHISH_HOST='knihovna-podpora.test';
-  const DEMO_LOGIN=Object.freeze({username:'ctenar-demo',password:'UKAZKOVE-HESLO'});
+  const DEMO_LOGIN=Object.freeze({username:'ctenar1',password:'1234'});
   const emailFor=id=>({laptop:'ty@gmail.com',friend:'matej@gmail.com',phone:'telefon@gmail.com',cabin:'chata@gmail.com',cafe:'host@gmail.com',hacker:'podpora@knihovna-podpora.test'})[id];
   function mailTemplate(target,id) {
     return {id,target,to:emailFor(target),fromName:'Podpora knihovny',from:'podpora@knihovna-podpora.test',subject:'Ověření čtenářského účtu',body:'Dobrý den, ověřte prosím svůj čtenářský účet pomocí odkazu níže. Po ověření můžete pokračovat v používání knihovny.',linkLabel:'Ověřit účet knihovny',link:`https://${PHISH_HOST}/overeni?zprava=${id}`};

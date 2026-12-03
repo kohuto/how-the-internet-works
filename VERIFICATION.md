@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Výchozí údaje ukázkového přihlášení · 3. prosince 2026
+
+Výchozí jméno formuláře na knihovna-podpora.test je `ctenar1` a heslo `1234`. Společná konstanta dodává stejné údaje do nového i obnoveného formuláře, správcovského náhledu a modelového přihlášení bez výslovně zadaných hodnot. Pole zůstávají upravitelná. README aktualizováno; prostředky `v=206`.
+
+Prošlo **20 souvisejících testů** (`node --test --test-reporter=tap tests/phishing.test.mjs tests/phishing-ui.test.mjs`) a kontrola syntaxe `js/phishing.js`. V odděleném prohlížeči při 718 × 743 px skutečně odeslán a načten modelový e-mail a otevřen jeho odkaz. Formulář předvyplnil `ctenar1` / `1234`. Obě pole šla přepsat a server po odeslání přijal upravené hodnoty; společné výchozí údaje se nezměnily. Konzole bez chyb a varování, uživatelská karta nezměněna.
+
 ## Knihovna bez psaní vzkazů · 1. prosince 2026
 
 Z webu knihovny odstraněny tlačítko Napsat knihovně, formulář vzkazu a jeho potvrzení, rozepsané zprávy v uživatelském stavu, obsluha psaní/odeslání a nepoužívané styly. Úvodní stránka obsahuje pouze dosavadní značku, název a popis; uvítání již nevybízí k napsání zprávy. Nové přihlašování nebylo přidáno. Dosavadní samostatná rozšíření účtů, soukromí a phishingu zůstávají. README nyní porovnává HTTP a HTTPS pomocí načtení statické stránky a odpovědi HTML. Prostředky `v=205`.
