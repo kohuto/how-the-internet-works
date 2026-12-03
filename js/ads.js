@@ -4,10 +4,15 @@
   const {webAddress,ModelTLS,responseBody}=globalThis.InternetLab,encoder=new TextEncoder();
   const TOPICS={cyklistika:{label:'Cyklistika',title:'Kolo pro tvoje další dobrodružství',text:'Ukázková nabídka jízdních kol a příslušenství.',symbol:'◎'},hudba:{label:'Hudba',title:'Hudba, kterou si vezmeš s sebou',text:'Ukázková nabídka sluchátek a hudebních nástrojů.',symbol:'♫'},cestovani:{label:'Cestování',title:'Připrav se na další výlet',text:'Ukázková nabídka batohů a vybavení na cesty.',symbol:'↗'},obecna:{label:'Obecná reklama',title:'Objev něco nového',text:'Obecná ukázková nabídka bez historie návštěv.',symbol:'✦'}};
   const HOSTS={shop:'obchod.test',news:'zpravy.test',ads:'reklamy.test'};
+  function partnerHTML(page,kind) {
+    const categories=kind==='shop'?`  <nav aria-label="Kategorie">\n${['cyklistika','hudba','cestovani'].map(id=>`    <a href="/?tema=${id}">${TOPICS[id].label}</a>`).join('\n')}\n  </nav>`:'  <h2>Na nábřeží vzniká nová odpočinková zóna</h2>';
+    return globalThis.InternetLab.libraryHTML(page,{},`${categories}\n  <section id="reklama" data-provider="${HOSTS.ads}" aria-label="Reklama"></section>`);
+  }
   class AdsScenario {
     constructor(sim){
       this.sim=sim;this.net=sim.net;this.context=null;this.pending=null;
       this.state=this.net.ads={serial:0,requests:0,profiles:new Map(),last:null,clients:Object.fromEntries(['laptop','friend','phone','cabin','cafe'].map(id=>[id,{allowed:true,cookie:null,lastSent:'',lastReceived:'',notice:'Výukový režim: propojení návštěv je povolené.'}])),certificates:Object.fromEntries(Object.entries(HOSTS).map(([id,name])=>[id,{name,issuer:'Výuková certifikační autorita',trusted:true,valid:true}]))};
+      this.state.sites=Object.fromEntries(['shop','news'].map(id=>[id,{host:HOSTS[id],files:{'index.html':{name:'index.html',mediaType:'text/html; charset=utf-8',content:{brand:id==='shop'?'Obchod na rohu':'Lipovské zprávy',kicker:id==='shop'?'E-SHOP':'MĚSTO · DNES',title:id==='shop'?'Obchod na rohu':'Lipovské zprávy',description:id==='shop'?'Kola do města i na výlet, hudební vybavení a potřeby na cesty.':'Lipov připravuje lavičky, stromy a prostor pro sousedská setkání. O podobě místa rozhodnou i místní obyvatelé.'}}}}]));
     }
     reset(){this.context=null;this.pending=null;}
     get embedded(){return this.context?.phase==='partner';}
@@ -15,11 +20,13 @@
     certificate(target){return this.state.certificates[target];}
     page(request,packet){
       const kind=packet.destination,topic=kind==='shop'?(/(?:\?|&)tema=(cyklistika|hudba|cestovani)(?:&|$)/.exec(request.path)?.[1]||'cyklistika'):'obecna';
-      return {status:200,title:kind==='shop'?'Obchod na rohu':'Lipovské zprávy',revision:1,pageType:kind,partnerPage:{kind,topic,partner:HOSTS.ads},bodyBytes:250};
+      const file=this.state.sites[kind].files['index.html'],document=structuredClone(file.content);
+      const response={status:200,title:document.title,revision:1,fileName:file.name,document,pageType:kind,partnerPage:{kind,topic,partner:HOSTS.ads}};
+      response.bodyBytes=encoder.encode(responseBody(response)).length;return response;
     }
     receivePage(response,secure){
       const sim=this.sim,b=sim.browser(),a=webAddress(b.address);
-      Object.assign(b,{content:response.title,revision:1,pageType:response.pageType,loadedHost:a.host,loadedSecure:secure,state:'ready',tlsPhase:'done',visitor:null,receipt:'',adPage:{...response.partnerPage,run:sim.run,ad:null,state:'waiting',notice:'Stránka dorazila. Její vložený reklamní kód nyní kontaktuje jiný server.'}});
+      Object.assign(b,{content:response.title,pageDocument:structuredClone(response.document),revision:1,pageType:response.pageType,loadedHost:a.host,loadedSecure:secure,state:'ready',tlsPhase:'done',visitor:null,receipt:'',adPage:{...response.partnerPage,run:sim.run,ad:null,state:'waiting',notice:'Stránka dorazila. Její vložený reklamní kód nyní kontaktuje jiný server.'}});
       if(!this.net.featureEnabled('ads')){b.adPage.state='disabled';sim.finish('Webová stránka dorazila do prohlížeče','Obsah byl přijat ze serveru.',sim.clientId());return;}
       this.context={phase:'page',site:a.host,kind:response.pageType,topic:response.partnerPage.topic,topSecure:secure};
       sim.next([{kind:'ads-prepare',node:sim.clientId(),title:'Stránka obsahuje kód reklamního partnera',description:`Prohlížeč načetl ${a.host}. Nyní samostatně požádá reklamy.test o výběr reklamy.`}]);
@@ -76,5 +83,5 @@
     setAllowed(device,value){if(!this.state.clients[device]||this.sim.status==='running')return false;this.state.clients[device].allowed=!!value;return true;}
     clear(device){if(this.sim.status==='running')return false;const c=this.state.clients[device];c.cookie=null;c.notice='Reklamní cookie je smazaná pouze zde. Profily na serveru zůstaly; další návštěva je s původním ID nespojí.';return true;}
   }
-  Object.assign(globalThis.InternetLab,{AdsScenario,AD_TOPICS:TOPICS,AD_HOSTS:HOSTS});
+  Object.assign(globalThis.InternetLab,{AdsScenario,AD_TOPICS:TOPICS,AD_HOSTS:HOSTS,partnerHTML});
 })();

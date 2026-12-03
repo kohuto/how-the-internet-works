@@ -1,5 +1,15 @@
 # Záznam ověření
 
+## HTML kód uložených webů na serverech · 3. prosince 2026
+
+Společný rozbalovací náhled index.html na webových serverech nyní zobrazuje čitelný HTML kód v bloku pre/code místo graficky vykreslené stránky. Platí pro knihovnu, pekárnu, cykloservis, falešnou knihovnu, e-shop i zprávy. E-shop a zprávy dostaly vlastní index.html v modelovém úložišti; jejich odpovědi nesou HTML odvozené z tohoto souboru místo původního popisu JSON. Velikost odpovědi odpovídá skutečným UTF-8 bajtům HTML a klient obdrží samostatnou kopii dokumentu až po doručení. Reklamní požadavek zůstává další samostatný přenos.
+
+HTML přihlašovací stránky zahrnuje formulář s výchozími hodnotami ctenar1/1234; tatáž serializace slouží pohledu na serveru i síťové odpovědi. Přijatá přihlášení zůstávají samostatnými záznamy. Všechen zdrojový kód je v náhledu escapovaný a neprovádí se. Původní grafické náhledy a jejich styly odstraněny. Kód má odsazení, zalamování dlouhých řádků a klávesnicí dostupné posouvání. README aktualizováno; prostředky `v=207`.
+
+Prošlo všech **439 testů projektu** (`node --test --test-reporter=tap tests/*.test.mjs`). Nové kontroly pokrývají všech šest serverových souborů, bezpečné zobrazení vložených značek jako textu, absenci živého formuláře v serverovém náhledu, nezměněný soubor a nulový přenos při prohlížení, zachování přijatých přihlášení, HTML a jeho délku přes HTTP/HTTPS i doručenou kopii e-shopu a zpráv nezávislou na pozdější změně serveru. Syntaxe šesti změněných skriptů ověřena.
+
+V odděleném prohlížeči při 1047 × 858 px rozbaleny soubory všech šesti webů: obsahují HTML kód, nikoli grafickou stránku či aktivní formulář. Skutečné načtení knihovny nepřineslo grafický obsah před doručením a po odpovědi jej vykreslilo; stejně ověřeny e-shop a zprávy s následnou reklamou. Modelový e-mail otevřel přihlašovací stránku, její formulář zůstal funkční a odeslané ctenar1/1234 dorazily do samostatného záznamu serveru. Server dál ukazuje kód původního formuláře, který odpovídá serializaci souboru. Při 320 × 568 px ověřeno všech šest HTML náhledů bez vodorovného přetékání. Konzole bez chyb a varování; uživatelská karta nezměněna.
+
 ## Výchozí údaje ukázkového přihlášení · 3. prosince 2026
 
 Výchozí jméno formuláře na knihovna-podpora.test je `ctenar1` a heslo `1234`. Společná konstanta dodává stejné údaje do nového i obnoveného formuláře, správcovského náhledu a modelového přihlášení bez výslovně zadaných hodnot. Pole zůstávají upravitelná. README aktualizováno; prostředky `v=206`.

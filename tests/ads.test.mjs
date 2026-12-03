@@ -1,11 +1,26 @@
 import '../js/network.js';import '../js/cloud.js';import '../js/media.js';import '../js/web.js';import '../js/privacy.js';import '../js/auth.js';import '../js/vpn.js';import '../js/phishing.js';import '../js/mitm.js';import '../js/mail.js';import '../js/ads.js';import '../js/simulation.js';
 import test from 'node:test';import assert from 'node:assert/strict';
-const {Simulation,webAddress,requestText}=globalThis.InternetLab;
+const {Simulation,webAddress,requestText,responseBody,responseText,partnerHTML}=globalThis.InternetLab;
 function finish(s){const events=[];for(let i=0;i<6000&&s.status==='running';i++){s.advanceFrame();events.push(...structuredClone(s.frame));}assert.notEqual(s.status,'running');return events;}
 function web(s,site='shop',device='laptop',extra={}){assert(s.start('web',{device,address:site==='shop'?'https://obchod.test/?tema=cyklistika':site==='news'?'https://zpravy.test':site,...extra}));return finish(s);}
 function until(s,condition){for(let i=0;i<6000&&s.status==='running'&&!condition();i++)s.advance();assert(condition());}
 const c=(s,d='laptop')=>s.net.ads.clients[d],page=(s,d='laptop')=>s.net.browserFor(d).adPage;
 const packets=(s,kind,target)=>[...s.packets.values()].filter(p=>p.kind===kind&&(!target||p.destination===target));
+
+test('Partner HTML files exist before requests and the client receives an independent snapshot only on delivery',()=>{
+ for(const kind of ['shop','news'])for(const secure of [false,true]){
+  const s=new Simulation(),site=s.net.ads.sites[kind],file=site.files['index.html'],stored=structuredClone(file.content);
+  assert.equal(file.name,'index.html');assert.equal(file.mediaType,'text/html; charset=utf-8');assert.equal(s.net.browser.pageDocument,null);
+  assert(s.start('web',{address:`${secure?'https':'http'}://${site.host}/`}));
+  until(s,()=>packets(s,secure?'https-response':'http-response').length>0);
+  const reply=secure?s.webReply:packets(s,'http-response')[0].payload;assert.deepEqual(reply.document,stored);assert.equal(reply.fileName,file.name);
+  assert.equal(responseBody(reply),partnerHTML(stored,kind));assert(responseText(reply).includes('Content-Type: text/html; charset=utf-8'));
+  assert.equal(reply.bodyBytes,new TextEncoder().encode(responseBody(reply)).length);assert.equal(s.net.browser.pageDocument,null);
+  file.content.description='Změna na serveru po odeslání odpovědi';finish(s);
+  assert.deepEqual(s.net.browser.pageDocument,stored);assert.notEqual(s.net.browser.pageDocument,reply.document);
+  assert.notEqual(s.net.browser.pageDocument,file.content);assert.equal(file.content.description,'Změna na serveru po odeslání odpovědi');
+ }
+});
 
 test('Three distinct domains and server addresses share an actual routed partner LAN',()=>{
  const s=new Simulation(),n=s.net;assert.equal(Object.keys(n.nodes).length,83);assert.equal(Object.keys(n.links).length,100);

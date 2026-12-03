@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const {esc,PHISH_HOST,DEMO_LOGIN,mailTemplate,serverStorage}=globalThis.InternetLab;
+  const {esc,PHISH_HOST,DEMO_LOGIN,phishingHTML,mailTemplate,serverStorage}=globalThis.InternetLab;
   const busy=sim=>sim.status==='running'?'disabled':'';
   function phishingApp(net,sim) {
     const h=net.phishing.hacker,link=mailTemplate('laptop',net.phishing.serial+1).link;
@@ -17,8 +17,7 @@
   }
   function phishingServerDetail(net,sim,node) {
     const w=net.phishing,last=w.lastWeb,cert=w.certificate;
-    const preview=`<div class="server-login-preview"><div><span>Ukázkové uživatelské jméno</span><code>${esc(DEMO_LOGIN.username)}</code></div><div><span>Ukázkové heslo</span><code>${esc(DEMO_LOGIN.password)}</code></div></div>`;
-    const storage=serverStorage(w,PHISH_HOST,{preview,help:'Server z uložené stránky připraví odpověď na požadavek. Přihlášení z formuláře se ukládají zvlášť do záznamů pod stránkou.'});
+    const storage=serverStorage(w,PHISH_HOST,{source:phishingHTML(w.files['index.html'].content),help:'Server z uložené stránky připraví odpověď na požadavek. Přihlášení z formuláře se ukládají zvlášť do záznamů pod stránkou.'});
     const records=[...w.captures.values()].map(c=>`<details class="server-file server-capture" data-detail-key="phish-capture-${esc(c.id)}"><summary><svg class="server-file-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg><span class="server-file-name"><strong>Přihlášení ${esc(c.id)}</strong><small>${c.messageId?'Zpráva '+esc(c.messageId):'Přímý odkaz'} · ${c.secure?'HTTPS':'HTTP'}</small></span><span class="server-file-open">Otevřít</span><span class="server-file-chevron" aria-hidden="true">⌄</span></summary><div class="server-file-content"><dl class="dl"><dt>Jméno</dt><dd>${esc(c.username)}</dd><dt>Heslo</dt><dd>${esc(c.password)}</dd><dt>Zdroj viděný serverem</dt><dd>${esc(c.sourceIp)}</dd><dt>Přenos k serveru</dt><dd>${c.secure?'HTTPS · dešifrováno na serveru':'HTTP · čitelné cestou'}</dd></dl></div></details>`).join('');
     return `${storage}<section class="server-captures" aria-label="Přijatá ukázková přihlášení"><div class="section-label">PŘIJATÁ UKÁZKOVÁ PŘIHLÁŠENÍ</div>${records||'<p class="empty-table">Server zatím nepřijal žádné přihlášení.</p>'}</section>${net.featureEnabled('tls')?`<div class="section-label">HTTPS · CERTIFIKÁT SERVERU</div><div class="note-card"><strong>${esc(cert.name)}</strong>Vydavatel: ${esc(cert.issuer)}<br>${cert.valid&&cert.trusted?'Platný a důvěryhodný pro tuto doménu.':'Certifikát neprojde ověřením.'}</div>`:''}${last?`<div class="section-label">POSLEDNÍ ZPRACOVANÝ POŽADAVEK</div><div class="note-card"><strong>${last.secure?'HTTPS · dešifrováno na serveru':'HTTP · přijato jako čitelný text'}</strong>${esc(last.method)} · ${esc(last.host)}<br>Zdroj viděný webem: ${esc(last.sourceIp)}<br>Cookie knihovny: ${last.cookie?esc(last.cookie):'nebyla odeslána'}<br>${last.submitted?'Formulář s ukázkovými údaji byl přijat.':'Stránka byla otevřena bez odeslání přihlášení.'}</div>`:''}<p class="hint" data-device-help="Podvodný web">Podvodná stránka napodobuje knihovnu a běží na samostatném serveru. Přehled ukazuje přímo uložené záznamy. Počítač útočníka získá svou kopii až po síťovém požadavku a doručení odpovědi. Formulář začíná připraveným ukázkovým přihlášením, které lze upravit. Samotné otevření stránky údaje neodesílá.</p>`;
   }

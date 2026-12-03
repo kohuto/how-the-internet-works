@@ -1,6 +1,6 @@
-import '../js/network.js';import '../js/settings.js';import '../js/cloud.js';import '../js/media.js';import '../js/web.js';import '../js/privacy.js';import '../js/auth.js';import '../js/vpn.js';import '../js/phishing.js';import '../js/mitm.js';import '../js/mail.js';import '../js/ads.js';import '../js/simulation.js';import '../js/map.js';import '../js/mail-ui.js';import '../js/server-ui.js';import '../js/phishing-ui.js';import '../js/computer.js';
+import '../js/network.js';import '../js/settings.js';import '../js/cloud.js';import '../js/media.js';import '../js/web.js';import '../js/privacy.js';import '../js/auth.js';import '../js/vpn.js';import '../js/phishing.js';import '../js/mitm.js';import '../js/mail.js';import '../js/ads.js';import '../js/simulation.js';import '../js/map.js';import '../js/mail-ui.js';import '../js/server-ui.js';import '../js/phishing-ui.js';import '../js/ads-ui.js';import '../js/computer.js';
 import test from 'node:test';import assert from 'node:assert/strict';
-const {Network,LabSettings,Simulation,mailApp,phishingApp,phishingPage,phishingServerDetail,serverStorage,computerView,mailTemplate,mailWire,emailFor,DEMO_LOGIN}=globalThis.InternetLab;
+const {Network,LabSettings,Simulation,mailApp,phishingApp,phishingPage,phishingServerDetail,serverStorage,computerView,mailTemplate,mailWire,emailFor,DEMO_LOGIN,libraryHTML,phishingHTML,partnerHTML,adsServer,esc}=globalThis.InternetLab;
 const create=()=>new Simulation(new Network(new LabSettings({features:['hacker']})));
 const state=(extra={})=>({monitorDevice:'hacker',hackerTab:'desktop',mailComposer:{hacker:{tab:'inbox',target:'laptop',subject:'',body:'',search:'',composeOpen:false,sentId:null,...extra}}});
 function finish(s){for(let i=0;i<2000&&s.status==='running';i++)s.advanceFrame();assert.equal(s.status,'success',s.current?.description);}
@@ -60,18 +60,39 @@ test('Captured credentials are visible only in the separate admin app after the 
 });
 
 
-test('Phishing server shares the web file preview and keeps captured records separate from client copies',()=>{
+test('All stored websites show escaped HTML source without rendering or delivering a client page',()=>{
+  const s=create(),n=s.net;
+  const sites=[
+    [n.server,()=>serverStorage(n.server,'knihovna.test'),libraryHTML],
+    ...Object.values(n.hostedSites).map(site=>[site,()=>serverStorage(site,site.host),libraryHTML]),
+    [n.phishing,()=>phishingServerDetail(n,s,n.nodes['phish-web']),phishingHTML],
+    ...['shop','news'].map(id=>[n.ads.sites[id],()=>adsServer(n,s,n.nodes[id]),page=>partnerHTML(page,id)])
+  ];
+  assert.equal(sites.length,6);
+  for(const [site,render,source] of sites){
+    const file=site.files['index.html'];file.content.description='<script>ukázka</script> & "text"';
+    const before=structuredClone(file),html=render();
+    assert(html.includes('HTML soubor'));assert(html.includes(esc(source(file.content))));
+    assert(html.includes('&lt;!doctype html&gt;'));assert(html.includes('&amp;lt;script&amp;gt;'));
+    assert(!html.includes('<script>'));assert(!html.includes('<form'));assert(!html.includes('server-library-preview'));
+    assert.deepEqual(file,before);assert.equal(n.browser.pageDocument,null);assert.equal(s.run,0);assert.equal(s.packets.size,0);
+  }
+  const fake=phishingServerDetail(n,s,n.nodes['phish-web']);
+  assert(fake.includes('&lt;form method='));assert(fake.includes('value=&quot;ctenar1&quot;'));assert(fake.includes('value=&quot;1234&quot;'));
+});
+
+test('Phishing server shares the HTML file view and keeps captured records separate from client copies',()=>{
   const s=create();capture(s);
   const w=s.net.phishing,client=s.net.browser,before=structuredClone(w.captures),run=s.run;
   const regular=serverStorage(s.net.server,'knihovna.test'),detail=phishingServerDetail(s.net,s,s.net.nodes['phish-web']);
-  for(const fragment of ['class="server-storage"','class="server-folder"','class="server-file"','class="server-library-preview"','index.html']){assert(regular.includes(fragment));assert(detail.includes(fragment));}
+  for(const fragment of ['class="server-storage"','class="server-folder"','class="server-file"','class="server-html-source"','index.html']){assert(regular.includes(fragment));assert(detail.includes(fragment));}
   assert(detail.includes('class="server-file server-capture"'));assert(detail.includes('data-detail-key="phish-capture-1"'));
   const record=[...w.captures.values()][0];for(const value of [record.username,record.password,record.sourceIp,'POSLEDNÍ ZPRACOVANÝ POŽADAVEK'])assert(detail.includes(value));
   assert(!detail.includes('class="captured-record"'));assert(!detail.includes('data-select-node="hacker"'));
   assert.deepEqual(w.captures,before);assert.equal(s.run,run);assert.equal(w.hacker.fetched,false);
   assert.deepEqual(client.pageDocument,w.files['index.html'].content);assert.notEqual(client.pageDocument,w.files['index.html'].content);
   const title=client.content;w.files['index.html'].content.title='<img src=x onerror=alert(1)>';
-  const changed=phishingServerDetail(s.net,s,s.net.nodes['phish-web']);assert(changed.includes('&lt;img'));assert(!changed.includes('<img'));assert.equal(client.content,title);assert.equal(client.pageDocument.title,title);
+  const changed=phishingServerDetail(s.net,s,s.net.nodes['phish-web']);assert(changed.includes('&amp;lt;img'));assert(!changed.includes('<img'));assert.equal(client.content,title);assert.equal(client.pageDocument.title,title);
 });
 
 

@@ -6,6 +6,10 @@
   const MAIL_CLIENTS=[...CLIENTS,'hacker'];
   const PHISH_HOST='knihovna-podpora.test';
   const DEMO_LOGIN=Object.freeze({username:'ctenar1',password:'1234'});
+  function phishingHTML(page,response={}) {
+    const form=`  <form method="post" action="/overeni">\n    <label>Ukázkové uživatelské jméno\n      <input name="username" value="${DEMO_LOGIN.username}" maxlength="128" required>\n    </label>\n    <label>Ukázkové heslo\n      <input name="password" value="${DEMO_LOGIN.password}" maxlength="256" required>\n    </label>\n    <button type="submit">Odeslat ukázkové přihlášení →</button>\n  </form>`;
+    return globalThis.InternetLab.libraryHTML(page,{},response.submitted?'  <p>Ověření bylo přijato.</p>':form);
+  }
   const emailFor=id=>({laptop:'ty@gmail.com',friend:'matej@gmail.com',phone:'telefon@gmail.com',cabin:'chata@gmail.com',cafe:'host@gmail.com',hacker:'podpora@knihovna-podpora.test'})[id];
   function mailTemplate(target,id) {
     return {id,target,to:emailFor(target),fromName:'Podpora knihovny',from:'podpora@knihovna-podpora.test',subject:'Ověření čtenářského účtu',body:'Dobrý den, ověřte prosím svůj čtenářský účet pomocí odkazu níže. Po ověření můžete pokračovat v používání knihovny.',linkLabel:'Ověřit účet knihovny',link:`https://${PHISH_HOST}/overeni?zprava=${id}`};
@@ -76,5 +80,5 @@
       return result;
     }
   }
-  Object.assign(globalThis.InternetLab,{PhishingScenario,PHISH_CLIENTS:CLIENTS,MAIL_CLIENTS,PHISH_HOST,DEMO_LOGIN,mailTemplate,emailFor});
+  Object.assign(globalThis.InternetLab,{PhishingScenario,PHISH_CLIENTS:CLIENTS,MAIL_CLIENTS,PHISH_HOST,DEMO_LOGIN,phishingHTML,mailTemplate,emailFor});
 })();
