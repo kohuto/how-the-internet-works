@@ -233,6 +233,47 @@
     const [net,bits] = prefix.split('/'); const shift = 32-Number(bits);
     return (ipv4(net)>>>shift) === (ipv4(ip)>>>shift);
   };
+  class RouterFirewall {
+    constructor(net) {
+      Object.defineProperty(this,'net',{value:net});
+      this.enabled=true;this.rules={http:false,library:false};this.connections=new Map();this.logs=[];this.serial=0;this.allowed=0;this.blocked=0;this.last=null;
+    }
+    available(){return this.net.featureEnabled('firewall');}
+    configure(key,value) {
+      if(!this.available()||typeof value!=='boolean'||!['enabled','http','library'].includes(key))return false;
+      const state=key==='enabled'?this:this.rules;
+      if(state[key]===value)return false;
+      state[key]=value;this.connections.clear();this.net.version++;return true;
+    }
+    prune() {
+      const n=this.net,edge=n.nat.home;
+      if(!n.nodes.home.on||!n.isActive(n.links[edge.lanLink])||!n.isActive(n.links[edge.wanLink])){this.connections.clear();return;}
+      for(const [key,row] of this.connections) {
+        const device=n.hostId(row.clientIp);
+        if(!device||!n.nodes[device].on||!n.accessReady(device)||n.natRouterFor(device)!=='home')this.connections.delete(key);
+      }
+    }
+    inspect(router,p,inLink,outLink) {
+      if(router!=='home'||!this.available()||!this.enabled)return null;
+      const edge=this.net.nat.home;
+      const direction=inLink===edge.lanLink&&outLink===edge.wanLink?'out':inLink===edge.wanLink?'in':null;
+      if(!direction)return null;
+      const outbound=direction==='out',clientIp=outbound?p.src:p.dst,clientPort=outbound?p.sport:p.dport,remoteIp=outbound?p.dst:p.src,remotePort=outbound?p.dport:p.sport;
+      const key=[p.protocol,clientIp,clientPort,remoteIp,remotePort].join('|');
+      let action='allow',rule='outgoing',reason='Nové odchozí spojení je povoleno.';
+      if(this.rules.library&&remoteIp===this.net.nodes.web.ip){action='block';rule='library';reason='Server knihovny je blokován.';}
+      else if(this.rules.http&&p.protocol==='TCP'&&remotePort===80){action='block';rule='http';reason='HTTP (TCP port 80) je blokováno.';}
+      else if(this.connections.has(key)){rule='established';reason=outbound?'Paket patří k povolenému spojení.':'Odpověď patří k povolenému spojení.';}
+      else if(!outbound){action='block';rule='incoming';reason='Nové příchozí spojení bez předchozího povoleného požadavku je blokováno.';}
+      if(action==='allow') {
+        this.allowed++;
+        if(outbound)this.connections.set(key,{clientIp,clientPort,remoteIp,remotePort,protocol:p.protocol});
+      }else this.blocked++;
+      const decision={id:++this.serial,router,packetId:p.id,action,rule,direction,reason,header:{...this.net.packetHeader(p)}};
+      this.last=decision;this.logs.push(decision);if(this.logs.length>24)this.logs.shift();
+      return decision;
+    }
+  }
   class Network {
     constructor(settings=null) {
       // A bare model retains the complete topology for standalone experiments.
@@ -285,6 +326,7 @@
       this.chatbot={serial:0,clients:Object.fromEntries(['laptop','friend','phone','cabin'].map(id=>[id,{turns:[]}])),server:{state:'idle',step:0,processed:0,prompt:'',answer:'',client:null,receivedBytes:0,totalBytes:0}};
       this.cloud=new globalThis.InternetLab.CloudStorage();
       this.nat={'cafe-router':{lan:CAFE,lanLink:'cafe-lan',wanLink:'cafe-uplink',rows:[],nextPort:40000},'hacker-router':{lan:HACKER,lanLink:'hacker-lan',wanLink:'hacker-uplink',rows:[],nextPort:40000},'cabin-router':{lan:CABIN,lanLink:'cabin-lan',wanLink:'cabin-wan',rows:[],nextPort:40000},home:{lan:HOME,lanLink:'switch-home',wanLink:'uplink',rows:[],nextPort:40000},'friend-home':{lan:FRIEND,lanLink:'friend-switch-home',wanLink:'friend-uplink',rows:[],nextPort:40000}};
+      this.firewall=new RouterFirewall(this);
       this.instagramChannels={};
       this.vpn={clients:Object.fromEntries(['laptop','friend','phone','cabin','hacker','cafe'].map((id,i)=>[id,{enabled:false,ip:`10.8.0.${10+i}`,port:54010+i,epoch:0,peer:null,path:[],sent:0,received:0}])),rows:[],nextPort:55000,sent:0,received:0,last:null};
       this.dnsRecords={'obchod.test':'192.0.2.226','zpravy.test':'192.0.2.227','reklamy.test':'192.0.2.228','knihovna.test':'203.0.113.10','knihovna-podpora.test':'192.0.2.170'};
@@ -517,6 +559,7 @@
       for(const [id,nat] of Object.entries(this.nat)) {
         nat.rows=nat.rows.filter(row=>this.nodes[id].on&&this.isActive(this.links[nat.lanLink])&&this.isActive(this.links[nat.wanLink])&&this.nodes[row.device]?.ip===row.insideIp&&this.accessReady(row.device));
       }
+      this.firewall.prune();
       for(const [id,client] of Object.entries(this.vpn.clients))if(!this.vpnPeerValid(id)){client.peer=null;client.path=[];this.vpn.rows=this.vpn.rows.filter(r=>r.client!==id);}
       this.recomputeRoutes();
     }
@@ -658,5 +701,5 @@
       return {link:l,frame:{src:iface.mac,dst:target.mac},row};
     }
   }
-  globalThis.InternetLab={Network,HOME,DC,IG,CLOUD,REPLICA,FRIEND,MOBILE,MAC,contains,CHATBOT_REPLY,VPN,CABIN,SAT_WAN,HACKER,PHISH,CAFE,PARTNERS,MAP_LAYOUT};
+  globalThis.InternetLab={Network,RouterFirewall,HOME,DC,IG,CLOUD,REPLICA,FRIEND,MOBILE,MAC,contains,CHATBOT_REPLY,VPN,CABIN,SAT_WAN,HACKER,PHISH,CAFE,PARTNERS,MAP_LAYOUT};
 })();

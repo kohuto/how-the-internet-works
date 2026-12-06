@@ -1,0 +1,27 @@
+.firewall-panel{border:1px solid #cbdccc;border-radius:14px;padding:20px;margin:0 0 24px;background:#f6f9f2}
+.firewall-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.firewall-heading h3{margin:5px 0 0;font-size:23px}
+.firewall-heading .section-label{font-size:9px;margin:0}
+.firewall-toggle{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:650;cursor:pointer}
+.firewall-toggle input{width:18px;height:18px;accent-color:#28785e}
+.firewall-rules{border:1px solid #d5e0d1;border-radius:10px;background:#fffefb;overflow:hidden}
+.firewall-rule{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px}
+.firewall-rule+.firewall-rule{border-top:1px solid #dce5d8}
+.firewall-rule strong,.firewall-rule small{display:block}
+.firewall-rule strong{font-size:13px}.firewall-rule small{font-size:11px;color:#6b7b6e;margin-top:5px;overflow-wrap:anywhere}
+.firewall-rule select{width:112px;flex-shrink:0;min-height:40px;padding:8px;border:1px solid #cbd9c7;border-radius:8px;color:var(--ink);background:#fff;font-size:12px}
+.firewall-rule select:disabled{opacity:.5}
+.firewall-policy{font-size:12px;color:#617363;margin:14px 0;line-height:1.6}
+.firewall-counts{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:#617363;margin:16px 0}
+.firewall-counts b{font-size:15px;margin-left:4px;color:var(--ink)}
+.firewall-last,.firewall-packet-note{padding:14px;border:1px solid #c5d8bd;border-radius:10px;background:#eaf3e4;margin:16px 0;color:#446742;font-size:12px}
+.firewall-last.block,.firewall-packet-note{background:#fcf0ec;border-color:#e4bfb4;color:#a14838}
+.firewall-last p,.firewall-packet-note p{font-size:12px;margin:6px 0 0}.firewall-packet-note span{display:block;margin-top:8px;font-size:11px}
+.firewall-panel summary{font-size:12px;font-weight:650;cursor:pointer;padding:7px 0}
+.firewall-log-entry{padding:13px 0;border-bottom:1px solid #d8e2d3;font-size:11px}.firewall-log-entry:last-child{border-bottom:0}
+.firewall-log-entry strong{color:#487143}.firewall-log-entry.block strong{color:#a14838}
+.firewall-log-entry code{display:block;overflow-wrap:anywhere;line-height:1.6;margin:6px 0;font-size:10px}
+.firewall-log-entry p{margin:0 0 6px;font-size:11px}
+.firewall-badge circle{fill:#fffefb;stroke:#4c8069;stroke-width:1.5}.firewall-badge path{fill:#e2f0db;stroke:#347354;stroke-width:1.7;stroke-linejoin:round}
+.firewall-badge.disabled{opacity:.5}.firewall-badge.blocked circle{fill:#fff2ec;stroke:#b65340}.firewall-badge.blocked path{fill:#f4d0c5;stroke:#a53d2c}
+@media(max-width:600px){.firewall-panel{padding:14px}.firewall-heading{align-items:flex-start}.firewall-heading .section-label{font-size:8px}.firewall-rule{padding:12px;gap:8px}.firewall-rule select{width:95px}.firewall-rule strong{font-size:12px}.firewall-heading h3{font-size:21px}}

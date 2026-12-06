@@ -265,6 +265,7 @@
     const d=n.lastDecision;if(!d)return '<div class="note-card"><strong>Zatím žádné rozhodnutí v tomto pokusu.</strong>Spusť přenos a krokuj jej až k tomuto zařízení.</div>';
     const old=d.version!==net.version;
     let html=`<div class="decision"><div class="decision-id">PAKET ${d.packetId}${old?' · PŘED ZMĚNOU SÍTĚ':' · TENTO POKUS'}</div>`;
+    if(d.kind==='firewall-drop')return html+`<h3>Firewall paket zablokoval</h3><p>${esc(d.reason)}</p></div>`;
     if(d.kind==='nat-drop')return html+`<h3>NAT paket nepředal do domácnosti</h3><p>${esc(d.reason)}</p></div>`;
     if(d.kind==='satellite')return html+`<h3>Předání satelitních dat</h3><p>Vstup: <code>${d.input}</code><br>Výstup: <code>${d.out}</code></p></div>`;
     if(d.kind==='cellular')return html+`<h3>Předání mobilních dat</h3><p>Vstup: <code>${d.input}</code><br>Výstup: <code>${d.out}</code></p></div>`;
@@ -293,6 +294,7 @@
   function deviceDetail(n) {
     const junction=net.displayType(n)==='junction';
     let html=junction?'':centerInfo(n);
+    html+=globalThis.InternetLab.firewallPanel(net,sim,n);
     if(junction) {
       html+='<p class="hint" data-device-help="Jak zařízení funguje">Přijímá pakety a předává je dál směrem k cíli. Když zařízení vypneš, cesty vedoucí přes něj se přeruší.</p>';
       if(['cabin-router','sat-gateway'].includes(n.id))html+=satelliteInfo(n);
@@ -728,6 +730,11 @@
   for(const root of [$('#monitor-overlay'),$('#device-overlay')]) {
     root.addEventListener('input',handleInput);
     root.addEventListener('change',e=>{
+      if(e.target.dataset.firewallControl){
+        if(sim.status==='running')return;
+        const key=e.target.dataset.firewallControl,value=key==='enabled'?e.target.checked:e.target.value==='block';
+        if(net.firewall.configure(key,value)){render();$(`#device-content [data-firewall-control="${key}"]`)?.focus({preventScroll:true});}return;
+      }
       if(e.target.hasAttribute('data-mitm-active')||e.target.hasAttribute('data-mitm-mode')){if(sim.status==='running')return;sim.mitm.configure(e.target.hasAttribute('data-mitm-active')?e.target.checked:net.mitm.active,e.target.hasAttribute('data-mitm-mode')?e.target.value:net.mitm.mode,e.target.hasAttribute('data-mitm-active')&&e.target.checked?ui.mitmSsid:net.mitm.ssid);ui.mitmSsid=net.mitm.ssid;render();$(e.target.hasAttribute('data-mitm-active')?'[data-mitm-active]':'[data-mitm-mode]')?.focus({preventScroll:true});return;}
       if(e.target.hasAttribute('data-ads-allowed')){if(sim.ads.setAllowed(ui.monitorDevice,e.target.checked)){render();$('[data-ads-allowed]')?.focus({preventScroll:true});}return;}
       if(e.target.dataset.privacyHold){if(sim.status==='running')return;sim.privacy.setHold(e.target.dataset.privacyHold,e.target.checked);render();$(`[data-privacy-hold="${e.target.dataset.privacyHold}"]`)?.focus({preventScroll:true});return;}

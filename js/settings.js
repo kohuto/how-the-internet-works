@@ -10,6 +10,7 @@
     {id:'printer',group:'services',label:'Tiskárna',description:'Místní tisk z dokumentu na notebooku.',nodes:['printer']},
     {id:'dns',group:'services',label:'DNS server',description:'Překlad názvů webů na IP adresy. Bez rozšíření se tento krok vynechá.',nodes:['dns']},
     {id:'https',group:'services',label:'HTTPS – šifrovaný přenos',description:'Šifrovaný web, pošta a správa webu. Navázání zabezpečeného spojení se předpokládá hotové.'},
+    {id:'firewall',group:'services',label:'Firewall',description:'Filtr v domácím routeru. Pravidla pro HTTP a server knihovny, povolené odpovědi a blokování nevyžádaných příchozích spojení.'},
     {id:'tls',group:'services',label:'Navázání zabezpečeného spojení (TLS)',description:'Zobrazí úvodní komunikaci HTTPS: ClientHello, odpověď serveru s certifikátem, jeho ověření a dokončení spojení.',requires:['https']},
     {id:'cookies',group:'services',label:'Cookies',description:'Rozpoznání prohlížeče, záznamy návštěv a cookies přihlašovacích relací.'},
     {id:'wifi',group:'services',label:'Wi-Fi v domácnostech',description:'Bezdrátové připojení na Lipové, u Matěje a na chatě. Platí pro zapnuté domácnosti.',nodes:['ap','friend-ap','cabin-ap']},

@@ -691,14 +691,21 @@
         let nat=this.net.natIncoming(n.id,p,e.inLink);
         if(nat?.blocked){n.lastDecision={kind:'nat-drop',packetId:p.id,reason:nat.reason,version:this.net.version};e.decision=n.lastDecision;return this.failure(nat.reason,p,n.id);}
         const out=this.net.ethernetFor(n.id,p.dst);
+        const firewall=out?this.net.firewall.inspect(n.id,p,e.inLink,out.link.id):null;
+        if(firewall?.action==='block') {
+          p.firewall=firewall;n.lastDecision={kind:'firewall-drop',packetId:p.id,reason:firewall.reason,firewall,version:this.net.version};
+          const result=this.failure(`Firewall: ${firewall.reason}`,p,n.id);
+          result.title='Firewall zablokoval paket';result.packet=p;result.firewall=firewall;return result;
+        }
         if(out&&!nat)nat=this.net.natOutgoing(n.id,p,e.inLink,out.link.id);
         if(nat?.blocked){n.lastDecision={kind:'nat-drop',packetId:p.id,reason:nat.reason,version:this.net.version};e.decision=n.lastDecision;return this.failure(nat.reason,p,n.id);}
-        n.lastDecision={kind:'route',packetId:p.id,dst:p.dst,row:out?.row?{...out.row}:null,nat,version:this.net.version};e.decision=n.lastDecision;e.header=this.net.packetHeader(p);
+        n.lastDecision={kind:'route',packetId:p.id,dst:p.dst,row:out?.row?{...out.row}:null,nat,firewall,version:this.net.version};e.decision=n.lastDecision;e.header=this.net.packetHeader(p);e.firewall=firewall;
         e.title=`${n.name} vybírá další krok podle cílové IP`;
         if(!out)return this.failure(`${n.name} nemá v aktuální směrovací tabulce cestu pro ${p.dst}.`,p,n.id);
         if(n.id==='sat-gateway')n.forwarded=(n.forwarded||0)+(p.payload.packetCount||1);
         p.ttl--;e.description=`Cíl ${p.dst} odpovídá ${out.row.prefix}. Výstup ${out.row.out}; ${out.row.next?`další router ${this.net.nodes[out.row.next].name} (${out.row.nextIp})`:'cílové zařízení v přímo připojené síti'}.`;
         if(nat) {e.title=`${n.name}: NAT ${nat.direction==='out'?'směrem do internetu':'zpět do domácnosti'}`;e.description=`${nat.direction==='out'?`${nat.before.src}:${nat.before.sport} → ${nat.after.src}:${nat.after.sport}`:`${nat.before.dst}:${nat.before.dport} → ${nat.after.dst}:${nat.after.dport}`}. ${e.description}`;}
+        if(firewall){e.title=`${n.name}: firewall povolil paket`;e.description=`${firewall.reason} ${e.description}`;}
         this.next([this.hop(n.id,out.link,p,out.frame)]);
       } else if(e.kind==='deliver') {
         const n=this.net.nodes[e.node];if(!n.on)return this.failure(`${n.name} je vypnutý.`,p,n.id);
