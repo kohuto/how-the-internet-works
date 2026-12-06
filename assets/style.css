@@ -155,3 +155,5 @@
 
 .server-captures .server-file{margin:10px 0}
 .server-capture .dl{margin:0}
+
+.map-zoom-controls{display:flex;flex-direction:column;gap:inherit}

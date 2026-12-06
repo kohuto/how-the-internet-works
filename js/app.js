@@ -801,30 +801,20 @@
   let settingsWasPlaying=false;
   const settingsPanel=new globalThis.InternetLab.SettingsPanel({getSettings:()=>net.settings,onOpen:()=>{ui.networkPanel=null;settingsWasPlaying=playing;stop();render();},onApply:applySettings,onClose:()=>{if(settingsWasPlaying)resumePlayback();else render();},onTutorial:()=>{tutorial.start();settingsPanel.dialog.close();tutorial.sync();}});
   tutorial=new globalThis.InternetLab.TutorialPanel({
-    snapshot:()=>({run:sim.run,status:sim.status,settingsOpen:settingsPanel.dialog.open,monitorOpen:ui.monitorOpen,device:ui.monitorDevice,app:ui[tabKey(ui.monitorDevice)],packetOpen:ui.packetOpen,isLibrary:sim.action?.type==='web'&&sim.clientId()==='laptop'&&sim.webHost()==='knihovna.test',libraryReady:net.browser.state==='ready'&&net.browser.content!==null&&net.browser.pageType==='library',error:net.displayText(sim.current?.description||'')}),
+    snapshot:()=>({run:sim.run,status:sim.status,playing,settingsOpen:settingsPanel.dialog.open,monitorOpen:ui.monitorOpen,device:ui.monitorDevice,app:ui[tabKey(ui.monitorDevice)],packetOpen:ui.packetOpen,isLibrary:sim.action?.type==='web'&&sim.clientId()==='laptop'&&sim.webHost()==='knihovna.test',libraryReady:net.browser.state==='ready'&&net.browser.content!==null&&net.browser.pageType==='library',error:net.displayText(sim.current?.description||'')}),
     begin:()=>{tutorialPaused={run:sim.run,playing:playing||settingsWasPlaying};settingsWasPlaying=false;stop();},
     end:()=>{const saved=tutorialPaused;tutorialPaused=null;if(saved?.playing&&saved.run===sim.run&&sim.status==='running'){if(settingsPanel.dialog.open)settingsWasPlaying=true;else if(!ui.packetOpen)resumePlayback();}},
-    openSettings:()=>settingsPanel.open(),closeSettings:()=>settingsPanel.dialog.close(),
     prepare:()=>{
       if(sim.status==='running')return 'Právě je rozehraný jiný přenos. Dokonči ho nebo ho zruš tlačítkem Zrušit přenos. Průvodce pak můžeš znovu spustit v Nastavení.';
       if(!net.nodes.laptop.on)return 'Notebook je vypnutý. Zapni ho na jeho rámečku a potom si můžeš první přenos vyzkoušet.';
       if(!net.accessReady('laptop'))return 'Notebook nemá připojení. Otevři na něm Připojení a připoj ho k síti. Potom si můžeš první přenos vyzkoušet.';
       journey.clear();ui.monitorOpen=false;ui.deviceOpen=false;ui.linkOpen=false;ui.packetOpen=false;ui.packetResume=false;ui.networkPanel=null;ui.tab='desktop';setScene('home');render();return '';
     },
-    revealMap:()=>{ui.monitorOpen=false;setScene('home');render();},
-    openDesktop:()=>{ui.tab='desktop';select('node','laptop');},
-    openLaptop:()=>select('node','laptop'),openBrowser:()=>openComputerApp('web'),
-    openLibrary:()=>$('#monitor-content .browser-bookmarks [data-browser-url*="knihovna.test"]')?.click(),
     prime:()=>{
       stop();journeyAnimation?.cancel();journeyAnimation=null;journey.minimize();
       for(let n=0;n<60&&sim.status==='running'&&!$('#packet-layer [data-map-kind="packet"]');n++)advance();
       map.finishAnimations();render();
     },
-    step:()=>$('#step').click(),openPacket:()=>{
-      stop();for(let n=0;n<60&&sim.status==='running'&&!$('#packet-layer [data-map-kind="packet"]');n++)advance();
-      const packet=$('#packet-layer [data-map-kind="packet"]');if(packet)select('packet',packet.dataset.id);
-    },
-    closePacket:()=>closeDevice(),resume:()=>{if(!playing)resumePlayback();}
   });
   document.addEventListener('keydown',e=> {
     if(settingsPanel.dialog.open)return;

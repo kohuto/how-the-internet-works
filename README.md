@@ -14,9 +14,11 @@ Při každém novém otevření se vytvoří výchozí model. Obsah ani zásahy 
 
 ## První seznámení s aplikací
 
-Po načtení se nabídne krátký průvodce. **Seznámit se s aplikací** představí mapu a jako další krok skutečné Nastavení aplikace s volbami Základní, Rozšiřující a Pokročilé. Teprve potom se objeví otázka **Chceš si vyzkoušet první přenos?** Uživatel může pokračovat samostatně nebo si projít notebook → Prohlížeč → Knihovna → krokování → detail paketu → doručená stránka. Průvodce používá běžný přenos aplikace; při prvním zkoumání jej pozastaví a pomůže otevřít skutečný paket.
+Po načtení se nabídne krátký průvodce. **Seznámit se s aplikací** zahájí jediný průchod s ukazatelem Krok 1 z 8 až Krok 8 z 8: mapa a tlačítka +/−, Nastavení, notebook, Prohlížeč, Knihovna, krokování, paket a doručená stránka. Po prohlédnutí a zavření Nastavení naváže rovnou práce s notebookem, bez další otázky či oddělené části.
 
-Průvodce lze kdykoliv zavřít křížkem, tlačítkem Přeskočit / Ukončit průvodce nebo klávesou Escape. V Nastavení zůstává **Spustit průvodce** pro opětovné otevření. Karty průvodce obsahují vysvětlující text a ovládací tlačítka bez samostatných nadpisů; další kroky mají také ukazatel průběhu. Úvodní karta má jednu krátkou větu, spuštění, přeskočení a zavření. Nabídka se zobrazí při každém načtení a nezávisí na úložišti prohlížeče. Rozehrané přenosy ani sestavu sám nepřepisuje: před novým praktickým pokusem je potřeba dokončit nebo zrušit již běžící přenos. Při chybě připojení nabízí vysvětlení, opakování a možnost odejít do samostatné práce.
+Karta zůstává v pravém dolním rohu při všech krocích, také u Nastavení a paketu. Aplikace kolem ní ponechá přístupné ovládání; na úzkém displeji je během přenosu prostor pro ovládací tlačítka nad kartou. V úkolech průvodce čeká na skutečné kliknutí na zvýrazněné prvky aplikace — ozubené kolečko, notebook, Prohlížeč, záložku Knihovna, Krok, paket, křížek okna a Pokračovat. Tlačítka průvodce slouží pouze jeho spuštění, navigaci, opakování a ukončení. První přenos používá stávající Simulation a pozastaví se pro klidné vyzkoušení Kroku a paketu.
+
+Průvodce lze kdykoliv zavřít křížkem, tlačítkem Přeskočit / Ukončit průvodce nebo klávesou Escape. V Nastavení zůstává **Spustit průvodce** pro opětovné otevření. Karty obsahují vysvětlující text bez nadpisů; úvod tvoří jediná stručná věta. Nabídka se zobrazí při každém načtení a nezávisí na úložišti prohlížeče. Rozehrané přenosy ani sestavu sám nepřepisuje: před novým praktickým pokusem je potřeba dokončit nebo zrušit již běžící přenos. Při chybě připojení nabízí vysvětlení, opakování a možnost odejít do samostatné práce.
 
 ## Nastavení sestavy a podrobností
 

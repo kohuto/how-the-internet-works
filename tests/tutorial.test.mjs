@@ -4,15 +4,15 @@ import '../js/tutorial.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 const {TutorialState,TutorialPanel,tutorialProgress}=globalThis.InternetLab;
-const snapshot=(extra={})=>({run:0,status:'idle',settingsOpen:false,monitorOpen:false,device:'laptop',app:'desktop',packetOpen:false,isLibrary:false,libraryReady:false,...extra});
+const snapshot=(extra={})=>({run:0,status:'idle',playing:false,settingsOpen:false,monitorOpen:false,device:'laptop',app:'desktop',packetOpen:false,isLibrary:false,libraryReady:false,...extra});
 
-test('Introduction visits settings before offering the optional first transfer',()=>{
+test('One continuous tutorial moves from settings directly to the laptop',()=>{
   const t=new TutorialState();t.start();assert.equal(t.step,'welcome');t.go('map');
   t.observe(snapshot({monitorOpen:true,app:'web'}));assert.equal(t.step,'map');
   t.go('settings');t.observe(snapshot());assert.equal(t.step,'settings');
   t.observe(snapshot({settingsOpen:true}));assert.equal(t.step,'settings-open');
   t.observe(snapshot({settingsOpen:true,run:1}));assert.equal(t.step,'settings-open');
-  t.observe(snapshot({run:1}));assert.equal(t.step,'offer');assert.equal(t.run,null);
+  t.observe(snapshot({run:1}));assert.equal(t.step,'laptop');assert.equal(t.run,null);
   t.end();assert.equal(t.step,'idle');assert.equal(t.run,null);
 });
 
@@ -24,7 +24,7 @@ test('Practice follows the actual laptop, browser, request, step, packet and del
   const running=snapshot({run:4,status:'running',isLibrary:true});t.observe(running);assert.equal(t.step,'controls');
   t.stepped();assert.equal(t.step,'packet');t.observe({...running,packetOpen:true});assert.equal(t.step,'packet-detail');
   t.observe({...running,packetOpen:true});assert.equal(t.step,'packet-detail');t.observe(running);assert.equal(t.step,'finish-transfer');
-  t.go('waiting');t.observe({...running,status:'success',libraryReady:true});assert.equal(t.step,'waiting');
+  t.observe({...running,playing:true});assert.equal(t.step,'waiting');t.observe({...running,status:'success',libraryReady:true});assert.equal(t.step,'waiting');
   t.observe({...running,status:'success',libraryReady:true,monitorOpen:true});assert.equal(t.step,'result');
 });
 
@@ -52,7 +52,7 @@ test('Letting the real transfer finish early shows its result rather than trappi
     const t=new TutorialState();t.go(step);t.run=1;
     t.observe(snapshot({run:1,status:'success',libraryReady:true,monitorOpen:true}));assert.equal(t.step,'result');
   }
-  assert(tutorialProgress('settings-open').includes('2 ze 3'));assert(tutorialProgress('packet-detail').includes('4 z 5'));
+  assert.equal(tutorialProgress('map'),'Krok 1 z 8');assert.equal(tutorialProgress('settings-open'),'Krok 2 z 8');assert.equal(tutorialProgress('packet-detail'),'Krok 7 z 8');assert.equal(tutorialProgress('result'),'Krok 8 z 8');
 });
 
 test('Welcome is offered on every load without reading a previous opt-out or accessing browser storage',()=>{
@@ -64,4 +64,13 @@ test('Welcome is offered on every load without reading a previous opt-out or acc
     Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw Error('Storage blocked');}});
     assert.doesNotThrow(()=>panel.boot());assert.equal(starts,3);
   }finally{if(saved)Object.defineProperty(globalThis,'localStorage',saved);else delete globalThis.localStorage;}
+});
+
+test('Guide buttons cannot open settings, devices, browser or packet or operate the transfer in place of real controls',()=>{
+  const panel=Object.create(TutorialPanel.prototype);panel.state=new TutorialState();
+  panel.actions=new Proxy({},{get(){throw Error('An application action was called by guide navigation');}});
+  panel.sync=()=>{throw Error('An instructional step unexpectedly advanced');};
+  for(const step of ['settings','settings-open','laptop','browser','library','controls','packet','packet-detail','finish-transfer','waiting']){
+    panel.state.go(step);assert.doesNotThrow(()=>panel.act('next'));assert.equal(panel.state.step,step);
+  }
 });

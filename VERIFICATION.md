@@ -1,5 +1,13 @@
 # Záznam ověření
 
+## Souvislý průvodce se skutečným ovládáním · 6. prosince 2026
+
+Seznámení a první přenos spojeny do jediného průchodu s osmi kroky. Po zavření skutečného Nastavení navazuje rovnou notebook, bez mezilehlé nabídky další části. Průvodce lze kdykoliv zavřít. Karta zůstává ve stejném pravém dolním rohu i při otevřeném Nastavení a detailu paketu; pro skutečné ovládání je vyhrazen prostor také na mobilu. Z průvodce odstraněna tlačítka zastupující otevření nastavení, počítače, prohlížeče, stránky či paketu a ovládání přenosu. Kroky reagují na skutečné prvky aplikace. První krok zvýrazňuje společně tlačítka + a −, odděleně od ozubeného kolečka, a pokračovací tlačítko má text Další. Označené dvě věty o základní sestavě odstraněny. README aktualizováno; prostředky `v=213`.
+
+Prošlo všech **447 testů projektu** (`node --test --test-reporter=tap tests/*.test.mjs`), předtím **27 souvisejících testů** průvodce, přenosové scény a ovládání mapy. Testy ověřují souvislé pořadí a postup podle skutečných událostí; nová kontrola brání zástupnému spouštění akcí tlačítkem průvodce. Syntaxe změněných skriptů ověřena.
+
+V odděleném prohlížeči při 975 × 860 i 320 × 568 px projit celý průvodce přes skutečné Nastavení, notebook, Prohlížeč, záložku knihovny, Krok, paket, jeho zavření a Pokračovat až po doručenou stránku. Ověřeno stálé odsazení karty 12 px od pravého a spodního okraje, dostupnost skutečných ovládacích prvků a zobrazení bez vodorovného přetékání. Skutečné + přibližuje mapu a − obnoví původní měřítko; zvýraznění zahrnuje obě tlačítka a vynechává nastavení. Konzole bez chyb a varování; uživatelská karta nezměněna.
+
 ## Průvodce bez nadpisů jednotlivých kroků · 6. prosince 2026
 
 Ze všech karet průvodce odstraněny samostatné nadpisy včetně jejich stylů. Zůstává vysvětlující text, průběh a ovládací tlačítka. Dialogy a karty mají dostupné názvy pomocí aria-label bez odkazu na odstraněný nadpis; pro čtení kroku slouží vysvětlující odstavec. Na mobilu je text vložené karty odsazený od křížku. Jednovětý úvod z předchozí úpravy zůstává. README aktualizováno; prostředky `v=211`.
