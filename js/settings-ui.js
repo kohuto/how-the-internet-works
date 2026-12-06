@@ -2,7 +2,7 @@
   'use strict';
   const {LabSettings,LAB_FEATURES,LAB_DETAILS,esc}=globalThis.InternetLab;
   class SettingsPanel {
-    constructor({getSettings,onOpen,onApply,onClose}) {
+    constructor({getSettings,onOpen,onApply,onClose,onTutorial=()=>{}}) {
       this.dialog=document.querySelector('#settings-dialog');
       this.form=this.dialog.querySelector('form');
       this.getSettings=getSettings;this.onOpen=onOpen;this.onApply=onApply;this.onClose=onClose;
@@ -11,6 +11,7 @@
       this.dialog.addEventListener('click',e=>{
         const action=e.target.closest('[data-settings-action]')?.dataset.settingsAction;
         if(action==='close'){this.dialog.close();return;}
+        if(action==='tutorial'){onTutorial();return;}
         if(action==='base'||action==='all'){this.draft=action==='base'?new LabSettings():LabSettings.full();this.render();this.dialog.querySelector(`[data-settings-action="${action}"]`).focus();}
       });
       this.form.addEventListener('change',e=>{

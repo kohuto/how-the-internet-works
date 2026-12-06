@@ -5,6 +5,7 @@
   const $=s=>{const first=document.querySelector(s);return !first||first.id==='transfer-preview'||!first.closest('#transfer-preview')?first:[...document.querySelectorAll(s)].find(el=>!el.closest('#transfer-preview'));},encoder=new TextEncoder();
   let net=new Network(new globalThis.InternetLab.LabSettings()),sim=new Simulation(net),timer=null,playing=false,toastTimer=null;
   let timerDue=0,remaining=0,playbackRate=1,computerViewKey='',deviceViewKey='';
+  let tutorial=null,tutorialPaused=null;
   const messageKey=(device,field='message')=>device==='laptop'?field:`${device}${field[0].toUpperCase()}${field.slice(1)}`;
   const addressKey=device=>device==='laptop'?'address':`${device}Address`;
   function createUI() {
@@ -82,7 +83,7 @@
     ui.monitorOpen=true;ui.deviceOpen=false;ui.linkOpen=false;ui.packetOpen=false;ui.packetResume=false;
     syncReader();remaining=0;render();
     const monitor=$('#monitor-content');journey.begin(sim,{device,app,caption:globalThis.InternetLab.transferCaption(sim),snapshot:monitor.innerHTML,width:monitor.clientWidth,height:monitor.clientHeight});
-    playAutomatically();render();animateMonitor($('.transfer-thumbnail').getBoundingClientRect(),true);
+    playAutomatically();render();animateMonitor($('.transfer-thumbnail').getBoundingClientRect(),true);tutorial?.afterStart();
   }
   function renderJourney() {
     const context=journey.current,card=$('#transfer-card'),departing=context?.phase==='departing';
@@ -494,6 +495,7 @@
     $('#playback-speed').value=String(playbackRate);$('#cancel-transfer').disabled=sim.status!=='running';
     map.setSignalWavesPlaying((sim.status!=='running'||playing)&&!ui.packetOpen&&!$('#settings-dialog').open);
     map.render(current,ui.selection,ui.selection.kind==='packet'?ui.selection.id:null,animate,ANIMATION_DELAY,sim.packets,sim.frame);
+    tutorial?.sync();
   }
   function advance() {if(ui.packetOpen)return;map.finishAnimations();remaining=0;sim.advanceFrame();if(sim.status!=='running')stop();render(true);resumeBackground();}
   function schedule(delay=ANIMATION_DELAY/playbackRate) {
@@ -797,7 +799,33 @@
     beginTransfer(transferApp(sim.action.type));notify('Opakuji stejnou akci. Změny sítě i serveru zůstaly.');
   });
   let settingsWasPlaying=false;
-  const settingsPanel=new globalThis.InternetLab.SettingsPanel({getSettings:()=>net.settings,onOpen:()=>{ui.networkPanel=null;settingsWasPlaying=playing;stop();render();},onApply:applySettings,onClose:()=>{if(settingsWasPlaying)resumePlayback();else render();}});
+  const settingsPanel=new globalThis.InternetLab.SettingsPanel({getSettings:()=>net.settings,onOpen:()=>{ui.networkPanel=null;settingsWasPlaying=playing;stop();render();},onApply:applySettings,onClose:()=>{if(settingsWasPlaying)resumePlayback();else render();},onTutorial:()=>{tutorial.start();settingsPanel.dialog.close();tutorial.sync();}});
+  tutorial=new globalThis.InternetLab.TutorialPanel({
+    snapshot:()=>({run:sim.run,status:sim.status,settingsOpen:settingsPanel.dialog.open,monitorOpen:ui.monitorOpen,device:ui.monitorDevice,app:ui[tabKey(ui.monitorDevice)],packetOpen:ui.packetOpen,isLibrary:sim.action?.type==='web'&&sim.clientId()==='laptop'&&sim.webHost()==='knihovna.test',libraryReady:net.browser.state==='ready'&&net.browser.content!==null&&net.browser.pageType==='library',error:net.displayText(sim.current?.description||'')}),
+    begin:()=>{tutorialPaused={run:sim.run,playing:playing||settingsWasPlaying};settingsWasPlaying=false;stop();},
+    end:()=>{const saved=tutorialPaused;tutorialPaused=null;if(saved?.playing&&saved.run===sim.run&&sim.status==='running'){if(settingsPanel.dialog.open)settingsWasPlaying=true;else if(!ui.packetOpen)resumePlayback();}},
+    openSettings:()=>settingsPanel.open(),closeSettings:()=>settingsPanel.dialog.close(),
+    prepare:()=>{
+      if(sim.status==='running')return 'Právě je rozehraný jiný přenos. Dokonči ho nebo ho zruš tlačítkem Zrušit přenos. Průvodce pak můžeš znovu spustit v Nastavení.';
+      if(!net.nodes.laptop.on)return 'Notebook je vypnutý. Zapni ho na jeho rámečku a potom si můžeš první přenos vyzkoušet.';
+      if(!net.accessReady('laptop'))return 'Notebook nemá připojení. Otevři na něm Připojení a připoj ho k síti. Potom si můžeš první přenos vyzkoušet.';
+      journey.clear();ui.monitorOpen=false;ui.deviceOpen=false;ui.linkOpen=false;ui.packetOpen=false;ui.packetResume=false;ui.networkPanel=null;ui.tab='desktop';setScene('home');render();return '';
+    },
+    revealMap:()=>{ui.monitorOpen=false;setScene('home');render();},
+    openDesktop:()=>{ui.tab='desktop';select('node','laptop');},
+    openLaptop:()=>select('node','laptop'),openBrowser:()=>openComputerApp('web'),
+    openLibrary:()=>$('#monitor-content .browser-bookmarks [data-browser-url*="knihovna.test"]')?.click(),
+    prime:()=>{
+      stop();journeyAnimation?.cancel();journeyAnimation=null;journey.minimize();
+      for(let n=0;n<60&&sim.status==='running'&&!$('#packet-layer [data-map-kind="packet"]');n++)advance();
+      map.finishAnimations();render();
+    },
+    step:()=>$('#step').click(),openPacket:()=>{
+      stop();for(let n=0;n<60&&sim.status==='running'&&!$('#packet-layer [data-map-kind="packet"]');n++)advance();
+      const packet=$('#packet-layer [data-map-kind="packet"]');if(packet)select('packet',packet.dataset.id);
+    },
+    closePacket:()=>closeDevice(),resume:()=>{if(!playing)resumePlayback();}
+  });
   document.addEventListener('keydown',e=> {
     if(settingsPanel.dialog.open)return;
     const picker=$('.drive-picker');
@@ -829,4 +857,5 @@
     else if(e.key==='Escape'&&ui.selection.id!=='laptop')select('node','laptop');
   });
   render();
+  tutorial.boot();
 })();

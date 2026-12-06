@@ -12,6 +12,12 @@ Výpočet otisku používá vestavěné Web Crypto. Potřebuje moderní prohlí�
 
 Při každém novém otevření se vytvoří výchozí model. Obsah ani zásahy se neukládají do úložiště prohlížeče.
 
+## První seznámení s aplikací
+
+Po načtení se nabídne krátký průvodce. **Seznámit se s aplikací** představí mapu a jako další krok skutečné Nastavení aplikace s volbami Základní, Rozšiřující a Pokročilé. Teprve potom se objeví otázka **Chceš si vyzkoušet první přenos?** Uživatel může pokračovat samostatně nebo si projít notebook → Prohlížeč → Knihovna → krokování → detail paketu → doručená stránka. Průvodce používá běžný přenos aplikace; při prvním zkoumání jej pozastaví a pomůže otevřít skutečný paket.
+
+Průvodce lze kdykoliv zavřít křížkem, tlačítkem Přeskočit / Ukončit průvodce nebo klávesou Escape. V Nastavení zůstává **Spustit průvodce** pro opětovné otevření. Nabídka se při dalším načtení opakuje, dokud uživatel výslovně nezaškrtne **Příště nezobrazovat**. Pouze tato volba se pamatuje v prohlížeči; i při zablokovaném úložišti průvodce funguje. Rozehrané přenosy ani sestavu sám nepřepisuje: před novým praktickým pokusem je potřeba dokončit nebo zrušit již běžící přenos. Při chybě připojení nabízí vysvětlení, opakování a možnost odejít do samostatné práce.
+
 ## Nastavení sestavy a podrobností
 
 Pravidelné ozubené kolo pro nastavení je v pravém horním rohu mapy, jako první tlačítko společného svislého sloupce nad přiblížením + / −. Všechna tři tlačítka mají shodnou velikost a zarovnání; skupina drží pevné odsazení od okraje mapy. Při otevřeném monitoru nebo detailu zařízení, spoje či paketu je skryté; po zavření se objeví na původní pozici. Po každém otevření či obnovení stránky se začne základní sestavou: notebook a chytré křižovatky v bytě na Lipové, město Lipov a datové centrum hostingu se třemi servery zákazníků. Základ obsahuje 14 zařízení a 15 spojů; web se otevře přes HTTP bez kroků DNS a TLS, bez cookies a bez NATu. Ostatní oblasti, zařízení a služby se přidávají jednotlivě v nastavení; nejde o učitelský či žákovský režim.
@@ -369,6 +375,8 @@ Postup odpovídá [dokumentaci GitHub Pages](https://docs.github.com/en/pages/ge
 - `tests/device-power.test.mjs`: výchozí připojení a prázdné aplikace po restartu, izolace ostatních zařízení a serverů, ukončení rozpracovaných přenosů, serverová pošta, čekající Instagram a vymazání místních karet a ovládání.
 - `tests/instagram-chat.test.mjs`: obousměrné zprávy, historie, skutečná viditelnost po doručení, přílohy, porty/NAT/VPN, offline příjemce, kontrola zpráv při každém doručení, ztracený požadavek, ztráta NAT po přijetí kontroly a potvrzení přečtení.
 - `js/app.js`: ovládání monitoru, detailů a přehrávání.
+- `js/tutorial.js`: volitelný úvodní průvodce a sledování skutečných kroků prvního přenosu.
+- `tests/tutorial.test.mjs`: pořadí seznámení, volitelný přenos, doručení, odchody, chyby a preference zobrazení.
 - `assets/style.css`: rozložení mapy a detailů pro počítač, tablet a telefon.
 - `assets/computer.css`: vzhled monitoru, plochy a aplikací.
 - `assets/browser.css`: čistá podoba prohlížeče a rozložení pro notebooky i telefon.
