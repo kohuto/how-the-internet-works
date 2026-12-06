@@ -49,7 +49,7 @@
   class TutorialPanel {
     constructor(actions){
       this.actions=actions;this.state=new TutorialState();this.lastStep='idle';this.syncing=false;this.priming=false;
-      this.modal=document.createElement('dialog');this.modal.className='tutorial-modal';this.modal.setAttribute('aria-labelledby','tutorial-title');
+      this.modal=document.createElement('dialog');this.modal.className='tutorial-modal';this.modal.setAttribute('aria-label','Úvodní průvodce');
       this.root=document.createElement('section');this.root.id='tutorial-root';this.root.className='tutorial-root';this.root.hidden=true;
       this.ring=document.createElement('div');this.ring.className='tutorial-highlight';this.ring.hidden=true;this.ring.setAttribute('aria-hidden','true');
       document.body.append(this.modal,this.ring,this.root);
@@ -114,8 +114,8 @@
           this.lastStep=step;
           const label=step==='welcome'?'Přeskočit':step==='offer'?'Pokračovat samostatně':'Ukončit průvodce';
           const welcome=step==='welcome';
-          this.modal.removeAttribute(welcome?'aria-labelledby':'aria-label');this.modal.setAttribute(welcome?'aria-label':'aria-labelledby',welcome?'Úvodní průvodce':'tutorial-title');
-          this.root.innerHTML=`<div class="tutorial-card${welcome?' tutorial-welcome':''}" role="${screen.center?'document':'dialog'}" ${welcome?'aria-label="Úvodní průvodce"':'aria-labelledby="tutorial-title"'} aria-describedby="tutorial-description"><header>${welcome?'':`<span class="tutorial-progress">${tutorialProgress(step)}</span>`}<button type="button" class="tutorial-close" data-tutorial-action="end" aria-label="Zavřít průvodce">×</button></header>${welcome?'':`<h2 id="tutorial-title" tabindex="-1">${esc(screen.title)}</h2>`}<p id="tutorial-description">${esc(step==='error'?this.state.error:screen.text)}</p><footer>${screen.back?'<button type="button" class="tutorial-back" data-tutorial-action="back">Zpět</button>':''}<button type="button" class="tutorial-skip" data-tutorial-action="end">${label}</button>${screen.action?`<button type="button" class="primary-button" data-tutorial-action="next">${screen.action}</button>`:''}</footer></div>`;
+          const accessibleName=screen.title||'Úvodní průvodce';this.modal.setAttribute('aria-label',accessibleName);
+          this.root.innerHTML=`<div class="tutorial-card${welcome?' tutorial-welcome':''}" role="${screen.center?'document':'dialog'}" aria-label="${esc(accessibleName)}" aria-describedby="tutorial-description"><header>${welcome?'':`<span class="tutorial-progress">${tutorialProgress(step)}</span>`}<button type="button" class="tutorial-close" data-tutorial-action="end" aria-label="Zavřít průvodce">×</button></header><p id="tutorial-description" tabindex="-1">${esc(step==='error'?this.state.error:screen.text)}</p><footer>${screen.back?'<button type="button" class="tutorial-back" data-tutorial-action="back">Zpět</button>':''}<button type="button" class="tutorial-skip" data-tutorial-action="end">${label}</button>${screen.action?`<button type="button" class="primary-button" data-tutorial-action="next">${screen.action}</button>`:''}</footer></div>`;
         }
         const settings=this.actions.snapshot().settingsOpen;let opened=false;
         if(settings){
@@ -129,7 +129,7 @@
         }
         this.root.querySelector('.tutorial-card').setAttribute('role',screen.center?'document':this.root.classList.contains('tutorial-inline')?'region':'dialog');
         this.root.hidden=false;this.position();
-        if(changed||opened){(this.root.querySelector('#tutorial-title')||this.root.querySelector('[data-tutorial-action="next"]')).focus({preventScroll:true});requestAnimationFrame(()=>this.position());}
+        if(changed||opened){this.root.querySelector(this.state.step==='welcome'?'[data-tutorial-action="next"]':'#tutorial-description').focus({preventScroll:true});requestAnimationFrame(()=>this.position());}
       }finally{this.syncing=false;}
     }
     position(){

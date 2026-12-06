@@ -7,8 +7,7 @@
 .tutorial-progress{color:#597765;font-size:10px;font-weight:650;letter-spacing:.5px}
 .tutorial-close{display:grid;place-items:center;flex-shrink:0;width:30px;height:30px;border:0;border-radius:7px;background:#edf3e8;color:var(--ink);font-size:23px}
 .tutorial-close:hover{background:#dce9d9}
-.tutorial-card h2{margin:0 0 11px;font-size:22px;line-height:1.2;letter-spacing:-.5px;outline:none}
-.tutorial-card h2:focus-visible{outline:none!important}
+.tutorial-card p:focus-visible{outline:none!important}
 .tutorial-card p{font-size:13px;line-height:1.7;color:#62776b;margin:0 0 17px}
 .tutorial-card footer{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
 .tutorial-card footer button{font-size:11px;min-height:37px}
@@ -19,13 +18,11 @@
 .tutorial-highlight{position:fixed;z-index:1001;pointer-events:none;border:2px solid #3b8c70;border-radius:12px;box-shadow:0 0 0 9999px #1e3e352c;transition:opacity .15s}
 .tutorial-modal .tutorial-root{position:static;width:auto;max-height:none;overflow:visible}
 .tutorial-modal .tutorial-card{border:0;box-shadow:none;padding:29px 30px}
-.tutorial-modal .tutorial-card h2{font-size:28px;max-width:380px}
 .tutorial-inline{position:static;width:auto;margin:12px 20px 0;flex-shrink:0;max-height:40dvh;overflow:auto}
 .tutorial-inline .tutorial-card{padding:13px 17px;background:#eef5e8;box-shadow:none;border-color:#cddfc7}
 .tutorial-inline .tutorial-card header{margin-bottom:5px}
-.tutorial-inline .tutorial-card h2{font-size:19px;margin-bottom:7px}
 .tutorial-inline .tutorial-card p{font-size:12px;line-height:1.5;margin-bottom:9px}
 .settings-footer>[data-settings-action="tutorial"]{margin-right:auto;font-size:12px;min-height:42px}
 .settings-dialog:has(.tutorial-inline:not([hidden])) [data-settings-action="tutorial"]{display:none}
-@media(max-width:600px){.tutorial-card{padding:15px 17px}.tutorial-card h2{font-size:21px}.tutorial-card p{font-size:12px;line-height:1.55;margin-bottom:12px}.tutorial-card header{margin-bottom:9px}.tutorial-modal .tutorial-card{padding:22px}.tutorial-modal .tutorial-card h2{font-size:25px}.tutorial-inline{margin:10px 12px 0}.tutorial-card footer .primary-button{min-width:120px}.tutorial-inline .tutorial-card{position:relative;padding:10px 12px}.tutorial-inline .tutorial-card header{display:flex;position:absolute;right:8px;top:8px;margin:0}.tutorial-inline .tutorial-progress{display:none}.tutorial-inline .tutorial-card h2{padding-right:32px}.settings-footer>[data-settings-action="tutorial"]{width:auto}}
+@media(max-width:600px){.tutorial-card{padding:15px 17px}.tutorial-card p{font-size:12px;line-height:1.55;margin-bottom:12px}.tutorial-card header{margin-bottom:9px}.tutorial-modal .tutorial-card{padding:22px}.tutorial-inline{margin:10px 12px 0}.tutorial-card footer .primary-button{min-width:120px}.tutorial-inline .tutorial-card{position:relative;padding:10px 12px}.tutorial-inline .tutorial-card header{display:flex;position:absolute;right:8px;top:8px;margin:0}.tutorial-inline .tutorial-progress{display:none}.tutorial-inline #tutorial-description{padding-right:32px}.settings-footer>[data-settings-action="tutorial"]{width:auto}}
 @media(prefers-reduced-motion:reduce){.tutorial-highlight{transition:none}.tutorial-modal::backdrop{backdrop-filter:none}}

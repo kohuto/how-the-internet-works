@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Průvodce bez nadpisů jednotlivých kroků · 6. prosince 2026
+
+Ze všech karet průvodce odstraněny samostatné nadpisy včetně jejich stylů. Zůstává vysvětlující text, průběh a ovládací tlačítka. Dialogy a karty mají dostupné názvy pomocí aria-label bez odkazu na odstraněný nadpis; pro čtení kroku slouží vysvětlující odstavec. Na mobilu je text vložené karty odsazený od křížku. Jednovětý úvod z předchozí úpravy zůstává. README aktualizováno; prostředky `v=211`.
+
+Prošlo **18 souvisejících testů** průvodce a přenosové scény (`node --test --test-reporter=tap tests/tutorial.test.mjs tests/transfer-journey.test.mjs`) a kontrola syntaxe. V odděleném prohlížeči při 975 × 860 px projit celý průvodce přes skutečné nastavení, přenos, paket až po doručenou stránku; ve všech navštívených kartách ověřena absence nadpisů a přítomnost vysvětlujícího textu. Při 320 × 568 px ověřena vložená karta Nastavení bez nadpisu, dostupný křížek a zobrazení bez vodorovného přetékání. Konzole bez chyb a varování; uživatelská karta nezměněna.
+
 ## Jednovětý úvod průvodce · 6. prosince 2026
 
 Úvodní text nahrazen jedinou stručnou větou: Průvodce ti ukáže, jak s aplikací pracovat. Podrobnosti zůstávají v dalších krocích. Prostředky `v=210`.
