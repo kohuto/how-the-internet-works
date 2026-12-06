@@ -1,5 +1,13 @@
 # Záznam ověření
 
+## Výrazné cíle průvodce a zavírání křížkem · 6. prosince 2026
+
+Okolí cíle v průvodci je ztmavené přibližně ze 17 % na 68 %. Cíl má silnější zelený rámeček, bílý lem a plynule pulzující halo; samotné ovládací prvky se nehýbou a překryv neblokuje klikání. Při omezení pohybu se pulzování vypne a kontrastní statický rámeček zůstane. Zvýrazněný je nyní i skutečný křížek uvnitř nativního Nastavení, kde je překryv vložen spolu s kartou do dialogu.
+
+Ze všech karet odstraněna samostatná tlačítka pro ukončení a přeskočení, včetně úvodu a dokončení. Zavírání zajišťuje jediný křížek; klávesa Escape zůstává dostupná. Spuštění, Další, Zpět a opakování pokusu jsou zachovány. Prázdné patičky se nevykreslují. README aktualizováno; prostředky `v=215`.
+
+Prošlo **20 souvisejících testů** průvodce a přenosové scény (`node --test --test-reporter=tap tests/tutorial.test.mjs tests/transfer-journey.test.mjs`) a kontrola syntaxe. V odděleném prohlížeči při 975 × 860 i 320 × 568 px ověřen kontrast, skutečně se měnící pulz, neblokované cíle, stálá pozice karty a zobrazení bez vodorovného přetékání. Při průchodu přes Nastavení, počítač, prohlížeč, Krok, paket a obnovení přenosu ověřeno jediné zavírací tlačítko a absence původních voleb. Rámeček zůstává u přesunutého paketu. Zavření průvodce v Nastavení odstraní překryv a ponechá Nastavení otevřené; opětovné spuštění funguje. Režim omezeného pohybu zachová statický lem bez animace. Konzole bez chyb a varování; uživatelská karta nezměněna.
+
 ## Pohyblivé zvýraznění paketu a průvodce ovládáním · 6. prosince 2026
 
 Zvýraznění průvodce nyní během animace sleduje skutečnou polohu cílového prvku a po doběhnutí zůstane na konečné pozici paketu. Další krok, zmizení cíle i zavření průvodce sledování ukončí; u nehybných prvků se snímky zbytečně neplánují. Texty všech kroků přepracovány na pokyny k ovládání. Odstraněn výklad o paketech, jejich hlavičce, požadavcích a odpovědích serveru; zůstává klikání, krokování, otevírání a zavírání oken a návrat do Nastavení. README aktualizováno; prostředky `v=214`.

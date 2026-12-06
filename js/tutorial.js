@@ -38,7 +38,7 @@
     'packet-detail':{title:'Detail paketu',text:'Až si prohlédneš detail paketu, zavři okno křížkem.',target:'#device-content [data-action="close-device"]'},
     'finish-transfer':{title:'Dokonči přenos',text:'Klikni na Pokračovat a nech přenos doběhnout.',target:'#play'},
     waiting:{title:'Dokončování přenosu',text:'Počkej na dokončení přenosu. Obrazovka počítače se znovu otevře automaticky.',target:'#network-map'},
-    result:{title:'Průvodce je hotový',text:'Teď můžeš aplikaci prozkoumávat samostatně. Další možnosti i opětovné spuštění průvodce najdeš v Nastavení.',action:'Pokračovat samostatně',target:'#monitor-content .browser-library-home'},
+    result:{title:'Průvodce je hotový',text:'Průvodce zavři křížkem a pokračuj samostatně. Další možnosti i opětovné spuštění průvodce najdeš v Nastavení.',target:'#monitor-content .browser-library-home'},
     error:{title:'Tady se pokus zastavil',action:'Zkusit znovu',modal:true}
   };
   function tutorialProgress(step){
@@ -64,7 +64,7 @@
     end(){
       if(this.state.step==='idle')return;
       if(this.positionFrame!==null){cancelAnimationFrame(this.positionFrame);this.positionFrame=null;}
-      this.state.end();this.root.hidden=true;this.ring.hidden=true;document.body.append(this.root);this.modal.close();this.lastStep='idle';document.body.classList.remove('tutorial-guiding','tutorial-running');document.documentElement.style.removeProperty('--tutorial-height');this.actions.end();
+      this.state.end();this.root.hidden=true;this.ring.hidden=true;document.body.append(this.ring,this.root);this.modal.close();this.lastStep='idle';document.body.classList.remove('tutorial-guiding','tutorial-running');document.documentElement.style.removeProperty('--tutorial-height');this.actions.end();
       const target=document.querySelector('#settings-dialog[open] [data-settings-action="close"]')||(this.previousFocus?.isConnected&&this.previousFocus.getClientRects().length?this.previousFocus:document.querySelector('#open-settings'));target?.focus({preventScroll:true});
     }
     go(step){
@@ -84,7 +84,6 @@
       if(step==='welcome')this.go('map');
       else if(step==='map')this.go('settings');
       else if(step==='error')this.practice();
-      else if(step==='result')this.end();
       this.sync();
     }
     afterStart(){
@@ -102,18 +101,18 @@
         const step=this.state.step,screen=screens[step],changed=this.lastStep!==step;
         if(changed){
           this.lastStep=step;
-          const label=step==='welcome'?'Přeskočit':'Ukončit průvodce';
           const welcome=step==='welcome';
           const accessibleName=screen.title||'Úvodní průvodce';this.modal.setAttribute('aria-label',accessibleName);
-          this.root.innerHTML=`<div class="tutorial-card${welcome?' tutorial-welcome':''}" role="${screen.modal?'document':'dialog'}" aria-label="${esc(accessibleName)}" aria-describedby="tutorial-description"><header>${welcome?'':`<span class="tutorial-progress">${tutorialProgress(step)}</span>`}<button type="button" class="tutorial-close" data-tutorial-action="end" aria-label="Zavřít průvodce">×</button></header><p id="tutorial-description" tabindex="-1">${esc(step==='error'?this.state.error:screen.text)}</p><footer>${screen.back?'<button type="button" class="tutorial-back" data-tutorial-action="back">Zpět</button>':''}<button type="button" class="tutorial-skip" data-tutorial-action="end">${label}</button>${screen.action?`<button type="button" class="primary-button" data-tutorial-action="next">${screen.action}</button>`:''}</footer></div>`;
+          const footer=`${screen.back?'<button type="button" class="tutorial-back" data-tutorial-action="back">Zpět</button>':''}${screen.action?`<button type="button" class="primary-button" data-tutorial-action="next">${screen.action}</button>`:''}`;
+          this.root.innerHTML=`<div class="tutorial-card${welcome?' tutorial-welcome':''}" role="${screen.modal?'document':'dialog'}" aria-label="${esc(accessibleName)}" aria-describedby="tutorial-description"><header>${welcome?'':`<span class="tutorial-progress">${tutorialProgress(step)}</span>`}<button type="button" class="tutorial-close" data-tutorial-action="end" aria-label="Zavřít průvodce">×</button></header><p id="tutorial-description" tabindex="-1">${esc(step==='error'?this.state.error:screen.text)}</p>${footer?`<footer>${footer}</footer>`:''}</div>`;
         }
         const settings=this.actions.snapshot().settingsOpen;let opened=false;
         if(settings){
-          this.modal.close();document.querySelector('#settings-dialog').append(this.root);
+          this.modal.close();document.querySelector('#settings-dialog').append(this.ring,this.root);
         }else if(screen.modal){
           this.modal.append(this.root);if(!this.modal.open){this.modal.showModal();opened=true;}
         }else{
-          document.body.append(this.root);this.modal.close();
+          document.body.append(this.ring,this.root);this.modal.close();
         }
         this.root.querySelector('.tutorial-card').setAttribute('role',screen.modal?'document':'dialog');
         this.root.hidden=false;this.position();
@@ -126,8 +125,8 @@
       document.body.classList.add('tutorial-guiding');document.body.classList.toggle('tutorial-running',transferSteps.has(this.state.step));
       const height=`${this.root.offsetHeight}px`;if(document.documentElement.style.getPropertyValue('--tutorial-height')!==height)document.documentElement.style.setProperty('--tutorial-height',height);
       this.root.style.removeProperty('left');this.root.style.removeProperty('top');
-      this.ring.hidden=!!screen.modal||this.state.step==='waiting'||this.state.step==='settings-open';
-      if(screen.modal||this.state.step==='settings-open')return;
+      this.ring.hidden=!!screen.modal||this.state.step==='waiting';
+      if(screen.modal)return;
       const target=document.querySelector(screen.target),rect=target?.getBoundingClientRect();
       if(!rect||!rect.width||!rect.height){this.ring.hidden=true;return;}
       const left=Math.max(5,rect.left-6),top=Math.max(5,rect.top-6),right=Math.min(innerWidth-5,rect.right+6),bottom=Math.min(innerHeight-5,rect.bottom+6);
