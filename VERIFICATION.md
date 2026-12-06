@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Jednovětý úvod průvodce · 6. prosince 2026
+
+Úvodní text nahrazen jedinou stručnou větou: Průvodce ti ukáže, jak s aplikací pracovat. Podrobnosti zůstávají v dalších krocích. Prostředky `v=210`.
+
+Prošlo všech **7 testů průvodce** (`node --test --test-reporter=tap tests/tutorial.test.mjs`) a kontrola syntaxe. V odděleném prohlížeči při 975 × 860 i 320 × 568 px ověřena nová věta, dostupná tlačítka, přechod do prvního kroku a zobrazení bez vodorovného přetékání. Konzole bez chyb a varování; uživatelská karta nezměněna.
+
 ## Zjednodušená úvodní karta průvodce · 6. prosince 2026
 
 Z úvodní karty odstraněny horní popisek Síť pod lupou · průvodce, nadpis Poprvé v Síti pod lupou? a volba Příště nezobrazovat včetně jejího ukládání a souvisejících stylů. Zůstává úvodní text, Seznámit se s aplikací, Přeskočit a křížek. Nabídka se nyní zobrazí při každém načtení, bez čtení staré uložené preference. Ostatní kroky a jejich nadpisy a ukazatele průběhu zůstávají. Úvodní dialog má dostupný název pomocí aria-label a počáteční fokus na tlačítku spuštění; po návratu Zpět se správně obnoví karta bez nadpisu. README aktualizováno; prostředky `v=209`.

@@ -25,7 +25,7 @@
     stepped(){if(this.step==='controls')this.go('packet');}
   }
   const screens={
-    welcome:{text:'Poznej mapu a nastavení aplikace. Potom si můžeš vyzkoušet první přenos — otevření stránky knihovny.',action:'Seznámit se s aplikací',center:true},
+    welcome:{text:'Průvodce ti ukáže, jak s aplikací pracovat.',action:'Seznámit se s aplikací',center:true},
     map:{title:'Tady probíhají tvoje pokusy',text:'Mapa ukazuje zařízení a jejich propojení. Volnou plochu můžeš táhnout a mapu přibližovat kolečkem nebo tlačítky + a −.',action:'Další: Nastavení',target:'#network-map',back:'welcome'},
     settings:{title:'Nejdřív se podívej do Nastavení',text:'Ozubeným kolečkem zapínáš další zařízení, služby a podrobnosti. Otevři ho a prohlédni si nabídku.',action:'Otevřít nastavení',target:'#open-settings',back:'map'},
     'settings-open':{title:'Vyber si, co chceš zkoumat',text:'Volby jsou rozdělené na Základní, Rozšiřující a Pokročilé. Pro první pokus stačí základní sestava. Teď nemusíš nic měnit.',action:'Pokračovat',back:'settings'},
