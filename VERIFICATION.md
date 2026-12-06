@@ -1,5 +1,13 @@
 # Záznam ověření
 
+## Pohyblivé zvýraznění paketu a průvodce ovládáním · 6. prosince 2026
+
+Zvýraznění průvodce nyní během animace sleduje skutečnou polohu cílového prvku a po doběhnutí zůstane na konečné pozici paketu. Další krok, zmizení cíle i zavření průvodce sledování ukončí; u nehybných prvků se snímky zbytečně neplánují. Texty všech kroků přepracovány na pokyny k ovládání. Odstraněn výklad o paketech, jejich hlavičce, požadavcích a odpovědích serveru; zůstává klikání, krokování, otevírání a zavírání oken a návrat do Nastavení. README aktualizováno; prostředky `v=214`.
+
+Prošlo **24 souvisejících testů** (`node --test --test-reporter=tap tests/tutorial.test.mjs tests/map-packets.test.mjs tests/transfer-journey.test.mjs`) a kontrola syntaxe. Nový regresní test ověřuje přesun rámečku z počáteční přes mezilehlou do konečné polohy, jedinou plánovanou aktualizaci a ukončení při dokončení animace, zmizení paketu a zavření průvodce.
+
+V odděleném prohlížeči nejprve zopakována původní chyba: po skutečném kliknutí na Krok zůstal rámeček přibližně 69 px za paketem. Po opravě při 975 × 860 i 320 × 568 px rámeček obepíná paket i po doběhnutí animace s odchylkou pod 0,02 px od zamýšleného odsazení. Ověřen pohyb během animace, opakovaný Krok i režim omezeného pohybu bez animací. Projit skutečný průvodce včetně otevření a zavření paketu, obnovení přenosu a návratu na stránku. Nové texty obsahují pouze ovládání aplikace; karta zůstává vpravo dole a mobilní zobrazení nepřetéká. Konzole bez chyb a varování; uživatelská karta nezměněna.
+
 ## Souvislý průvodce se skutečným ovládáním · 6. prosince 2026
 
 Seznámení a první přenos spojeny do jediného průchodu s osmi kroky. Po zavření skutečného Nastavení navazuje rovnou notebook, bez mezilehlé nabídky další části. Průvodce lze kdykoliv zavřít. Karta zůstává ve stejném pravém dolním rohu i při otevřeném Nastavení a detailu paketu; pro skutečné ovládání je vyhrazen prostor také na mobilu. Z průvodce odstraněna tlačítka zastupující otevření nastavení, počítače, prohlížeče, stránky či paketu a ovládání přenosu. Kroky reagují na skutečné prvky aplikace. První krok zvýrazňuje společně tlačítka + a −, odděleně od ozubeného kolečka, a pokračovací tlačítko má text Další. Označené dvě věty o základní sestavě odstraněny. README aktualizováno; prostředky `v=213`.

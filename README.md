@@ -14,7 +14,7 @@ Při každém novém otevření se vytvoří výchozí model. Obsah ani zásahy 
 
 ## První seznámení s aplikací
 
-Po načtení se nabídne krátký průvodce. **Seznámit se s aplikací** zahájí jediný průchod s ukazatelem Krok 1 z 8 až Krok 8 z 8: mapa a tlačítka +/−, Nastavení, notebook, Prohlížeč, Knihovna, krokování, paket a doručená stránka. Po prohlédnutí a zavření Nastavení naváže rovnou práce s notebookem, bez další otázky či oddělené části.
+Po načtení se nabídne krátký průvodce ovládáním aplikace, bez výkladu síťových principů. **Seznámit se s aplikací** zahájí jediný průchod s ukazatelem Krok 1 z 8 až Krok 8 z 8: mapa a tlačítka +/−, Nastavení, notebook, Prohlížeč, Knihovna, krokování, paket a doručená stránka. Po prohlédnutí a zavření Nastavení naváže rovnou práce s notebookem, bez další otázky či oddělené části. Zvýraznění sleduje paket během jeho animovaného přesunu a zůstane u něj i po zastavení.
 
 Karta zůstává v pravém dolním rohu při všech krocích, také u Nastavení a paketu. Aplikace kolem ní ponechá přístupné ovládání; na úzkém displeji je během přenosu prostor pro ovládací tlačítka nad kartou. V úkolech průvodce čeká na skutečné kliknutí na zvýrazněné prvky aplikace — ozubené kolečko, notebook, Prohlížeč, záložku Knihovna, Krok, paket, křížek okna a Pokračovat. Tlačítka průvodce slouží pouze jeho spuštění, navigaci, opakování a ukončení. První přenos používá stávající Simulation a pozastaví se pro klidné vyzkoušení Kroku a paketu.
 

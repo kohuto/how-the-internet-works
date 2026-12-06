@@ -27,18 +27,18 @@
   }
   const screens={
     welcome:{text:'Průvodce ti ukáže, jak s aplikací pracovat.',action:'Seznámit se s aplikací',modal:true},
-    map:{title:'Tady probíhají tvoje pokusy',text:'Mapa ukazuje zařízení a jejich propojení. Volnou plochu můžeš táhnout a mapu přibližovat kolečkem nebo tlačítky + a −.',action:'Další',target:'.map-zoom-controls',back:'welcome'},
-    settings:{title:'Nejdřív se podívej do Nastavení',text:'Ozubeným kolečkem zapínáš další zařízení, služby a podrobnosti. Otevři ho a prohlédni si nabídku.',target:'#open-settings',back:'map'},
-    'settings-open':{title:'Vyber si, co chceš zkoumat',text:'Volby jsou rozdělené na Základní, Rozšiřující a Pokročilé. Až si je prohlédneš, zavři okno křížkem.',target:'#settings-dialog [data-settings-action="close"]'},
+    map:{title:'Ovládání mapy',text:'Mapu můžeš posouvat tažením volné plochy a přibližovat kolečkem nebo tlačítky + a −.',action:'Další',target:'.map-zoom-controls',back:'welcome'},
+    settings:{title:'Otevři Nastavení',text:'Klikni na ozubené kolečko a prohlédni si nabídku nastavení.',target:'#open-settings',back:'map'},
+    'settings-open':{title:'Prohlédni si Nastavení',text:'Prohlédni si volby v kategoriích Základní, Rozšiřující a Pokročilé. Potom okno zavři křížkem.',target:'#settings-dialog [data-settings-action="close"]'},
     laptop:{title:'Otevři svůj počítač',text:'Klikni na zvýrazněný notebook. Zobrazí se jeho obrazovka s aplikacemi.',target:'#nodes-layer [data-id="laptop"]'},
-    browser:{title:'Spusť Prohlížeč',text:'Na ploše počítače otevři Prohlížeč. V něm si vybereš stránku, kterou chceš načíst.',target:'#monitor-content [data-computer-app="web"]'},
-    library:{title:'Načti stránku knihovny',text:'Klikni na záložku Knihovna. Počítač pošle požadavek na server a ty uvidíš jeho cestu v mapě.',target:'#monitor-content .browser-bookmarks [data-browser-url*="knihovna.test"]'},
-    controls:{title:'Sleduj cestu dat',text:'Počítač se zmenšil do kartičky vlevo dole. První přenos jsme pozastavili. Tlačítko Krok posune dění; Vysvětlení popíše aktuální krok.',target:'#step'},
-    packet:{title:'Prozkoumej paket',text:'Paket je část přenášených dat. Klikni na zvýrazněný paket a podívej se, odkud a kam putuje a co přenáší.',target:'#packet-layer [data-map-kind="packet"]'},
-    'packet-detail':{title:'Odkud, kam a s jakými daty',text:'Hlavička ukazuje zdroj a cíl. V části Data najdeš přenášený obsah. Až si ho prohlédneš, zavři okno křížkem.',target:'#device-content [data-action="close-device"]'},
-    'finish-transfer':{title:'Nech odpověď dorazit',text:'Tlačítkem Pokračovat znovu rozběhneš přenos. Server přijme požadavek a pošle stránku zpět do počítače.',target:'#play'},
-    waiting:{title:'Data putují sítí',text:'Sleduj cestu požadavku a odpovědi. Po doručení se vrátíš k obrazovce počítače.',target:'#network-map'},
-    result:{title:'Tvůj první přenos je hotový',text:'Počítač požádal server o stránku. Server poslal odpověď a prohlížeč ji po doručení vykreslil. Další možnosti i tohoto průvodce najdeš v Nastavení.',action:'Pokračovat samostatně',target:'#monitor-content .browser-library-home'},
+    browser:{title:'Spusť Prohlížeč',text:'Na ploše počítače klikni na Prohlížeč.',target:'#monitor-content [data-computer-app="web"]'},
+    library:{title:'Načti stránku knihovny',text:'Klikni na záložku Knihovna.',target:'#monitor-content .browser-bookmarks [data-browser-url*="knihovna.test"]'},
+    controls:{title:'Ovládání přenosu',text:'Přenos je pozastavený a počítač najdeš v kartičce vlevo dole. Klikni na Krok; tlačítko Vysvětlení zobrazí podrobnosti aktuálního kroku.',target:'#step'},
+    packet:{title:'Otevři paket',text:'Kliknutím na zvýrazněný paket otevři jeho detail.',target:'#packet-layer [data-map-kind="packet"]'},
+    'packet-detail':{title:'Detail paketu',text:'Až si prohlédneš detail paketu, zavři okno křížkem.',target:'#device-content [data-action="close-device"]'},
+    'finish-transfer':{title:'Dokonči přenos',text:'Klikni na Pokračovat a nech přenos doběhnout.',target:'#play'},
+    waiting:{title:'Dokončování přenosu',text:'Počkej na dokončení přenosu. Obrazovka počítače se znovu otevře automaticky.',target:'#network-map'},
+    result:{title:'Průvodce je hotový',text:'Teď můžeš aplikaci prozkoumávat samostatně. Další možnosti i opětovné spuštění průvodce najdeš v Nastavení.',action:'Pokračovat samostatně',target:'#monitor-content .browser-library-home'},
     error:{title:'Tady se pokus zastavil',action:'Zkusit znovu',modal:true}
   };
   function tutorialProgress(step){
@@ -47,7 +47,7 @@
   }
   class TutorialPanel {
     constructor(actions){
-      this.actions=actions;this.state=new TutorialState();this.lastStep='idle';this.syncing=false;this.priming=false;
+      this.actions=actions;this.state=new TutorialState();this.lastStep='idle';this.syncing=false;this.priming=false;this.positionFrame=null;
       this.modal=document.createElement('dialog');this.modal.className='tutorial-modal';this.modal.setAttribute('aria-label','Úvodní průvodce');
       this.root=document.createElement('section');this.root.id='tutorial-root';this.root.className='tutorial-root';this.root.hidden=true;
       this.ring=document.createElement('div');this.ring.className='tutorial-highlight';this.ring.hidden=true;this.ring.setAttribute('aria-hidden','true');
@@ -63,6 +63,7 @@
     start(){if(this.state.step!=='idle')this.end();this.previousFocus=document.activeElement;this.actions.begin();this.state.start();this.sync();}
     end(){
       if(this.state.step==='idle')return;
+      if(this.positionFrame!==null){cancelAnimationFrame(this.positionFrame);this.positionFrame=null;}
       this.state.end();this.root.hidden=true;this.ring.hidden=true;document.body.append(this.root);this.modal.close();this.lastStep='idle';document.body.classList.remove('tutorial-guiding','tutorial-running');document.documentElement.style.removeProperty('--tutorial-height');this.actions.end();
       const target=document.querySelector('#settings-dialog[open] [data-settings-action="close"]')||(this.previousFocus?.isConnected&&this.previousFocus.getClientRects().length?this.previousFocus:document.querySelector('#open-settings'));target?.focus({preventScroll:true});
     }
@@ -120,6 +121,7 @@
       }finally{this.syncing=false;}
     }
     position(){
+      if(this.positionFrame!==null){cancelAnimationFrame(this.positionFrame);this.positionFrame=null;}
       const screen=screens[this.state.step];if(!screen||this.root.hidden)return;
       document.body.classList.add('tutorial-guiding');document.body.classList.toggle('tutorial-running',transferSteps.has(this.state.step));
       const height=`${this.root.offsetHeight}px`;if(document.documentElement.style.getPropertyValue('--tutorial-height')!==height)document.documentElement.style.setProperty('--tutorial-height',height);
@@ -130,6 +132,8 @@
       if(!rect||!rect.width||!rect.height){this.ring.hidden=true;return;}
       const left=Math.max(5,rect.left-6),top=Math.max(5,rect.top-6),right=Math.min(innerWidth-5,rect.right+6),bottom=Math.min(innerHeight-5,rect.bottom+6);
       Object.assign(this.ring.style,{left:`${left}px`,top:`${top}px`,width:`${Math.max(0,right-left)}px`,height:`${Math.max(0,bottom-top)}px`});
+      // Packet markers move after render; follow their displayed position until the animation settles.
+      if(target.getAnimations().some(animation=>animation.playState==='running'))this.positionFrame=requestAnimationFrame(()=>this.position());
     }
     keyboard(e){
       if(this.state.step==='idle')return;

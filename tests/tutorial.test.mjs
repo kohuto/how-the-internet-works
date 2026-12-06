@@ -74,3 +74,29 @@ test('Guide buttons cannot open settings, devices, browser or packet or operate 
     panel.state.go(step);assert.doesNotThrow(()=>panel.act('next'));assert.equal(panel.state.step,step);
   }
 });
+
+test('Highlight follows an animated packet through its final position and stops tracking after it settles or the guide closes',t=>{
+  const saved=new Map(['document','innerWidth','innerHeight','requestAnimationFrame','cancelAnimationFrame'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
+  t.after(()=>{for(const [key,descriptor] of saved)if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];});
+  const frames=new Map(),properties=new Map(),animation={playState:'running'};let frameId=0,visible=true;
+  let rect={left:100,top:200,right:150,bottom:230,width:50,height:30};
+  const target={getBoundingClientRect:()=>rect,getAnimations:()=>[animation]};
+  Object.assign(globalThis,{
+    innerWidth:975,innerHeight:860,
+    requestAnimationFrame:callback=>{frames.set(++frameId,callback);return frameId;},cancelAnimationFrame:id=>frames.delete(id),
+    document:{
+      body:{classList:{add(){},toggle(){},remove(){}},append(){}},
+      documentElement:{style:{getPropertyValue:key=>properties.get(key),setProperty:(key,value)=>properties.set(key,value),removeProperty:key=>properties.delete(key)}},
+      querySelector:selector=>selector==='#packet-layer [data-map-kind="packet"]'&&visible?target:null
+    }
+  });
+  const panel=Object.create(TutorialPanel.prototype);
+  Object.assign(panel,{state:new TutorialState(),positionFrame:null,root:{hidden:false,offsetHeight:160,style:{removeProperty(){}}},ring:{hidden:true,style:{}},actions:{end(){}},modal:{close(){}}});
+  const nextFrame=()=>{const [id,callback]=frames.entries().next().value;frames.delete(id);callback();};
+  panel.state.go('packet');panel.position();panel.position();assert.equal(frames.size,1);assert.equal(panel.ring.style.left,'94px');
+  rect={...rect,left:220,right:270,top:240,bottom:270};nextFrame();assert.equal(panel.ring.style.left,'214px');assert.equal(panel.ring.style.top,'234px');
+  rect={...rect,left:340,right:390,top:280,bottom:310};animation.playState='finished';nextFrame();
+  assert.deepEqual(panel.ring.style,{left:'334px',top:'274px',width:'62px',height:'42px'});assert.equal(frames.size,0);
+  animation.playState='running';panel.position();visible=false;nextFrame();assert(panel.ring.hidden);assert.equal(frames.size,0);
+  visible=true;panel.position();assert.equal(frames.size,1);panel.end();assert.equal(frames.size,0);assert(panel.ring.hidden);assert(panel.root.hidden);
+});
