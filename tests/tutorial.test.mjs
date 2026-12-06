@@ -3,7 +3,7 @@ import '../js/map.js';
 import '../js/tutorial.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-const {TutorialState,TutorialPanel,TUTORIAL_PREFERENCE,tutorialProgress}=globalThis.InternetLab;
+const {TutorialState,TutorialPanel,tutorialProgress}=globalThis.InternetLab;
 const snapshot=(extra={})=>({run:0,status:'idle',settingsOpen:false,monitorOpen:false,device:'laptop',app:'desktop',packetOpen:false,isLibrary:false,libraryReady:false,...extra});
 
 test('Introduction visits settings before offering the optional first transfer',()=>{
@@ -55,13 +55,13 @@ test('Letting the real transfer finish early shows its result rather than trappi
   assert(tutorialProgress('settings-open').includes('2 ze 3'));assert(tutorialProgress('packet-detail').includes('4 z 5'));
 });
 
-test('Only an explicit opt-out is remembered and blocked browser storage does not break guidance',()=>{
-  const saved=globalThis.localStorage,values=new Map(),panel=Object.create(TutorialPanel.prototype);
+test('Welcome is offered on every load without reading a previous opt-out or accessing browser storage',()=>{
+  const saved=Object.getOwnPropertyDescriptor(globalThis,'localStorage'),panel=Object.create(TutorialPanel.prototype);
+  let starts=0,reads=0;panel.start=()=>starts++;
   try{
-    globalThis.localStorage={getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
-    assert.equal(panel.hiddenNext(),false);panel.remember(true);assert.equal(values.get(TUTORIAL_PREFERENCE),'1');assert.equal(panel.hiddenNext(),true);
-    panel.remember(false);assert.equal(panel.hiddenNext(),false);assert.equal(values.size,0);
-    globalThis.localStorage={getItem(){throw Error('Storage blocked');},setItem(){throw Error('Storage blocked');},removeItem(){throw Error('Storage blocked');}};
-    assert.equal(panel.hiddenNext(),false);assert.doesNotThrow(()=>panel.remember(true));assert.doesNotThrow(()=>panel.remember(false));
-  }finally{if(saved===undefined)delete globalThis.localStorage;else globalThis.localStorage=saved;}
+    Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem(){reads++;return '1';}}});
+    panel.boot();panel.boot();assert.equal(starts,2);assert.equal(reads,0);
+    Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw Error('Storage blocked');}});
+    assert.doesNotThrow(()=>panel.boot());assert.equal(starts,3);
+  }finally{if(saved)Object.defineProperty(globalThis,'localStorage',saved);else delete globalThis.localStorage;}
 });

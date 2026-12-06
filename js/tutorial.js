@@ -2,7 +2,6 @@
 (() => {
   'use strict';
   const {esc}=globalThis.InternetLab;
-  const TUTORIAL_PREFERENCE='internet-lab:hide-tutorial';
   const transferSteps=new Set(['controls','packet','packet-detail','finish-transfer','waiting']);
   class TutorialState {
     constructor(){this.step='idle';this.run=null;this.error='';}
@@ -26,7 +25,7 @@
     stepped(){if(this.step==='controls')this.go('packet');}
   }
   const screens={
-    welcome:{title:'Poprvé v Síti pod lupou?',text:'Poznej mapu a nastavení aplikace. Potom si můžeš vyzkoušet první přenos — otevření stránky knihovny.',action:'Seznámit se s aplikací',center:true},
+    welcome:{text:'Poznej mapu a nastavení aplikace. Potom si můžeš vyzkoušet první přenos — otevření stránky knihovny.',action:'Seznámit se s aplikací',center:true},
     map:{title:'Tady probíhají tvoje pokusy',text:'Mapa ukazuje zařízení a jejich propojení. Volnou plochu můžeš táhnout a mapu přibližovat kolečkem nebo tlačítky + a −.',action:'Další: Nastavení',target:'#network-map',back:'welcome'},
     settings:{title:'Nejdřív se podívej do Nastavení',text:'Ozubeným kolečkem zapínáš další zařízení, služby a podrobnosti. Otevři ho a prohlédni si nabídku.',action:'Otevřít nastavení',target:'#open-settings',back:'map'},
     'settings-open':{title:'Vyber si, co chceš zkoumat',text:'Volby jsou rozdělené na Základní, Rozšiřující a Pokročilé. Pro první pokus stačí základní sestava. Teď nemusíš nic měnit.',action:'Pokračovat',back:'settings'},
@@ -55,15 +54,12 @@
       this.ring=document.createElement('div');this.ring.className='tutorial-highlight';this.ring.hidden=true;this.ring.setAttribute('aria-hidden','true');
       document.body.append(this.modal,this.ring,this.root);
       this.root.addEventListener('click',e=>{const action=e.target.closest('[data-tutorial-action]')?.dataset.tutorialAction;if(action)this.act(action);});
-      this.root.addEventListener('change',e=>{if(e.target.id==='tutorial-hide-next')this.remember(e.target.checked);});
       this.modal.addEventListener('cancel',e=>{e.preventDefault();this.end();});
       document.addEventListener('keydown',e=>this.keyboard(e),true);
       document.addEventListener('click',e=>{if(this.state.step==='controls'&&e.target.closest('#step')){this.state.stepped();this.sync();}},{capture:false});
       window.addEventListener('resize',()=>this.position());document.addEventListener('scroll',()=>this.position(),true);
     }
-    hiddenNext(){try{return localStorage.getItem(TUTORIAL_PREFERENCE)==='1';}catch{return false;}}
-    remember(value){try{if(value)localStorage.setItem(TUTORIAL_PREFERENCE,'1');else localStorage.removeItem(TUTORIAL_PREFERENCE);}catch{/* Guidance also works without persistent storage. */}}
-    boot(){if(!this.hiddenNext())this.start();}
+    boot(){this.start();}
     start(){if(this.state.step!=='idle')this.end();this.previousFocus=document.activeElement;this.actions.begin();this.state.start();this.sync();}
     end(){
       if(this.state.step==='idle')return;
@@ -117,21 +113,23 @@
         if(changed){
           this.lastStep=step;
           const label=step==='welcome'?'Přeskočit':step==='offer'?'Pokračovat samostatně':'Ukončit průvodce';
-          this.root.innerHTML=`<div class="tutorial-card" role="${screen.center?'document':'dialog'}" aria-labelledby="tutorial-title" aria-describedby="tutorial-description"><header><span class="tutorial-progress">${tutorialProgress(step)}</span><button type="button" class="tutorial-close" data-tutorial-action="end" aria-label="Zavřít průvodce">×</button></header><h2 id="tutorial-title" tabindex="-1">${esc(screen.title)}</h2><p id="tutorial-description">${esc(step==='error'?this.state.error:screen.text)}</p>${step==='welcome'?`<label class="tutorial-preference"><input type="checkbox" id="tutorial-hide-next" ${this.hiddenNext()?'checked':''}> Příště nezobrazovat</label>`:''}<footer>${screen.back?'<button type="button" class="tutorial-back" data-tutorial-action="back">Zpět</button>':''}<button type="button" class="tutorial-skip" data-tutorial-action="end">${label}</button>${screen.action?`<button type="button" class="primary-button" data-tutorial-action="next">${screen.action}</button>`:''}</footer></div>`;
+          const welcome=step==='welcome';
+          this.modal.removeAttribute(welcome?'aria-labelledby':'aria-label');this.modal.setAttribute(welcome?'aria-label':'aria-labelledby',welcome?'Úvodní průvodce':'tutorial-title');
+          this.root.innerHTML=`<div class="tutorial-card${welcome?' tutorial-welcome':''}" role="${screen.center?'document':'dialog'}" ${welcome?'aria-label="Úvodní průvodce"':'aria-labelledby="tutorial-title"'} aria-describedby="tutorial-description"><header>${welcome?'':`<span class="tutorial-progress">${tutorialProgress(step)}</span>`}<button type="button" class="tutorial-close" data-tutorial-action="end" aria-label="Zavřít průvodce">×</button></header>${welcome?'':`<h2 id="tutorial-title" tabindex="-1">${esc(screen.title)}</h2>`}<p id="tutorial-description">${esc(step==='error'?this.state.error:screen.text)}</p><footer>${screen.back?'<button type="button" class="tutorial-back" data-tutorial-action="back">Zpět</button>':''}<button type="button" class="tutorial-skip" data-tutorial-action="end">${label}</button>${screen.action?`<button type="button" class="primary-button" data-tutorial-action="next">${screen.action}</button>`:''}</footer></div>`;
         }
-        const settings=this.actions.snapshot().settingsOpen;
+        const settings=this.actions.snapshot().settingsOpen;let opened=false;
         if(settings){
           this.modal.close();const form=document.querySelector('#settings-dialog form');form.querySelector('.settings-header').after(this.root);this.root.classList.add('tutorial-inline');
         }else if(step==='packet-detail'&&document.querySelector('#device-content .device-window-bar')){
           this.modal.close();document.querySelector('#device-content .device-window-bar').after(this.root);this.root.classList.add('tutorial-inline');
         }else if(screen.center){
-          this.root.classList.remove('tutorial-inline');this.modal.append(this.root);if(!this.modal.open)this.modal.showModal();
+          this.root.classList.remove('tutorial-inline');this.modal.append(this.root);if(!this.modal.open){this.modal.showModal();opened=true;}
         }else{
           document.body.append(this.root);this.modal.close();this.root.classList.remove('tutorial-inline');
         }
         this.root.querySelector('.tutorial-card').setAttribute('role',screen.center?'document':this.root.classList.contains('tutorial-inline')?'region':'dialog');
         this.root.hidden=false;this.position();
-        if(changed){this.root.querySelector('#tutorial-title').focus({preventScroll:true});requestAnimationFrame(()=>this.position());}
+        if(changed||opened){(this.root.querySelector('#tutorial-title')||this.root.querySelector('[data-tutorial-action="next"]')).focus({preventScroll:true});requestAnimationFrame(()=>this.position());}
       }finally{this.syncing=false;}
     }
     position(){
@@ -160,5 +158,5 @@
       if(!items.length)return;e.preventDefault();e.stopImmediatePropagation();const index=items.indexOf(document.activeElement);items[index<0?(e.shiftKey?items.length-1:0):(index+(e.shiftKey?-1:1)+items.length)%items.length].focus({preventScroll:true});
     }
   }
-  Object.assign(globalThis.InternetLab,{TutorialState,TutorialPanel,TUTORIAL_PREFERENCE,tutorialProgress});
+  Object.assign(globalThis.InternetLab,{TutorialState,TutorialPanel,tutorialProgress});
 })();

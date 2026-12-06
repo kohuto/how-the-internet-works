@@ -1,5 +1,13 @@
 # Záznam ověření
 
+## Zjednodušená úvodní karta průvodce · 6. prosince 2026
+
+Z úvodní karty odstraněny horní popisek Síť pod lupou · průvodce, nadpis Poprvé v Síti pod lupou? a volba Příště nezobrazovat včetně jejího ukládání a souvisejících stylů. Zůstává úvodní text, Seznámit se s aplikací, Přeskočit a křížek. Nabídka se nyní zobrazí při každém načtení, bez čtení staré uložené preference. Ostatní kroky a jejich nadpisy a ukazatele průběhu zůstávají. Úvodní dialog má dostupný název pomocí aria-label a počáteční fokus na tlačítku spuštění; po návratu Zpět se správně obnoví karta bez nadpisu. README aktualizováno; prostředky `v=209`.
+
+Prošlo **18 souvisejících testů** (`node --test --test-reporter=tap tests/tutorial.test.mjs tests/transfer-journey.test.mjs`) a kontrola syntaxe průvodce. Původní test preference nahrazen ověřením, že boot nabízí průvodce pokaždé a nepřistupuje k úložišti ani při staré volbě pro skrytí či jeho zablokování.
+
+V odděleném prohlížeči při 975 × 860 i 320 × 568 px ověřena absence všech tří položek, zachované spuštění, přeskočení a zavření, správný přechod na mapu a návrat Zpět, nabídka po obnovení i s dříve uloženou hodnotou pro skrytí a opětovné spuštění z Nastavení. Karta se vejde bez vodorovného přetékání; konzole bez chyb a varování. Uživatelská karta nezměněna.
+
 ## Volitelný úvodní průvodce a první přenos · 6. prosince 2026
 
 Po načtení aplikace se nabídne uvítací karta s okamžitým přeskočením, zavřením a výslovnou volbou Příště nezobrazovat. Seznámení představí mapu a poté skutečné Nastavení aplikace; až za ním nabídne volitelný první přenos. Praktická část vede přes notebook, Prohlížeč, Knihovnu, krokování, skutečný detail paketu a doručenou stránku. Kroky reagují také na běžná tlačítka a přímé klikání v aplikaci. Průvodce nic neposílá bokem ani nevytváří druhou síť; první přenos používá stávající Simulation a pozastaví se pro klidné vyzkoušení Kroku a paketu.

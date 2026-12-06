@@ -16,7 +16,7 @@ Při každém novém otevření se vytvoří výchozí model. Obsah ani zásahy 
 
 Po načtení se nabídne krátký průvodce. **Seznámit se s aplikací** představí mapu a jako další krok skutečné Nastavení aplikace s volbami Základní, Rozšiřující a Pokročilé. Teprve potom se objeví otázka **Chceš si vyzkoušet první přenos?** Uživatel může pokračovat samostatně nebo si projít notebook → Prohlížeč → Knihovna → krokování → detail paketu → doručená stránka. Průvodce používá běžný přenos aplikace; při prvním zkoumání jej pozastaví a pomůže otevřít skutečný paket.
 
-Průvodce lze kdykoliv zavřít křížkem, tlačítkem Přeskočit / Ukončit průvodce nebo klávesou Escape. V Nastavení zůstává **Spustit průvodce** pro opětovné otevření. Nabídka se při dalším načtení opakuje, dokud uživatel výslovně nezaškrtne **Příště nezobrazovat**. Pouze tato volba se pamatuje v prohlížeči; i při zablokovaném úložišti průvodce funguje. Rozehrané přenosy ani sestavu sám nepřepisuje: před novým praktickým pokusem je potřeba dokončit nebo zrušit již běžící přenos. Při chybě připojení nabízí vysvětlení, opakování a možnost odejít do samostatné práce.
+Průvodce lze kdykoliv zavřít křížkem, tlačítkem Přeskočit / Ukončit průvodce nebo klávesou Escape. V Nastavení zůstává **Spustit průvodce** pro opětovné otevření. Úvodní karta obsahuje pouze krátký text, spuštění, přeskočení a zavření, bez nadpisu a horního popisku. Nabídka se zobrazí při každém načtení a nezávisí na úložišti prohlížeče. Rozehrané přenosy ani sestavu sám nepřepisuje: před novým praktickým pokusem je potřeba dokončit nebo zrušit již běžící přenos. Při chybě připojení nabízí vysvětlení, opakování a možnost odejít do samostatné práce.
 
 ## Nastavení sestavy a podrobností
 

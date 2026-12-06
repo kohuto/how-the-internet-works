@@ -15,8 +15,7 @@
 .tutorial-card .primary-button{padding:9px 13px;flex:1}
 .tutorial-back,.tutorial-skip{border:0;border-radius:7px;background:transparent;color:#486b5a;padding:8px 4px;line-height:1.5;text-decoration:underline;text-underline-offset:3px}
 .tutorial-back:hover,.tutorial-skip:hover{background:#edf3e8}
-.tutorial-preference{display:flex;align-items:center;gap:8px;font-size:12px;color:#62776b;margin:19px 0}
-.tutorial-preference input{accent-color:var(--green);width:16px;height:16px}
+.tutorial-welcome header{justify-content:flex-end;margin-bottom:8px}
 .tutorial-highlight{position:fixed;z-index:1001;pointer-events:none;border:2px solid #3b8c70;border-radius:12px;box-shadow:0 0 0 9999px #1e3e352c;transition:opacity .15s}
 .tutorial-modal .tutorial-root{position:static;width:auto;max-height:none;overflow:visible}
 .tutorial-modal .tutorial-card{border:0;box-shadow:none;padding:29px 30px}
