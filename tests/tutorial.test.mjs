@@ -100,3 +100,20 @@ test('Highlight follows an animated packet through its final position and stops 
   animation.playState='running';panel.position();visible=false;nextFrame();assert(panel.ring.hidden);assert.equal(frames.size,0);
   visible=true;panel.position();assert.equal(frames.size,1);panel.end();assert.equal(frames.size,0);assert(panel.ring.hidden);assert(panel.root.hidden);
 });
+
+test('Waiting and the completed tutorial clear the previous highlight without targeting the returning monitor',t=>{
+  const saved=new Map(['document','cancelAnimationFrame'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)])),cancelled=[];
+  t.after(()=>{for(const [key,descriptor] of saved)if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];});
+  Object.assign(globalThis,{
+    cancelAnimationFrame:id=>cancelled.push(id),
+    document:{body:{classList:{add(){},toggle(){}}},documentElement:{style:{getPropertyValue:()=> '160px'}},querySelector(){throw Error('A step with no click required must not target page content');}}
+  });
+  const panel=Object.create(TutorialPanel.prototype);
+  Object.assign(panel,{state:new TutorialState(),positionFrame:null,root:{hidden:false,offsetHeight:160,style:{removeProperty(){}}},ring:{hidden:false}});
+  panel.state.go('finish-transfer');panel.state.run=4;
+  panel.state.observe(snapshot({run:4,status:'running',playing:true}));assert.equal(panel.state.step,'waiting');
+  panel.positionFrame=11;panel.position();assert(panel.ring.hidden);assert.equal(panel.positionFrame,null);
+  panel.state.observe(snapshot({run:4,status:'success',monitorOpen:true,libraryReady:true}));assert.equal(panel.state.step,'result');
+  panel.ring.hidden=false;panel.positionFrame=12;panel.position();assert(panel.ring.hidden);assert.equal(panel.positionFrame,null);
+  assert.deepEqual(cancelled,[11,12]);
+});

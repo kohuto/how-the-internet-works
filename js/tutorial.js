@@ -37,8 +37,8 @@
     packet:{title:'Otevři paket',text:'Kliknutím na zvýrazněný paket otevři jeho detail.',target:'#packet-layer [data-map-kind="packet"]'},
     'packet-detail':{title:'Detail paketu',text:'Až si prohlédneš detail paketu, zavři okno křížkem.',target:'#device-content [data-action="close-device"]'},
     'finish-transfer':{title:'Dokonči přenos',text:'Klikni na Pokračovat a nech přenos doběhnout.',target:'#play'},
-    waiting:{title:'Dokončování přenosu',text:'Počkej na dokončení přenosu. Obrazovka počítače se znovu otevře automaticky.',target:'#network-map'},
-    result:{title:'Průvodce je hotový',text:'Průvodce zavři křížkem a pokračuj samostatně. Další možnosti i opětovné spuštění průvodce najdeš v Nastavení.',target:'#monitor-content .browser-library-home'},
+    waiting:{title:'Dokončování přenosu',text:'Počkej na dokončení přenosu. Obrazovka počítače se znovu otevře automaticky.'},
+    result:{title:'Průvodce je hotový',text:'Průvodce zavři křížkem a pokračuj samostatně. Další možnosti i opětovné spuštění průvodce najdeš v Nastavení.'},
     error:{title:'Tady se pokus zastavil',action:'Zkusit znovu',modal:true}
   };
   function tutorialProgress(step){
@@ -125,8 +125,8 @@
       document.body.classList.add('tutorial-guiding');document.body.classList.toggle('tutorial-running',transferSteps.has(this.state.step));
       const height=`${this.root.offsetHeight}px`;if(document.documentElement.style.getPropertyValue('--tutorial-height')!==height)document.documentElement.style.setProperty('--tutorial-height',height);
       this.root.style.removeProperty('left');this.root.style.removeProperty('top');
-      this.ring.hidden=!!screen.modal||this.state.step==='waiting';
-      if(screen.modal)return;
+      this.ring.hidden=!!screen.modal||!screen.target;
+      if(this.ring.hidden)return;
       const target=document.querySelector(screen.target),rect=target?.getBoundingClientRect();
       if(!rect||!rect.width||!rect.height){this.ring.hidden=true;return;}
       const left=Math.max(5,rect.left-6),top=Math.max(5,rect.top-6),right=Math.min(innerWidth-5,rect.right+6),bottom=Math.min(innerHeight-5,rect.bottom+6);

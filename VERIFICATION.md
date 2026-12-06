@@ -1,5 +1,13 @@
 # Záznam ověření
 
+## Závěr průvodce bez zbylého zvýraznění · 6. prosince 2026
+
+Závěrečná karta již necílí na obsah prohlížeče, jehož poloha při návratu z miniatury nechávala rámeček vlevo dole. Čekání na dokončení i dokončený průvodce nemají cíl pro kliknutí; společné umisťování proto ihned skryje rámeček i ztmavení a ukončí případné sledování pohybu. Zvýraznění skutečných ovládacích prvků v předchozích krocích zůstává. README aktualizováno; prostředky `v=216`.
+
+Prošlo **21 souvisejících testů** (`node --test --test-reporter=tap tests/tutorial.test.mjs tests/transfer-journey.test.mjs`) a kontrola syntaxe. Nový regresní test před opravou selhal; ověřuje skrytí předchozího zvýraznění, zrušení plánované aktualizace a absenci hledání cíle během čekání i v závěrečné kartě po skutečné změně stavu přenosu.
+
+V odděleném prohlížeči nejprve zopakována původní chyba: při kroku 8 zůstal viditelný rámeček v oblasti miniatury vlevo dole. Po opravě při 975 × 860 i 320 × 568 px projit celý průvodce a návrat na doručenou stránku. Zvýraznění paketu a tlačítka Pokračovat funguje; během čekání i ihned při přechodu na závěrečnou kartu má rámeček `display: none` a neběží jeho animace. Karta zůstává vpravo dole bez vodorovného přetékání. Konzole bez chyb a varování; uživatelská karta nezměněna.
+
 ## Výrazné cíle průvodce a zavírání křížkem · 6. prosince 2026
 
 Okolí cíle v průvodci je ztmavené přibližně ze 17 % na 68 %. Cíl má silnější zelený rámeček, bílý lem a plynule pulzující halo; samotné ovládací prvky se nehýbou a překryv neblokuje klikání. Při omezení pohybu se pulzování vypne a kontrastní statický rámeček zůstane. Zvýrazněný je nyní i skutečný křížek uvnitř nativního Nastavení, kde je překryv vložen spolu s kartou do dialogu.
