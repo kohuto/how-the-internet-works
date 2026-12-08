@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Panel firewallu bez souhrnných počtů · 8. prosince 2026
+
+Z panelu odstraněny oba souhrnné počty Povoleno a Zablokováno včetně nepoužívaných stylů. Rozbalovací historie navazuje přímo na pravidla s běžným odsazením. Jednotlivé záznamy kontrol zůstávají. README aktualizováno; prostředky `v=219`.
+
+Prošlo všech **11 testů firewallu** (`node --test --test-reporter=tap tests/firewall.test.mjs`) a kontrola syntaxe. V odděleném prohlížeči při 721 × 744 i 320 × 568 px ověřena absence souhrnných počtů, zachovaná pravidla a dva záznamy skutečně dokončeného HTTP přenosu. Ověřen i vypnutý firewall a zobrazení bez vodorovného přetékání. Konzole bez chyb a varování; uživatelská karta nezměněna.
+
 ## Zjednodušený panel firewallu · 8. prosince 2026
 
 Z panelu odstraněn vysvětlující odstavec včetně varianty pro vypnutý firewall, samostatná karta posledního výsledku a tlačítka Prozkoumat paket u všech záznamů kontrol. Odebrány nepoužívané styly; styl upozornění v detailu zablokovaného paketu zůstává. Panel obsahuje přepínač, pravidla, statistiky a rozbalovací historii. README aktualizováno; prostředky `v=218`.
