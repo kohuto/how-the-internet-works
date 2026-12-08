@@ -11,12 +11,10 @@
 .firewall-rule strong{font-size:13px}.firewall-rule small{font-size:11px;color:#6b7b6e;margin-top:5px;overflow-wrap:anywhere}
 .firewall-rule select{width:112px;flex-shrink:0;min-height:40px;padding:8px;border:1px solid #cbd9c7;border-radius:8px;color:var(--ink);background:#fff;font-size:12px}
 .firewall-rule select:disabled{opacity:.5}
-.firewall-policy{font-size:12px;color:#617363;margin:14px 0;line-height:1.6}
 .firewall-counts{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:#617363;margin:16px 0}
 .firewall-counts b{font-size:15px;margin-left:4px;color:var(--ink)}
-.firewall-last,.firewall-packet-note{padding:14px;border:1px solid #c5d8bd;border-radius:10px;background:#eaf3e4;margin:16px 0;color:#446742;font-size:12px}
-.firewall-last.block,.firewall-packet-note{background:#fcf0ec;border-color:#e4bfb4;color:#a14838}
-.firewall-last p,.firewall-packet-note p{font-size:12px;margin:6px 0 0}.firewall-packet-note span{display:block;margin-top:8px;font-size:11px}
+.firewall-packet-note{padding:14px;border:1px solid #e4bfb4;border-radius:10px;background:#fcf0ec;margin:16px 0;color:#a14838;font-size:12px}
+.firewall-packet-note p{font-size:12px;margin:6px 0 0}.firewall-packet-note span{display:block;margin-top:8px;font-size:11px}
 .firewall-panel summary{font-size:12px;font-weight:650;cursor:pointer;padding:7px 0}
 .firewall-log-entry{padding:13px 0;border-bottom:1px solid #d8e2d3;font-size:11px}.firewall-log-entry:last-child{border-bottom:0}
 .firewall-log-entry strong{color:#487143}.firewall-log-entry.block strong{color:#a14838}

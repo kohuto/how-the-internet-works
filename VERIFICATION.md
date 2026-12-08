@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Zjednodušený panel firewallu · 8. prosince 2026
+
+Z panelu odstraněn vysvětlující odstavec včetně varianty pro vypnutý firewall, samostatná karta posledního výsledku a tlačítka Prozkoumat paket u všech záznamů kontrol. Odebrány nepoužívané styly; styl upozornění v detailu zablokovaného paketu zůstává. Panel obsahuje přepínač, pravidla, statistiky a rozbalovací historii. README aktualizováno; prostředky `v=218`.
+
+Prošlo všech **11 testů firewallu** (`node --test --test-reporter=tap tests/firewall.test.mjs`) a kontrola syntaxe. V odděleném prohlížeči při 721 × 744 i 320 × 568 px ověřena absence všech tří položek se zapnutým i vypnutým firewallem. Skutečně načtené HTTPS a následné blokování knihovny vytvořily dva povolené a jeden zablokovaný záznam; historie i statistiky zůstaly dostupné, bez tlačítek pro otevření paketů. Pravidla i přepínač fungují a rozhraní vodorovně nepřetéká. Konzole bez chyb a varování; uživatelská karta nezměněna.
+
 ## Volitelný stavový firewall na domácím routeru · 6. prosince 2026
 
 Do Rozšiřujících možností přidána samostatná volba Firewall, ve výchozí sestavě vypnutá. Přidává štít k domácímu routeru na Lipové a ovládání také při zjednodušeném zobrazení chytré křižovatky. Firewall má přepínač, pravidla Povolit/Blokovat pro HTTP (TCP/80) a IP serveru knihovny, statistiky a protokol posledních kontrol s odkazy na aktuální pakety. Pravidla se mění mezi přenosy; vypnutí zachová jejich nastavení i historii. Průchod a blokování vycházejí ze skutečných IP/portů/protokolu. Zablokovaný paket končí u routeru před odchozím NATem a zpracováním na serveru, má důvod v detailu a červené označení v mapě. Klient dostane konkrétní chybu. Stavový návrat používá obě adresy, oba porty a protokol; pro vstup se vyhodnocuje po návratovém NATu. Nová příchozí spojení bez předchozího povolení se blokují. Filtr nečte vnitřek VPN; místní tisk a jiné přípojky neovlivní. README popisuje ovládání i zjednodušení životnosti spojení; prostředky `v=217`.
