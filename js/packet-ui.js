@@ -24,9 +24,9 @@
         content+=`<details><summary class="hint">Bajty v šestnáctkové soustavě</summary>${preview(hex(pl.bytes,pl.bytes.length))}</details>`;
       }
     } else if(p.kind==='dns-query') {
-      label='DNS';content=preview(`Dotaz ${pl.type||'A'}: ${pl.name}`);
+      label='DNS';content=preview(pl.name);
     } else if(p.kind==='dns-response') {
-      label='DNS';content=preview(`Odpověď ${pl.type||'A'}: ${pl.name} → ${pl.exchange?pl.preference+' '+pl.exchange+'; A → ':''}${pl.answer}`);
+      label='DNS';content=preview(pl.answer);
     } else if(p.kind==='http-request'||p.connection==='phishing-api'&&p.kind==='phish-request') {
       label='HTTP';content=preview(requestText(pl));
     } else if(p.kind==='http-response'||p.connection==='phishing-api'&&p.kind==='phish-response') {

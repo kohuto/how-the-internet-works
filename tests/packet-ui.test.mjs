@@ -148,19 +148,20 @@ test('The visible VPN envelope contains only its UDP/IP fields and encrypted byt
   finish(sim);
 });
 
-test('DNS has the same simple header and reveals its actual UDP header in detailed mode',()=>{
+test('DNS previews contain only the requested name and answer, with actual UDP headers in detailed mode',()=>{
   const net=network(['dns']),sim=run(net);
   const query=packetView(net,packet(sim,'dns-query')),answer=packetView(net,packet(sim,'dns-response'));
   for(const kind of ['dns-query','dns-response']) {
     const p=packet(sim,kind);
     assert(packetView(net,p).includes(`<dt>Zdrojový port → cílový port</dt><dd>${p.sport} → ${p.dport}</dd>`));
   }
-  assert(query.includes('HLAVIČKA PAKETU'));assert(!query.includes('UDP HLAVIČKA'));assert(query.includes('Dotaz A: knihovna.test'));
+  const data=html=>html.match(/<div class="payload-preview">([^<]*)<\/div>/)?.[1];
+  assert(query.includes('HLAVIČKA PAKETU'));assert(!query.includes('UDP HLAVIČKA'));assert.equal(data(query),'knihovna.test');
   net.settings=new LabSettings({features:['dns'],details:{headers:true}});
   const detailed=packetView(net,packet(sim,'dns-query'));
   assert(detailed.includes('IP HLAVIČKA'));assert(detailed.includes('UDP HLAVIČKA'));
   assert(!detailed.includes('Pořadí paketu'));
-  assert(answer.includes('Odpověď A: knihovna.test → 203.0.113.10'));
+  assert.equal(data(answer),'203.0.113.10');assert.equal(data(detailed),'knihovna.test');
   assert(!query.includes('SEQ'));assert(!query.includes('TTL'));
 });
 

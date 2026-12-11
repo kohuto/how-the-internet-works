@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Zjednodušená data DNS paketů · 11. prosince 2026
+
+Detail DNS dotazu zobrazuje pouze doménové jméno a detail DNS odpovědi pouze vrácenou IP adresu. Odstraněny předpony Dotaz A a Odpověď A i doplňující formátování odpovědi. Existující test náhledu DNS upraven pro přesné hodnoty v základním i podrobném zobrazení. README aktualizováno; prostředky `v=222`.
+
+Prošlo **26 souvisejících testů** (`node --test --test-reporter=tap tests/packet-ui.test.mjs tests/web.test.mjs`) a kontrola syntaxe. V odděleném prohlížeči při 721 × 744 i 320 × 568 px otevřeny skutečné DNS pakety při načítání knihovny: dotaz obsahuje knihovna.test a odpověď 203.0.113.10 bez předpon a typu záznamu. Po zavření detailu a pokračování se stránka úspěšně načetla. Rozhraní vodorovně nepřetéká; konzole bez chyb a varování. Uživatelská karta nezměněna.
+
 ## Zrušení přenosu bez horního oznámení · 11. prosince 2026
 
 Po ručním zrušení přenosu se již nad monitorem nezobrazuje oznámení Přenos byl zrušen. Můžeš začít jinou akci. Zrušení vyprázdní stav tohoto oznámení a vrátí uživatele do původní aplikace. README aktualizováno; prostředky `v=221`.
