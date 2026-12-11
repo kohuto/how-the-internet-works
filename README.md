@@ -383,7 +383,7 @@ Postup odpovídá [dokumentaci GitHub Pages](https://docs.github.com/en/pages/ge
 - `tests/map-layout.test.mjs`: křížení, překryvy spojů, odstupy od zařízení a oblastí, délky úseků a výřezy všech sestav.
 - `js/map.js`: SVG scéna, pohyb paketů, měřítka a výběr.
 - `js/computer.js`: monitory notebooků, obrazovka telefonu, nastavení připojení a aplikace odvozené ze společného modelu.
-- `js/instagram-ui.js`: oba směry chatu, historie doručených zpráv, přílohy, stavy doručení a přečtení.
+- `js/instagram-ui.js`: oba směry chatu, historie doručených zpráv, přílohy, stavy doručení a přečtení. Historie patří účtu: tvůj počítač, telefon a notebook na chatě sdílejí přijaté i odeslané zprávy se správným směrem bublin. Na ostatních vlastních zařízeních se odeslaná zpráva objeví po převzetí serverem; příjemce ji dál uvidí až po úplném doručení. Potvrzení přečtení může odeslat kterékoli zařízení příjemcova účtu, na kterém je chat otevřený.
 - `js/browser-navigation.js`: karty, snímky dokumentů, historie a sdílené cookies/DNS v jednom zařízení.
 - `js/server-ui.js`: společný seznam souborů a náhled uložené stránky pro detaily webových serverů.
 - `js/browser-ui.js`: horní lišta prohlížeče, web knihovny, nabídka, cookies a podrobnosti přenosu.

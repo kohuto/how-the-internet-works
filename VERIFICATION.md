@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Sdílená historie Instagramu mezi vlastními zařízeními · 11. prosince 2026
+
+Historie a směr zpráv se nyní určují podle uživatelského účtu, nikoli pouze podle fyzického zařízení. Tvůj počítač, telefon a notebook na chatě sdílejí odeslané zprávy převzaté serverem i úplně doručené odpovědi. Rozpracované nebo neúspěšné odesílání nepřevzaté serverem zůstává jen u původního odesílatele. Matěj před úplným doručením nadále nevidí obsah. Přečtení na jiném zařízení stejného účtu správně označí historii a odešle potvrzení z právě otevřeného zařízení, aniž se přepíše původní fyzický cíl doručení. Sdílené jsou také přílohy a stavy zpráv; historie se neduplikuje. README aktualizováno; prostředky `v=230`.
+
+Prošlo všech **480 testů**, včetně šesti nových kontrol sdílených textů, příloh, správného směru bublin, ochrany nedokončeného odesílání, zpráv čekajících na serveru a přečtení na jiném vlastním zařízení. Kontrola syntaxe všech tří změněných skriptů v pořádku. V samostatné kartě prohlížeče zapnuty Instagram a Telefon, z notebooku skutečně odeslána zpráva přes síť a následně otevřen Instagram v telefonu. Stejná zpráva se zobrazila jako Odeslaná zpráva se stavem Doručeno. Telefonní rozhraní nepřetéká; konzole bez chyb a varování. Původní uživatelská karta nezměněna.
+
 ## Samostatná pokročilá volba PAT · 11. prosince 2026
 
 Přidána výchozně vypnutá volba **PAT – překlad portů** v Pokročilých. Automaticky zapne NAT v Rozšiřujících a po dobu zapnutí jej uzamkne s popisem závislosti. Vypnutí PAT ponechá NAT zapnutý. Změna PAT stejně jako NAT vytvoří novou sestavu. Samotný NAT mění pouze IP adresy a zachovává porty; PAT navíc přiděluje volné veřejné porty. Platí pro všechny přípojky a také pro domácí i výstupní překlad při VPN. Nejednoznačný nový překlad bez PAT se odmítne s vysvětlením, původní záznam zůstane zachovaný a odpověď se nepošle nesprávnému zařízení. Bez PAT ukazují tabulky jen IP adresy, s PAT také porty. LAN/WAN zůstává nezávislé. README aktualizováno; prostředky `v=229`.

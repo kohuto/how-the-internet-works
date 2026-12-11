@@ -170,3 +170,58 @@ test('Losing the NAT binding after a check requires another check before returni
   const delivery=[...s.packets.values()].find(p=>p.kind==='ig-delivery');
   assert.equal(delivery.initialHeader.dst,checks[1].src);assert.equal(delivery.initialHeader.dport,checks[1].sport);
 });
+
+test('The same account shows accepted outgoing text on laptop, phone and cabin with the correct direction',()=>{
+  const s=new Simulation();send(s,'laptop','Zpráva z počítače');
+  for(const device of ['laptop','phone','cabin']){
+    const view=html(s,device);assert(view.includes('Zpráva z počítače'));
+    assert(view.includes('class="ig-message-group outgoing" data-instagram-message="1"'),device);
+    assert(!view.includes('class="ig-message-group incoming" data-instagram-message="1"'),device);
+  }
+  assert(html(s,'friend').includes('class="ig-message-group incoming" data-instagram-message="1"'));
+  send(s,'phone','Odpověď z vlastního telefonu');
+  for(const device of ['laptop','phone','cabin'])assert(html(s,device).includes('class="ig-message-group outgoing" data-instagram-message="2"'),device);
+});
+test('Other own devices cannot see unfinished uploads but share the message after server acceptance',()=>{
+  const s=new Simulation(),text='Teprve až mě převezme server';
+  assert(s.start('message',{device:'laptop',text}));assert(html(s,'laptop').includes(text));
+  for(const device of ['phone','cabin','friend'])assert(!html(s,device).includes(text),device);
+  until(s,()=>s.net.instagram.history[0].accepted);
+  for(const device of ['phone','cabin'])assert(html(s,device).includes(text),device);
+  assert(!html(s,'friend').includes(text),'The recipient still waits for complete delivery');
+  finish(s);assert(html(s,'friend').includes(text));
+});
+test('Accepted queued messages are outgoing on other own devices, but failed local drafts stay local',()=>{
+  const queued=new Simulation();queued.net.toggleNode('friend');send(queued,'laptop','Počká na Matěje');assert.equal(queued.status,'waiting');
+  assert(html(queued,'phone').includes('Počká na Matěje'));assert(html(queued,'phone').includes('Odesláno · čeká na připojení'));
+  assert(!html(queued,'friend').includes('Počká na Matěje'));
+  const failed=new Simulation();failed.net.toggleLink('uplink');send(failed,'laptop','Nedoručený místní koncept');assert.equal(failed.status,'failed');
+  assert(html(failed,'laptop').includes('Nedoručený místní koncept'));assert(!html(failed,'phone').includes('Nedoručený místní koncept'));
+});
+test('Attachments and read states are shared by account without duplicating history entries',()=>{
+  const s=new Simulation();send(s,'laptop','',{messageType:'image'});read(s,'friend');send(s,'phone','',{messageType:'video'});
+  assert.equal(s.net.instagram.history.length,2);
+  for(const device of ['laptop','phone','cabin']){
+    const view=html(s,device);assert(view.includes('Odpoledne na hřišti.jpg'));assert(view.includes('Hra na hřišti.mp4'));
+    assert(view.includes('class="ig-message-group outgoing" data-instagram-message="1"'));assert(view.includes('Zobrazeno'));
+    assert(view.includes('class="ig-message-group outgoing" data-instagram-message="2"'));
+  }
+});
+test('A reply delivered to the phone is incoming on the laptop, and opening it sends receipts from the laptop',()=>{
+  const s=new Simulation();send(s,'phone','Píšu z telefonu');send(s,'friend','Matěj odpovídá na stejný účet');
+  assert.equal(s.net.instagram.recipientDevice,'phone');
+  assert(html(s,'laptop').includes('class="ig-message-group incoming" data-instagram-message="2"'));
+  assert.equal(s.markRead('friend'),false);read(s,'laptop');
+  assert.equal(s.net.instagram.recipientDevice,'phone','The actual delivery target is preserved');
+  assert.equal(s.net.instagram.readDevice,'laptop');assert.equal(s.net.instagram.history[1].status,'read');
+  const receipt=[...s.packets.values()].find(p=>p.kind==='ig-read'&&p.destination==='instagram');assert.equal(receipt.source,'laptop');
+  for(const device of ['laptop','phone','cabin','friend'])assert(html(s,device).includes('Zobrazeno'));
+});
+test('An already open phone chat reads a complete reply delivered to the laptop, never a partial reply',()=>{
+  const s=new Simulation();s.net.instagram.openDevice='phone';assert(s.start('message',{device:'friend',messageType:'image'}));
+  until(s,()=>s.net.friend.receivedPackets>0&&s.net.friend.receivedPackets<9);
+  assert(!html(s,'phone').includes('Odpoledne na hřišti.jpg'));assert.equal(s.markRead('phone'),false);
+  finish(s);assert.equal(s.status,'success');assert.equal(s.net.instagram.recipientDevice,'laptop');assert.equal(s.net.instagram.readDevice,'phone');
+  assert.equal(s.net.instagram.history[0].status,'read');
+  assert([...s.packets.values()].some(p=>p.kind==='ig-read'&&p.source==='phone'&&p.destination==='instagram'));
+});

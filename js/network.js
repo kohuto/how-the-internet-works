@@ -318,7 +318,7 @@
         'hosting-web-3':{host:'cykloservis.test',files:{'index.html':{name:'index.html',mediaType:'text/html; charset=utf-8',content:{brand:'Cykloservis Lipov',kicker:'SERVIS JÍZDNÍCH KOL',title:'Připravíme vaše kolo na cestu',description:'Opravy kol, seřízení brzd a pravidelná údržba.'}}}}
       };
       this.sender={text:'',content:null,sentBytes:0,sentPackets:0,state:'idle'};
-      this.instagram={id:0,text:'',content:null,receivedPackets:0,sentBytes:0,sentPackets:0,state:'idle',totalBytes:0,receivedBytes:0,streamBytes:0,readRequested:false,readKnown:false,readNotified:false,error:'',senderDevice:'laptop',recipientDevice:'friend',replyDevice:'laptop',openDevice:null,selfReceipts:true,history:[]};
+      this.instagram={id:0,text:'',content:null,receivedPackets:0,sentBytes:0,sentPackets:0,state:'idle',totalBytes:0,receivedBytes:0,streamBytes:0,readRequested:false,readKnown:false,readNotified:false,readDevice:null,error:'',senderDevice:'laptop',recipientDevice:'friend',replyDevice:'laptop',openDevice:null,selfReceipts:true,history:[]};
       this.friend={text:'',content:null,receivedPackets:0,state:'idle',receivedBytes:0,streamBytes:0,read:false,receipts:true,chatOpen:false};
       this.cookieTime=0;this.browser=browserState();this.phoneBrowser=browserState();this.cabinBrowser=browserState();this.friendBrowser=browserState();this.cafeBrowser=browserState();
       this.server.cookies={secureOnly:false,serial:0,visitors:new Map(),last:null};
@@ -632,6 +632,8 @@
       const before=this.packetHeader(p);p.src=row.outsideIp;p.sport=row.outsidePort;row.outbound+=p.payload?.packetCount||1;
       return this.recordNat(id,p,row,'out',before);
     }
+    instagramUser(device) {return device==='friend'?'matej':['laptop','phone','cabin'].includes(device)?'self':null;}
+    sameInstagramUser(a,b) {const user=this.instagramUser(a);return !!user&&user===this.instagramUser(b);}
     rememberInstagramChannel(p) {
       this.instagramChannels[p.source]={device:p.source,insideIp:this.nodes[p.source].ip,insidePort:p.source==='friend'?52002:51002,ip:p.src,port:p.sport,vpn:!!this.vpn.clients[p.source]?.enabled,epoch:this.vpn.clients[p.source]?.epoch};
     }

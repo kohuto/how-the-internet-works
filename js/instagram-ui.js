@@ -13,7 +13,7 @@
   const icon=id=>`<svg viewBox="0 0 24 24" aria-hidden="true">${paths[id]}</svg>`;
   const avatar=(self=false,large=false)=>`<span class="ig-avatar ${self?'self':''} ${large?'large':''}" aria-hidden="true">${self?'T':'M'}</span>`;
   const receiptSetting=net=>`<label class="ig-receipt-setting"><input type="checkbox" data-receipts ${net.friend.receipts?'checked':''}> Potvrzení přečtení</label>`;
-  const visibleMessages=(net,device)=>net.instagram.history.filter(m=>!net.instagram.hidden?.[device]?.has(m.id)&&(m.senderDevice===device||(m.recipientDevice===device&&m.delivered)));
+  const visibleMessages=(net,device)=>net.instagram.history.filter(m=>!net.instagram.hidden?.[device]?.has(m.id)&&(m.senderDevice===device||(net.sameInstagramUser(m.senderDevice,device)&&m.accepted)||(net.sameInstagramUser(m.recipientDevice,device)&&m.delivered)));
   const senderStatus=(net,entry)=>({sending:'Odesílání…',sent:entry.id===net.instagram.id&&net.instagram.cancelled?'Uloženo na serveru · přenos zrušen':entry.id===net.instagram.id&&net.instagram.state==='queued'?'Odesláno · čeká na připojení':'Odesláno',cancelled:'Zrušeno',delivered:'Doručeno',read:'Zobrazeno',failed:'Nepodařilo se odeslat'}[entry.status]);
 
   function contact(friend) {
@@ -28,7 +28,7 @@
     return `<div class="ig-chat-intro">${avatar(friend,true)}<strong>${friend?'Ty':'Matěj'}</strong><small>@${friend?'ty.na.lipove':'matej'} · Instagram</small><p>Tady začíná vaše konverzace.</p></div>`;
   }
   function message(net,entry,device) {
-    const outgoing=entry.senderDevice===device,content=entry.content,status=outgoing?senderStatus(net,entry):entry.read?'Zobrazeno':'Doručeno';
+    const outgoing=net.sameInstagramUser(entry.senderDevice,device),content=entry.content,status=outgoing?senderStatus(net,entry):entry.read?'Zobrazeno':'Doručeno';
     return `<article class="ig-message-group ${outgoing?'outgoing':'incoming'}" data-instagram-message="${entry.id}" aria-label="${outgoing?'Odeslaná':'Přijatá'} zpráva">${content.type==='text'?`<div class="ig-bubble ${outgoing?'outgoing':'incoming'}">${esc(entry.text)}</div>`:`<div class="ig-media-message">${messagePreview(content,!outgoing)}<small>${esc(content.name)}</small></div>`}<span class="ig-message-status ${entry.status==='failed'?'error':''}">${status}</span></article>`;
   }
   function composer(net,sim,ui,friend) {
@@ -38,7 +38,7 @@
   function instagramView(net,sim,ui,device='laptop') {
     const friend=device==='friend',ig=net.instagram,entries=visibleMessages(net,device);
     const receiving=ig.recipientDevice===device&&net.friend.state==='receiving'&&!ig.history.at(-1)?.delivered;
-    const ownTransfer=ig.senderDevice===device&&!ig.hidden?.[device]?.has(ig.id);
+    const ownTransfer=net.sameInstagramUser(ig.senderDevice,device)&&entries.some(entry=>entry.id===ig.id);
     const notices=ownTransfer?`${ig.state==='queued'?'<div class="ig-notice">Příjemce není dostupný. Instagram zprávu uchoval a doručí ji po připojení.</div>':''}${ig.error?`<div class="ig-notice error">${esc(ig.error)}</div>`:''}`:'';
     return `<div class="instagram-app">${sidebar(net,friend,device)}<section class="ig-main" aria-label="Chat s ${friend?'tebou':'Matějem'}">${contact(friend)}<div class="ig-conversation" tabindex="0" aria-label="Zprávy v konverzaci">${introduction(friend)}${entries.map(entry=>message(net,entry,device)).join('')}${receiving?'<div class="ig-receiving" role="status"><i></i><i></i><i></i><span>Přijímání zprávy…</span></div>':''}${notices}</div>${composer(net,sim,ui,friend)}${ownTransfer&&ig.state==='queued'?'<div class="ig-retry"><button type="button" class="ig-text-button" data-action="resume-message">Zkusit doručit znovu ↗</button></div>':''}</section></div>`;
   }

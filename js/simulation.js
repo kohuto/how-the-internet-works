@@ -162,7 +162,7 @@
       } else {
         const content=makeMessage(payload.messageType||'text',payload.text||DEFAULT_MESSAGE),text=content.type==='text'?new TextDecoder().decode(content.bytes):content.name;
         Object.assign(this.net.sender,{text,content,sentBytes:0,sentPackets:0,state:'sending'});
-        Object.assign(this.net.instagram,{id:this.net.instagram.id+1,text:'',content:null,state:'receiving',totalBytes:content.size,totalPackets:messagePlan(content.size).packets,receivedBytes:0,receivedPackets:0,sentBytes:0,sentPackets:0,streamBytes:0,readRequested:false,readKnown:false,readNotified:false,cancelled:false,error:'',senderDevice:this.clientId(),recipientDevice:this.clientId()==='friend'?(payload.targetDevice||this.net.instagram.replyDevice):'friend'});
+        Object.assign(this.net.instagram,{id:this.net.instagram.id+1,text:'',content:null,state:'receiving',totalBytes:content.size,totalPackets:messagePlan(content.size).packets,receivedBytes:0,receivedPackets:0,sentBytes:0,sentPackets:0,streamBytes:0,readRequested:false,readKnown:false,readNotified:false,readDevice:null,cancelled:false,error:'',senderDevice:this.clientId(),recipientDevice:this.clientId()==='friend'?(payload.targetDevice||this.net.instagram.replyDevice):'friend'});
         const ig=this.net.instagram;
         ig.history.push({id:ig.id,senderDevice:ig.senderDevice,recipientDevice:ig.recipientDevice,text,content:{type:content.type,name:content.name,size:content.size},status:'sending',accepted:false,delivered:false,read:false,error:''});
         Object.assign(this.net.friend,{text:'',content:null,state:'idle',receivedBytes:0,receivedPackets:0,streamBytes:0,read:false});
@@ -227,22 +227,22 @@
     }
     resumePending() {
       if(this.status==='running'||this.status==='cancelled'||this.net.instagram.cancelled)return false;
-      const ig=this.net.instagram,recipient=ig.recipientDevice;
+      const ig=this.net.instagram,recipient=ig.recipientDevice,reader=ig.readDevice||recipient;
       if(ig.text&&ig.state==='queued'&&this.net.canReach(recipient,'instagram')) {
         this.continuation();this.phase='check-delivery';
         this.next([this.instagramCheck()]);
-      } else if(ig.readRequested&&!ig.readNotified&&this.net.canReach(ig.readKnown?'instagram':recipient,ig.readKnown?ig.senderDevice:'instagram')) {
+      } else if(ig.readRequested&&!ig.readNotified&&this.net.canReach(ig.readKnown?'instagram':reader,ig.readKnown?ig.senderDevice:'instagram')) {
         this.continuation();this.phase='read';
-        this.next([ig.readKnown?this.receiptRelay():this.originate(this.createPacket('ig-read',recipient,'instagram',{messageId:ig.id}))]);
+        this.next([ig.readKnown?this.receiptRelay():this.originate(this.createPacket('ig-read',reader,'instagram',{messageId:ig.id}))]);
       } else return false;
       this.current={kind:'ready',at:this.time,node:this.phase==='read'?'instagram':recipient,title:this.phase==='read'?'Potvrzení přečtení je připravené':'Příjemce připravuje kontrolu nových zpráv',description:'Přenos spusť přehráním nebo krokováním.'};return true;
     }
     markRead(device=this.instagramRecipient()) {
       const friend=this.net.friend,ig=this.net.instagram;
-      if(device!==ig.recipientDevice||!this.net.nodes[device].on||!friend.text)return false;
+      if(!this.net.sameInstagramUser(device,ig.recipientDevice)||!this.net.nodes[device]?.on||!this.instagramEntry()?.delivered||ig.hidden?.[device]?.has(ig.id))return false;
       friend.read=true;friend.state='read';
-      for(const entry of ig.history)if(entry.recipientDevice===device&&entry.delivered)entry.read=true;
-      if((device==='friend'?friend.receipts:ig.selfReceipts)&&!ig.readNotified)ig.readRequested=true;
+      for(const entry of ig.history)if(this.net.sameInstagramUser(entry.recipientDevice,device)&&entry.delivered&&!ig.hidden?.[device]?.has(entry.id))entry.read=true;
+      if((device==='friend'?friend.receipts:ig.selfReceipts)&&!ig.readNotified){if(!ig.readRequested)ig.readDevice=device;ig.readRequested=true;}
       return this.resumePending();
     }
     messagePackets(kind,from,to,bytes,size,header={}) {
@@ -781,7 +781,8 @@
               this.instagramStatus('delivered',{delivered:true,error:''});
               if(this.net.instagram.senderDevice!=='friend')this.net.instagram.replyDevice=this.net.instagram.senderDevice;
               this.finish(`Zpráva dorazila: ${this.instagramName(p.destination)}`,`${this.totalBytes} B je složeno v zařízení ${this.net.nodes[p.destination].name}. Přečtení nastane po otevření konverzace.`,p.destination);
-              if(p.destination==='friend'?recipient.chatOpen:this.net.instagram.openDevice===p.destination)this.markRead(p.destination);
+              const reader=p.destination==='friend'?(recipient.chatOpen?'friend':null):this.net.instagram.openDevice;
+              if(reader&&this.net.sameInstagramUser(reader,p.destination))this.markRead(reader);
             }
           }
         } else if(p.kind==='ig-read') {
@@ -791,7 +792,7 @@
             else return this.wait('Instagram uchoval potvrzení přečtení','Zařízení odesílatele je nedostupné. Potvrzení dorazí po obnovení připojení.');
           } else {
             this.net.instagram.readNotified=true;this.net.sender.state='read';
-            for(const entry of this.net.instagram.history)if(entry.recipientDevice===this.instagramRecipient()&&entry.read&&entry.delivered)entry.status='read';
+            for(const entry of this.net.instagram.history)if(this.net.sameInstagramUser(entry.recipientDevice,this.instagramRecipient())&&entry.read&&entry.delivered)entry.status='read';
             this.finish(`${this.instagramName(this.instagramRecipient())} · zpráva přečtena`, 'Potvrzení přečtení dorazilo přes Instagram zpět do zařízení odesílatele.',this.net.instagram.senderDevice);
           }
         }
