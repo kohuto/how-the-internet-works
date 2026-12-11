@@ -796,7 +796,7 @@
     stop();sim.cancel();journey.clear();map.finishAnimations();remaining=0;ui.packetResume=false;settingsWasPlaying=false;
     ui.networkPanel=null;ui.monitorDevice=context.device;ui[tabKey(context.device)]=context.app;ui.selection={kind:'node',id:context.device};
     ui.monitorOpen=!!net.nodes[context.device]?.on;ui.deviceOpen=false;ui.linkOpen=false;ui.packetOpen=false;
-    ui.transferOutcome={device:context.device,status:'cancelled',text:'Přenos byl zrušen. Můžeš začít jinou akci.'};
+    ui.transferOutcome=null;
     if(ui.mailComposer[context.device])ui.mailComposer[context.device].sendingId=null;
     syncReader();render();if(ui.monitorOpen){animateMonitor(from,false);$('#monitor-content').focus({preventScroll:true});}
   });

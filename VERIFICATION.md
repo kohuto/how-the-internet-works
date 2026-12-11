@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Zrušení přenosu bez horního oznámení · 11. prosince 2026
+
+Po ručním zrušení přenosu se již nad monitorem nezobrazuje oznámení Přenos byl zrušen. Můžeš začít jinou akci. Zrušení vyprázdní stav tohoto oznámení a vrátí uživatele do původní aplikace. README aktualizováno; prostředky `v=221`.
+
+Prošlo **21 souvisejících testů** (`node --test --test-reporter=tap tests/cancel-transfer.test.mjs tests/transfer-journey.test.mjs`) a kontrola syntaxe. V odděleném prohlížeči při 721 × 744 i 320 × 568 px skutečně spuštěno a zrušeno načítání knihovny: monitor se vrátí bez horního oznámení a stav zrušeného načítání je v prohlížeči dostupný. Následně znovu spuštěný přenos úspěšně načetl stránku. Zobrazení vodorovně nepřetéká; konzole bez chyb a varování. Uživatelská karta nezměněna.
+
 ## DNS tabulka se dvěma sloupci · 11. prosince 2026
 
 Z tabulky DNS serveru odstraněn sloupec Typ i hodnoty A ve všech řádcích. Zůstávají pouze Název a Odpověď. README aktualizováno; prostředky `v=220`.
