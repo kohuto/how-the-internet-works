@@ -3,7 +3,7 @@
   const {Network,Simulation,NetworkMap,DEFAULT_MESSAGE,formatPackets,messagePreview,requestText,esc,computerView,fixedMailRecipient,serverStorage}=globalThis.InternetLab;
   const ANIMATION_DELAY=650;
   const $=s=>{const first=document.querySelector(s);return !first||first.id==='transfer-preview'||!first.closest('#transfer-preview')?first:[...document.querySelectorAll(s)].find(el=>!el.closest('#transfer-preview'));},encoder=new TextEncoder();
-  let net=new Network(new globalThis.InternetLab.LabSettings()),sim=new Simulation(net),timer=null,playing=false,toastTimer=null;
+  let net=new Network(new globalThis.InternetLab.LabSettings()),sim=new Simulation(net),timer=null,playing=false;
   let timerDue=0,remaining=0,playbackRate=1,computerViewKey='',deviceViewKey='';
   let tutorial=null,tutorialPaused=null;
   const messageKey=(device,field='message')=>device==='laptop'?field:`${device}${field[0].toUpperCase()}${field.slice(1)}`;
@@ -108,8 +108,10 @@
   const definition=(label,value)=>`<dt>${label}</dt><dd>${esc(value)}</dd>`;
   const serverServices=value=>net.detailEnabled('headers')?`<dl class="dl">${definition('Služby',value)}</dl>`:'';
   const button=(action,label,cls='primary-button wide',extra='')=>`<button data-action="${action}" class="${cls}" ${extra}>${label}</button>`;
-  function notify(message) {
-    clearTimeout(toastTimer);$('#toast').textContent=net.displayText(message);$('#toast').classList.add('visible');toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),3000);
+  function reportFieldError(field,message) {
+    if(!field)return;
+    field.setCustomValidity(message);field.reportValidity();
+    field.addEventListener('input',()=>field.setCustomValidity(''),{once:true});
   }
   function stop() {
     if(timer!==null)remaining=Math.max(0,timerDue-performance.now());
@@ -184,7 +186,7 @@
   function saveLocal() {
     const device=ui.monitorDevice,draft=ui.files[device];if(!draft)return null;
     const file=net.cloud.saveLocal(device,{id:draft.localId,name:draft.name,content:draft.content});
-    if(!file){notify('Vyplň název souboru do 70 znaků a text do 1200 znaků.');return null;}
+    if(!file){reportFieldError($(draft.name.trim()&&draft.name.trim().length<=70?'#files-text':'#files-name'),'Vyplň název souboru do 70 znaků a text do 1200 znaků.');return null;}
     draft.localId=file.id;return file;
   }
   function startCloud(request,localId,preview=false) {
@@ -209,18 +211,18 @@
     ui.networkPanel=id;const d=networkDraft();Object.assign(d,{selected:net.access[id].mode==='wifi'?net.wifiNetworkId(id):null,passwordStep:false,password:'',error:''});
     render();($('#connection-panel [data-network-toggle]')||$('#connection-panel [data-action="network-close"]'))?.focus({preventScroll:true});
   }
-  function updateConnection(change,message,focus) {
+  function updateConnection(change,focus) {
     const id=ui.monitorDevice,before=JSON.stringify(net.access[id]);
     if(!change())return false;
     if(JSON.stringify(net.access[id])!==before)sim.connectionChanged(id);
-    if(sim.status!=='running')stop();syncReader();if(message)notify(message);
+    if(sim.status!=='running')stop();syncReader();
     if(!resumeMessage())render();
     if(focus)$('#monitor-content '+focus)?.focus({preventScroll:true});
     return true;
   }
   function connectWifi(key,password='') {
     const id=ui.monitorDevice,d=networkDraft();
-    if(!updateConnection(()=>net.connectWifi(id,key,password),'Připojeno k Wi-Fi.',`[data-wifi-network="${key}"]`)){
+    if(!updateConnection(()=>net.connectWifi(id,key,password),`[data-wifi-network="${key}"]`)){
       d.error='Připojení se nezdařilo. Zkontroluj heslo a dostupnost sítě.';render();focusWifiPassword();return;
     }
     Object.assign(d,{selected:key,passwordStep:false,password:'',error:''});render();$(`#monitor-content [data-wifi-network="${key}"]`)?.focus({preventScroll:true});
@@ -411,7 +413,6 @@
           if(sim.action.payload.request.op==='upload')Object.assign(draft,{view:'files',remoteId:null,remoteVersion:null,cloudName:'',cloudContent:''});
           if(sim.action.payload.request.op==='permissions')draft.shareId=null;
           if(sim.action.payload.preview&&draft.view==='preview'&&client.preview?.id===draft.remoteId&&client.preview.server==='cloud'&&['owner','write'].includes(client.preview.access))Object.assign(draft,{view:'editor',cloudName:client.preview.name,cloudContent:client.preview.content,remoteVersion:client.preview.version,editorKey:draft.editorKey+1});
-          if(sim.action.payload.request.op!=='list')notify(client.message.replace(/^\d+ · /,''));
         }
       }
       if(draft.downloadSerial!==client.downloadSerial){draft.downloadNotice=client.lastDownload;draft.downloadSerial=client.downloadSerial;}
@@ -527,9 +528,9 @@
     if(ui.packetOpen||sim.status==='running')return;
     const device=ui.monitorDevice,message=ui[messageKey(device)],address=ui[addressKey(device)];
     const payload={device,messageType:ui[messageKey(device,'messageType')],...(type==='chatbot'?{prompt:ui.chatbot[device]}:type==='web'?{address,...extra}:type==='print'?{document:ui.document.trim()}:{text:message})};
-    if(type==='chatbot'&&!payload.prompt.trim()){notify('Nejprve napiš dotaz.');return;}
-    if(type==='message'&&payload.messageType==='text'&&!message.trim()){notify('Nejprve napiš zprávu.');return;}
-    if(type==='print'&&!ui.document.trim()){notify('Pojmenuj dokument.');return;}
+    if(type==='chatbot'&&!payload.prompt.trim()){reportFieldError($('#chatbot-prompt'),'Nejprve napiš dotaz.');return;}
+    if(type==='message'&&payload.messageType==='text'&&!message.trim()){reportFieldError($('#message-text'),'Nejprve napiš zprávu.');return;}
+    if(type==='print'&&!ui.document.trim())return;
     stop();if(!sim.start(type,payload)){render();return;}ui.selection={kind:'node',id:device};ui.monitorDevice=device;ui.monitorOpen=true;ui.deviceOpen=false;ui.linkOpen=false;syncReader();
     if(type==='chatbot')ui.chatbot[device]='';
     if(type!=='print'&&ui.scene==='home')setScene('all');
@@ -552,20 +553,20 @@
     if(form==='wifi-connect'){connectWifi(e.target.dataset.network,networkDraft().password);return;}
     if(form==='mitm-hotspot'){
       if(ui.monitorDevice!=='cafe-attacker'||sim.status==='running')return;
-      const ssid=ui.mitmSsid.trim();if(!ssid||ssid.length>32){notify('Zadej název Wi-Fi o 1–32 znacích.');return;}
+      const ssid=ui.mitmSsid.trim();if(!ssid||ssid.length>32){reportFieldError($('#mitm-ssid'),'Zadej název Wi-Fi o 1–32 znacích.');return;}
       sim.mitm.configure(net.mitm.active,net.mitm.mode,ssid);ui.mitmSsid=net.mitm.ssid;render();return;
     }
     if(form==='connection-profile'){
       const id=e.target.dataset.device,values=new FormData(e.target),profile={bandwidth:values.get('bandwidth'),latency:values.get('latency')};
-      if(net.setConnectionProfile(id,profile)){delete ui.connectionDrafts[id];notify('Vlastnosti připojení jsou nastavené pro další přenos.');render();$(`#monitor-content [data-form="connection-profile"] button`).focus({preventScroll:true});}
+      if(net.setConnectionProfile(id,profile)){delete ui.connectionDrafts[id];render();$(`#monitor-content [data-form="connection-profile"] button`).focus({preventScroll:true});}
       return;
     }
-    if(form==='auth'){const d=ui.authDraft[ui.monitorDevice],address='https://knihovna.test';ui[addressKey(ui.monitorDevice)]=address;if(!sim.auth.validate({...d,device:ui.monitorDevice,address,authOp:d.mode})){notify('Použij jméno o 3–24 znacích (a–z, číslice, _ nebo -), heslo o 4–80 znacích a fiktivní e-mail končící .test.');return;}startAction('web',{address,authOp:d.mode,username:d.username,password:d.password,...(d.mode==='register'?{email:d.email}:{})});return;}
+    if(form==='auth'){const d=ui.authDraft[ui.monitorDevice],address='https://knihovna.test';ui[addressKey(ui.monitorDevice)]=address;if(!sim.auth.validate({...d,device:ui.monitorDevice,address,authOp:d.mode})){reportFieldError(e.target.querySelector(':invalid')||e.target.querySelector('[data-auth-field="email"]')||e.target.querySelector('input'),'Použij jméno o 3–24 znacích (a–z, číslice, _ nebo -), heslo o 4–80 znacích a fiktivní e-mail končící .test.');return;}startAction('web',{address,authOp:d.mode,username:d.username,password:d.password,...(d.mode==='register'?{email:d.email}:{})});return;}
     if(form==='phish-mail'){if(ui.monitorDevice==='hacker'){const {target,phishBody,phishSubject}=ui.mailComposer.hacker;startMail('phish-send',{target,...(phishSubject!==null&&phishSubject!==undefined?{subject:phishSubject}:{}),...(phishBody!==null&&phishBody!==undefined?{body:phishBody}:{})});}return;}
     if(form==='mail-send'){const {target,subject,body}=ui.mailComposer[ui.monitorDevice];startMail('mail-send',{target:fixedMailRecipient(ui.monitorDevice)||target,subject,body});return;}
     if(form==='phish-login'){const b=net.browserFor(ui.monitorDevice);ui[addressKey(ui.monitorDevice)]=`${b.loadedSecure?'https':'http'}://knihovna-podpora.test/overeni${b.loadedMessageId?'?zprava='+b.loadedMessageId:''}`;startAction('web',{method:'POST',phishLogin:true,...ui.phishDraft[ui.monitorDevice]});
     } else if(form==='files-save') {
-      if(saveLocal()){notify('Soubor je uložený v tomto zařízení.');render();}
+      if(saveLocal())render();
     } else if(form==='cloud-save') {
       const d=ui.cloud[ui.monitorDevice];startCloud({op:'upload',name:d.cloudName,content:d.cloudContent,...(d.remoteId?{fileId:d.remoteId,version:d.remoteVersion}:{})});
     } else if(form==='cloud-permissions') {
@@ -619,7 +620,7 @@
     if(b.dataset.action==='network-close'){closeNetworkPanel();return;}
     if(b.dataset.networkToggle){
       const kind=b.dataset.networkToggle,id=ui.monitorDevice,d=networkDraft();Object.assign(d,{selected:null,passwordStep:false,password:'',error:''});
-      updateConnection(()=>kind==='wifi'?net.setWifiEnabled(id,!net.connectionControls[id].wifiEnabled):net.setMobileData(!net.connectionControls.phone.mobileEnabled),null,`[data-network-toggle="${kind}"]`);return;
+      updateConnection(()=>kind==='wifi'?net.setWifiEnabled(id,!net.connectionControls[id].wifiEnabled):net.setMobileData(!net.connectionControls.phone.mobileEnabled),`[data-network-toggle="${kind}"]`);return;
     }
     if(b.dataset.wifiNetwork){const d=networkDraft();Object.assign(d,{selected:d.selected===b.dataset.wifiNetwork?null:b.dataset.wifiNetwork,passwordStep:false,password:'',error:''});render();$(`#monitor-content [data-wifi-network="${b.dataset.wifiNetwork}"]`)?.focus({preventScroll:true});return;}
     if(b.dataset.wifiConnect){
@@ -627,14 +628,14 @@
       if(network.secured&&!net.wifiKnown(id,key)){const d=networkDraft();Object.assign(d,{passwordStep:true,password:'',error:''});render();focusWifiPassword();}
       else connectWifi(key);return;
     }
-    if(b.dataset.action==='wifi-disconnect'){const key=net.wifiNetworkId(ui.monitorDevice);updateConnection(()=>net.disconnectWifi(ui.monitorDevice),'Wi-Fi odpojena.',`[data-wifi-network="${key}"]`);return;}
+    if(b.dataset.action==='wifi-disconnect'){const key=net.wifiNetworkId(ui.monitorDevice);updateConnection(()=>net.disconnectWifi(ui.monitorDevice),`[data-wifi-network="${key}"]`);return;}
     if(b.dataset.action==='wifi-cancel'){Object.assign(networkDraft(),{passwordStep:false,password:'',error:''});render();$('#connection-panel .selected [data-wifi-connect]')?.focus({preventScroll:true});return;}
     if(b.dataset.gmailAction){
       const d=ui.mailComposer[ui.monitorDevice],c=net.phishing.clients[ui.monitorDevice],action=b.dataset.gmailAction;
       if(action==='compose'){if(sim.status==='running'&&['mail-send','phish-send'].includes(sim.action?.type)&&sim.clientId()===ui.monitorDevice)return;Object.assign(d,{composeOpen:true});}
       if(action==='close-compose')clearMailComposer();
       if(action==='back'){d.sentId=null;c.opened=false;}
-      if(action==='reply'){if(sim.status==='running'||!c.inbox||!globalThis.InternetLab.PHISH_CLIENTS.includes(c.inbox.source)||fixedMailRecipient(ui.monitorDevice)&&c.inbox.source!==fixedMailRecipient(ui.monitorDevice))return;if(d.composeOpen&&(d.subject||d.body)){d.composeOpen=true;notify('Nejprve dokonči nebo zavři rozepsanou zprávu.');render();return;}Object.assign(d,{target:c.inbox.source,subject:(/^Re:/i.test(c.inbox.subject)?c.inbox.subject:'Re: '+c.inbox.subject).slice(0,100),body:'',composeOpen:true});}
+      if(action==='reply'){if(sim.status==='running'||!c.inbox||!globalThis.InternetLab.PHISH_CLIENTS.includes(c.inbox.source)||fixedMailRecipient(ui.monitorDevice)&&c.inbox.source!==fixedMailRecipient(ui.monitorDevice))return;if(d.composeOpen&&(d.subject||d.body)){d.composeOpen=true;render();$('[data-mail-field="subject"]')?.focus({preventScroll:true});return;}Object.assign(d,{target:c.inbox.source,subject:(/^Re:/i.test(c.inbox.subject)?c.inbox.subject:'Re: '+c.inbox.subject).slice(0,100),body:'',composeOpen:true});}
       render();if(['compose','reply'].includes(action))$(ui.monitorDevice==='hacker'?'[data-mail-field="target"]':'[data-mail-field="subject"]')?.focus({preventScroll:true});return;
     }
     if(b.dataset.gmailSent){ui.mailComposer[ui.monitorDevice].sentId=b.dataset.gmailSent;render();return;}
@@ -652,12 +653,12 @@
     if(b.dataset.action==='privacy-panel'){ui.privacyOpen[ui.monitorDevice]=!ui.privacyOpen[ui.monitorDevice];render();$('[data-action=privacy-panel]')?.focus({preventScroll:true});return;}
     if(b.dataset.privacyOp){const address='https://knihovna.test';ui[addressKey(ui.monitorDevice)]=address;startAction('web',{address,privacyOp:b.dataset.privacyOp});return;}
     if(b.dataset.action==='cookie-panel'){ui.cookieOpen[ui.monitorDevice]=!ui.cookieOpen[ui.monitorDevice];render();$('[data-action="cookie-panel"]')?.focus({preventScroll:true});return;}
-    if(['cookie-clear','cookie-time'].includes(b.dataset.action)){if(!net.featureEnabled('cookies')||sim.status==='running')return;if(b.dataset.action==='cookie-clear'){globalThis.InternetLab.WebCookies.clear(net.browserFor(ui.monitorDevice).cookies);notify('Cookies byly smazány z tohoto prohlížeče. Záznamy na serveru zůstaly.');}else{net.advanceCookieTime();notify('Modelový čas se posunul o hodinu. Cookies s prošlou platností byly odstraněny.');}render();return;}
+    if(['cookie-clear','cookie-time'].includes(b.dataset.action)){if(!net.featureEnabled('cookies')||sim.status==='running')return;if(b.dataset.action==='cookie-clear'){globalThis.InternetLab.WebCookies.clear(net.browserFor(ui.monitorDevice).cookies);}else{net.advanceCookieTime();}render();return;}
     if(b.dataset.webProtocol){const address=globalThis.InternetLab.webAddress(browserNavigation.active(ui.monitorDevice).url||ui[addressKey(ui.monitorDevice)]);ui[addressKey(ui.monitorDevice)]=address?.server==='phish-web'?`${b.dataset.webProtocol}://knihovna-podpora.test/overeni${address.messageId?'?zprava='+address.messageId:''}`:`${b.dataset.webProtocol}://${address?.host||'knihovna.test'}${address?.path==='/'?'':address?.path||''}`;startAction('web');return;}
     if(b.dataset.messageType){const key=messageKey(ui.monitorDevice,'messageType');ui[key]=b.dataset.messageType;render();$(`[data-message-type="${ui[key]}"]`).focus({preventScroll:true});return;}
-    if(b.dataset.action==='satellite-view'){net.setSatelliteView(!net.satellite.clearView);notify(net.satellite.clearView?'Anténa má opět volný výhled.':'Výhled antény je zakrytý. Satelitní spoj je nedostupný.');if(!resumeMessage())render();return;}
+    if(b.dataset.action==='satellite-view'){net.setSatelliteView(!net.satellite.clearView);if(!resumeMessage())render();return;}
     if(b.dataset.action==='close-device'){closeDevice();return;}
-    if(b.dataset.action==='clear-nat'){net.clearNat(b.dataset.id);notify('Tabulka NAT je prázdná. Příchozí odpovědi bez záznamu se nedoručí.');render();$('#device-content').focus({preventScroll:true});return;}
+    if(b.dataset.action==='clear-nat'){net.clearNat(b.dataset.id);render();$('#device-content').focus({preventScroll:true});return;}
     if(b.dataset.filesOpen){loadLocal(ui.monitorDevice,b.dataset.filesOpen);render();$('#files-name').focus({preventScroll:true});return;}
     if(b.dataset.action==='files-new'){
       const d=ui.files[ui.monitorDevice];if(d.view==='editor'&&!saveLocal())return;
@@ -700,7 +701,6 @@
       if(id!==ui.monitorDevice||!net.appAvailable('vpn',id))return;
       if(net.setVPN(id,!net.vpn.clients[id].enabled)) {
         sim.connectionChanged(id);if(sim.status!=='running')stop();syncReader();
-        notify(`VPN ${net.vpn.clients[id].enabled?'zapnutá':'vypnutá'} pro ${net.nodes[id].name}.`);
         if(!resumeMessage())render();
         $(`#monitor-content [data-action="vpn-toggle"][data-id="${id}"]`)?.focus({preventScroll:true});
       }
@@ -718,12 +718,12 @@
       const on=net.toggleNode(b.dataset.id);
       if(!on)resetDeviceUI(b.dataset.id);
       if(sim.status!=='running')stop();syncReader();
-      notify(`${net.nodes[b.dataset.id].name}: ${on?'zapnuto':'vypnuto'}.`);if(!resumeMessage())render();
+      if(!resumeMessage())render();
       if(ui.monitorOpen&&b.dataset.id===ui.monitorDevice)$('.computer-power').focus({preventScroll:true});
     } else if(b.dataset.action==='toggle-link') {
-      const link=net.links[b.dataset.id],previous=link.device&&net.access[link.device].mode,on=net.toggleLink(b.dataset.id);
+      const link=net.links[b.dataset.id],previous=link.device&&net.access[link.device].mode;net.toggleLink(b.dataset.id);
       if(link.device&&net.access[link.device].mode!==previous)sim.connectionChanged(link.device);
-      notify(`${link.name}: ${on?'spoj obnoven':'spoj odpojen'}.`);if(!resumeMessage())render();
+      if(!resumeMessage())render();
     }
   }
   for(const root of [$('#monitor-overlay'),$('#device-overlay')]) {
@@ -802,7 +802,7 @@
   $('#repeat').addEventListener('click',()=> {
     stop();if(sim.status==='running')sim.status='stopped';if(!sim.repeat()){render();return;}
     if(ui.selection.kind==='packet')ui.selection={kind:'node',id:sim.clientId()};
-    beginTransfer(transferApp(sim.action.type));notify('Opakuji stejnou akci. Změny sítě i serveru zůstaly.');
+    beginTransfer(transferApp(sim.action.type));
   });
   let settingsWasPlaying=false;
   const settingsPanel=new globalThis.InternetLab.SettingsPanel({getSettings:()=>net.settings,onOpen:()=>{ui.networkPanel=null;settingsWasPlaying=playing;stop();render();},onApply:applySettings,onClose:()=>{if(settingsWasPlaying)resumePlayback();else render();},onTutorial:()=>{tutorial.start();settingsPanel.dialog.close();tutorial.sync();}});

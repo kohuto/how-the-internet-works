@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Akce bez spodních vyskakovacích oznámení · 11. prosince 2026
+
+Odstraněn společný mechanismus dočasných oznámení, jeho prvek v HTML, styly, časovač a všechna vyvolání po akcích (soubory a cloud, síťová připojení, VPN, zařízení a spoje, cookies, satelit, NAT a opakování přenosu). Chybné zadání formulářů se hlásí přímo u polí pomocí nativní validace; rozepsaný e-mail se zachová a dostane fokus. README aktualizováno; prostředky `v=224`.
+
+Prošlo všech **460 testů** (`node --test --test-reporter=tap tests/*.test.mjs`) a kontrola syntaxe `js/app.js`. V odděleném prohlížeči při 721 × 744 a 320 × 568 px ověřeno použití rozšíření, místní uložení a následné zobrazení souboru v seznamu bez oznámení. Dále skutečně přepnuta VPN, připojena a odpojena Wi-Fi, vypnut a zapnut notebook a odpojen a obnoven spoj. Prázdný název tvořený mezerami, prázdný dotaz chatbotovi a registrační e-mail mimo .test vyvolají chybu u pole; po opravě lze uložit soubor nebo spustit přenos. Načtení knihovny přes HTTPS dokončeno. Prvek oznámení již neexistuje, rozhraní vodorovně nepřetéká a konzole neobsahuje chyby ani varování. Uživatelská karta nezměněna.
+
 ## Změna sestavy bez dolního oznámení · 11. prosince 2026
 
 Po použití volitelných rozšíření se již nezobrazuje oznámení Nová sestava je připravená. Otevři notebook a spusť přenos. Odebráno jeho vyvolání po vytvoření sestavy. README aktualizováno; prostředky `v=223`.
