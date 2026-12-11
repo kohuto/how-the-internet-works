@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## DNS tabulka se dvěma sloupci · 11. prosince 2026
+
+Z tabulky DNS serveru odstraněn sloupec Typ i hodnoty A ve všech řádcích. Zůstávají pouze Název a Odpověď. README aktualizováno; prostředky `v=220`.
+
+Prošlo všech **16 testů webového přenosu** (`node --test --test-reporter=tap tests/web.test.mjs`) včetně DNS a kontrola syntaxe. V odděleném prohlížeči při 721 × 744 px ověřena tabulka s knihovnou a při 320 × 568 px všech pět záznamů po zapnutí rozšíření. Hlavička i každý řádek mají dvě buňky, názvy a adresy odpovídají původním záznamům a zobrazení vodorovně nepřetéká. Konzole bez chyb a varování; uživatelská karta nezměněna.
+
 ## Panel firewallu bez souhrnných počtů · 8. prosince 2026
 
 Z panelu odstraněny oba souhrnné počty Povoleno a Zablokováno včetně nepoužívaných stylů. Rozbalovací historie navazuje přímo na pravidla s běžným odsazením. Jednotlivé záznamy kontrol zůstávají. README aktualizováno; prostředky `v=219`.
