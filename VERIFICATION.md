@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Detail NAT bez opakované veřejné IP · 11. prosince 2026
+
+Z detailu NAT odstraněn samostatný řádek Veřejná IP pro NAT. Veřejná adresa zůstává v mapě a u jednotlivých překladů. README aktualizováno; prostředky `v=228`.
+
+Prošlo všech **23 souvisejících testů** (`optional-nat` a `nat`) a kontrola syntaxe `js/app.js`. V odděleném prohlížeči při 721 × 744 a 320 × 568 px ověřena prázdná i naplněná tabulka bez opakovaného řádku. Skutečný webový přenos zachoval překlad a návrat odpovědi; mapa i překlad nadále ukazují 192.0.2.1. Mobilní zobrazení nepřetéká; konzole bez chyb a varování. Uživatelská karta nezměněna.
+
 ## Veřejná IP v mapě při NAT bez LAN/WAN · 11. prosince 2026
 
 Při zapnutém NAT a vypnutém zobrazení rozhraní LAN/WAN mají všechny překládající routery v mapě svou veřejnou IP použitou v tabulce NAT. Stejná adresa je v přístupném názvu uzlu i ve zjednodušeném přehledu dalšího zařízení ve směrovacích tabulkách. Zapnutí LAN/WAN obnoví označenou LAN adresu v mapě a obě rozhraní v detailu; bez NAT a bez LAN/WAN zůstává původní jediná adresa. Jde pouze o zobrazení: skutečné LAN adresy, směrování a překlad paketů se nemění. README aktualizováno; prostředky `v=227`.
