@@ -17,7 +17,7 @@
       this.form.addEventListener('change',e=>{
         const {feature,detail}=e.target.dataset;
         if(feature)this.draft=this.draft.toggle(feature,e.target.checked);
-        else if(detail)this.draft.details[detail]=e.target.checked;
+        else if(detail)this.draft=this.draft.toggleDetail(detail,e.target.checked);
         else return;
         this.render();this.dialog.querySelector(`[data-${feature?'feature':'detail'}="${feature||detail}"]`).focus({preventScroll:true});
       });
@@ -35,7 +35,10 @@
       };
       const options=new Map([
         ...LAB_FEATURES.map(f=>[f.id,row(f)]),
-        ...LAB_DETAILS.map(d=>[d.id,`<label class="settings-option"><input type="checkbox" data-detail="${d.id}" ${this.draft.details[d.id]?'checked':''}><span><strong>${d.label}</strong><small>${d.description}</small></span></label>`])
+        ...LAB_DETAILS.map(d=>{
+          const required=this.draft.detailRequiredBy(d.id);
+          return [d.id,`<label class="settings-option ${required.length?'required':''}"><input type="checkbox" data-detail="${d.id}" ${this.draft.details[d.id]?'checked':''} ${required.length?'disabled':''}><span><strong>${d.label}</strong><small>${d.description}</small>${required.length?`<em>Zapnuto pro: ${esc(required.map(d=>d.label).join(', '))}</em>`:''}</span></label>`];
+        })
       ]);
       const categories=[
         ['Základní',['friend','satellite','mobile','wifi','phone','instagram','chatbot']],

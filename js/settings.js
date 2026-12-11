@@ -29,17 +29,19 @@
     {id:'frames',label:'Ethernetové a Wi-Fi rámce',description:'Rozbalovací obal paketu se zdrojovou a cílovou MAC adresou v detailu paketu.'},
     {id:'routes',label:'Směrovací tabulky',description:'Cílové sítě, rozhodování, rozhraní a připojené spoje routerů. Také podrobnosti spojnic.'},
     {id:'interfaces',label:'Síťová rozhraní LAN/WAN',description:'Zobrazí jednotlivá rozhraní routerů a jejich IP adresy, také ve směrovacích tabulkách. Samotné zobrazení NAT nezapíná a zachová současný pokus.'},
-    {id:'nat',label:'NAT',description:'Zapne překlad IP adres a portů v routerech a na výstupu VPN, včetně tabulek. Nevyžaduje zobrazení rozhraní LAN/WAN. Změna obnoví sestavu.'},
+    {id:'nat',label:'NAT',description:'Překládá IP adresy v routerech a na výstupu VPN. Porty zůstávají stejné; jejich překlad zapíná samostatná volba PAT. Změna obnoví sestavu.'},
+    {id:'pat',label:'PAT – překlad portů',description:'K překladu IP adres přidá překlad portů a umožní rozlišit spojení se stejnými porty. Automaticky zapne NAT. Změna obnoví sestavu.',requires:['nat']},
     {id:'ttl',label:'TTL',description:'Hodnota životnosti v IP hlavičce paketu.'},
     {id:'headers',label:'IP a TCP hlavička',description:'Oddělené IP a TCP/UDP hlavičky. U TCP se místo zjednodušeného pořadí zobrazí skutečné číslo SEQ.'}
   ];
-  const featureById=new Map(FEATURES.map(f=>[f.id,f]));
+  const featureById=new Map(FEATURES.map(f=>[f.id,f])),detailById=new Map(DETAILS.map(d=>[d.id,d]));
   class LabSettings {
     constructor({features=[],details={}}={}) {
       this.selected=new Set(features.filter(id=>featureById.has(id)));
       this.enabled=new Set(this.selected);
       for(const id of this.enabled)for(const dependency of this.dependencies(id))this.enabled.add(dependency);
       this.details=Object.fromEntries(DETAILS.map(d=>[d.id,details[d.id]===true]));
+      for(const d of DETAILS)if(this.details[d.id])for(const dependency of d.requires||[])this.details[dependency]=true;
     }
     static full() {return new LabSettings({features:FEATURES.map(f=>f.id),details:Object.fromEntries(DETAILS.map(d=>[d.id,true]))});}
     toJSON() {return {features:FEATURES.filter(f=>this.selected.has(f.id)).map(f=>f.id),details:{...this.details}};}
@@ -53,7 +55,12 @@
       if(id==='tls'&&(on||this.has('tls')))selected.add('https');
       return new LabSettings({features:[...selected],details:this.details});
     }
-    sameNetwork(other) {return this.details.nat===other.details.nat&&FEATURES.every(f=>this.has(f.id)===other.has(f.id));}
+    detailRequiredBy(id) {return DETAILS.filter(d=>this.details[d.id]&&d.requires?.includes(id));}
+    toggleDetail(id,on) {
+      if(!detailById.has(id)||!on&&this.detailRequiredBy(id).length)return this;
+      return new LabSettings({features:[...this.selected],details:{...this.details,[id]:on}});
+    }
+    sameNetwork(other) {return ['nat','pat'].every(id=>this.details[id]===other.details[id])&&FEATURES.every(f=>this.has(f.id)===other.has(f.id));}
     nodeEnabled(node) {
       if(['ap','friend-ap','cabin-ap'].includes(node.id)&&!this.has('wifi'))return false;
       if(node.enabledBy)return !node.enabledBy.length||node.enabledBy.some(id=>this.has(id));

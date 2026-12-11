@@ -608,18 +608,25 @@
       const before=this.packetHeader(p);p.dst=row.insideIp;p.dport=row.insidePort;row.inbound+=p.payload?.packetCount||1;
       return this.recordNat(id,p,row,'in',before);
     }
+    allocateNatPort(table,p,firstPort=40000) {
+      if(!this.detailEnabled('pat')) {
+        if(table.rows.some(r=>r.protocol===p.protocol&&r.outsidePort===p.sport&&r.remoteIp===p.dst&&r.remotePort===p.dport))return {blocked:true,reason:'NAT bez PAT už používá tento port pro jiné spojení ke stejnému cíli. Zapni PAT pro rozlišení obou spojení.'};
+        return {port:p.sport};
+      }
+      for(let i=firstPort;i<=65535;i++) {
+        const candidate=table.nextPort++;if(table.nextPort>65535)table.nextPort=firstPort;
+        if(!table.rows.some(r=>r.protocol===p.protocol&&r.outsidePort===candidate))return {port:candidate};
+      }
+      return {blocked:true,reason:'Pro nový překlad PAT není volný port.'};
+    }
     natOutgoing(id,p,inLink,outLink) {
       if(!this.detailEnabled('nat'))return null;
       const nat=this.nat[id];if(!nat||inLink!==nat.lanLink||outLink!==nat.wanLink||!contains(nat.lan,p.src))return null;
       let row=nat.rows.find(r=>r.protocol===p.protocol&&r.insideIp===p.src&&r.insidePort===p.sport&&r.remoteIp===p.dst&&r.remotePort===p.dport);
       if(!row) {
         const device=this.hostId(p.src);if(!device)return {blocked:true,reason:'NAT nezná odesílající zařízení v domácí síti.'};
-        let port;
-        for(let i=0;i<25536;i++) {
-          const candidate=nat.nextPort++;if(nat.nextPort>65535)nat.nextPort=40000;
-          if(!nat.rows.some(r=>r.protocol===p.protocol&&r.outsidePort===candidate)){port=candidate;break;}
-        }
-        if(port===undefined)return {blocked:true,reason:'Router nemá volný port pro nový překlad NAT.'};
+        const allocation=this.allocateNatPort(nat,p);if(allocation.blocked)return allocation;
+        const port=allocation.port;
         row={protocol:p.protocol,device,insideIp:p.src,insidePort:p.sport,outsideIp:this.natAddress(id),outsidePort:port,remoteIp:p.dst,remotePort:p.dport,outbound:0,inbound:0};nat.rows.push(row);
       }
       const before=this.packetHeader(p);p.src=row.outsideIp;p.sport=row.outsidePort;row.outbound+=p.payload?.packetCount||1;

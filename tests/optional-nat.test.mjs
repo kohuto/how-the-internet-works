@@ -38,7 +38,7 @@ test('NAT is opt-in independently of every extension and changes network mode',(
   assert(base.sameNetwork(new LabSettings({details:{routes:true,devices:true,headers:true}})));
   for(const f of LAB_FEATURES)assert(!new LabSettings({features:[f.id]}).details.nat,f.id);
   const s=create([],true),events=run(s),request=[...s.packets.values()].find(p=>p.kind==='http-request');
-  assert.equal(request.src,s.net.natAddress('home'));assert.equal(request.sport,40000);
+  assert.equal(request.src,s.net.natAddress('home'));assert.equal(request.sport,51000);
   assert(events.some(e=>e.kind==='hop'&&e.link==='uplink'&&e.header.src==='192.0.2.1'));
   assert.equal(s.net.nat.home.rows.length,1);assert.equal(request.natHistory.length,1);
   assert(s.net.nodes.edge.routes.every(r=>r.prefix!==HOME&&r.prefix!==FRIEND));

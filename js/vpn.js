@@ -49,7 +49,8 @@
       if(!n.detailEnabled('nat')){this.remember(p,client,'out');return;}
       let row=n.vpn.rows.find(r=>r.client===client&&r.epoch===c.epoch&&r.protocol===p.protocol&&r.insideIp===p.src&&r.insidePort===p.sport&&r.remoteIp===p.dst&&r.remotePort===p.dport);
       if(!row){
-        const port=n.vpn.nextPort++;if(n.vpn.nextPort>65535)n.vpn.nextPort=55000;
+        const allocation=n.allocateNatPort(n.vpn,p,55000);if(allocation.blocked)throw new Error(allocation.reason);
+        const port=allocation.port;
         row={client,epoch:c.epoch,protocol:p.protocol,insideIp:p.src,insidePort:p.sport,outsideIp:n.nodes.vpn.ip,outsidePort:port,remoteIp:p.dst,remotePort:p.dport,outbound:0,inbound:0};n.vpn.rows.push(row);
       }
       const before=n.packetHeader(p);p.src=row.outsideIp;p.sport=row.outsidePort;row.outbound+=p.payload.packetCount||1;

@@ -1,5 +1,15 @@
 # Záznam ověření
 
+## Samostatná pokročilá volba PAT · 11. prosince 2026
+
+Přidána výchozně vypnutá volba **PAT – překlad portů** v Pokročilých. Automaticky zapne NAT v Rozšiřujících a po dobu zapnutí jej uzamkne s popisem závislosti. Vypnutí PAT ponechá NAT zapnutý. Změna PAT stejně jako NAT vytvoří novou sestavu. Samotný NAT mění pouze IP adresy a zachovává porty; PAT navíc přiděluje volné veřejné porty. Platí pro všechny přípojky a také pro domácí i výstupní překlad při VPN. Nejednoznačný nový překlad bez PAT se odmítne s vysvětlením, původní záznam zůstane zachovaný a odpověď se nepošle nesprávnému zařízení. Bez PAT ukazují tabulky jen IP adresy, s PAT také porty. LAN/WAN zůstává nezávislé. README aktualizováno; prostředky `v=229`.
+
+Prošlo všech **474 testů**, včetně devíti nových testů závislosti nastavení, překladu a obnovy TCP/UDP, zachování portů bez PAT, bezpečného odmítnutí kolizí a jejich rozlišení s PAT, domácí Wi-Fi, Matěje, satelitu, kavárny, pošty, cloudu, Instagramu a obou úrovní VPN. Kontrola syntaxe všech pěti změněných skriptů v pořádku. V odděleném prohlížeči při 721 × 744 a 320 × 568 px ověřeno správné zařazení voleb, automatické zapnutí a uzamčení NAT, jeho odemknutí po vypnutí PAT a zachování NAT. Skutečné přenosy DNS a webu vytvořily bez PAT tabulku pouze s IP; s PAT ukázaly 53000 → 40000 pro UDP a 51000 → 40001 pro TCP a úspěšně načetly knihovnu. Vymazat vše odškrtlo všech 29 voleb včetně závislosti. Rozhraní vodorovně nepřetéká a konzole neobsahuje chyby ani varování. Uživatelská karta nezměněna.
+
+## NAT bez počtů paketů · 11. prosince 2026
+
+Z řádků tabulek NAT odebrány počty paketů ven a zpět, včetně výstupního překladu na VPN serveru. Zůstává zařízení, protokol, překlad adres a při zapnutém PAT i portů a protějšek. TCP/UDP jsou nadále rozlišené, protože NAT pracuje také s DNS a vnějšími VPN pakety přes UDP. V prohlížeči ověřeny oba protokoly a nepřítomnost počtů paketů při samotném NAT i při PAT, včetně mobilního zobrazení.
+
 ## Detail NAT bez opakované veřejné IP · 11. prosince 2026
 
 Z detailu NAT odstraněn samostatný řádek Veřejná IP pro NAT. Veřejná adresa zůstává v mapě a u jednotlivých překladů. README aktualizováno; prostředky `v=228`.
