@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Veřejná IP v mapě při NAT bez LAN/WAN · 11. prosince 2026
+
+Při zapnutém NAT a vypnutém zobrazení rozhraní LAN/WAN mají všechny překládající routery v mapě svou veřejnou IP použitou v tabulce NAT. Stejná adresa je v přístupném názvu uzlu i ve zjednodušeném přehledu dalšího zařízení ve směrovacích tabulkách. Zapnutí LAN/WAN obnoví označenou LAN adresu v mapě a obě rozhraní v detailu; bez NAT a bez LAN/WAN zůstává původní jediná adresa. Jde pouze o zobrazení: skutečné LAN adresy, směrování a překlad paketů se nemění. README aktualizováno; prostředky `v=227`.
+
+Prošlo všech **41 souvisejících testů** (`optional-nat`, `junctions`, `nat`, `map-layout`) a kontrola syntaxe. Testy pokrývají všechny kombinace voleb, pět překladajících routerů, jedinečnost adres i zachování adres při výpadku routeru či WAN spoje. V odděleném prohlížeči při 721 × 744 a 320 × 568 px ověřena shoda mapy, přístupného názvu a tabulky NAT na 192.0.2.1. Skutečný webový přenos použil 192.168.10.10:51000 ↔ 192.0.2.1:40000 a odpověď se vrátila. Zapnutí LAN/WAN změnilo mapu na LAN 192.168.10.1 a zobrazilo obě adresy bez ztráty tabulky NAT. Opětovné skrytí rozhraní vrátilo veřejnou IP; vypnutí NAT původní adresu 192.168.10.1. Bez vodorovného přetékání a chyb či varování v konzoli. Uživatelská karta nezměněna.
+
 ## Nezávislé volby NAT a LAN/WAN · 11. prosince 2026
 
 Společná volba rozdělena na **NAT** v Rozšiřujících a **Síťová rozhraní LAN/WAN** v Pokročilých. Obě jsou výchozně vypnuté a žádná automaticky nezapíná druhou. NAT ovládá překlad a jeho tabulky; pokud je přehled rozhraní skrytý, tabulka stále uvádí veřejnou IP použitou pro překlad. LAN/WAN ovládá přehled rozhraní, označení adresy v mapě a podrobnosti rozhraní ve směrovacích tabulkách. Pouhé přepnutí LAN/WAN zachová aktuální model, pakety i tabulky; přepnutí NAT nadále vytvoří novou sestavu. README aktualizováno; prostředky `v=226`.

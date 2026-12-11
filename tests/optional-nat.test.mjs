@@ -123,8 +123,15 @@ test('Hiding LAN/WAN keeps one map address even with NAT and other routing detai
     assert.deepEqual(net.displayInterfaces(node),[],node.id);
     assert.equal(net.displayIpLabel(node),net.displayIp(node),node.id);
   }
-  assert.equal(net.displayIpLabel('home'),'192.168.10.1');
-  assert(net.nodes.home.interfaces.wan0.ip!==net.displayIp('home'),'The advanced topology is retained internally');
+  assert.equal(net.displayIpLabel('home'),'192.0.2.1');
+  for(const id of Object.keys(net.nat)){
+    const lan=net.nodes[id].ip,wan=net.natAddress(id);
+    assert.equal(net.displayIpLabel(id),wan,id);
+    assert.notEqual(lan,wan,id);
+    net.nodes[id].on=false;net.links[net.nat[id].wanLink].on=false;
+    assert.equal(net.displayIpLabel(id),wan,`${id}: the configured address remains visible while offline`);
+    assert.equal(net.nodes[id].ip,lan,`${id}: presentation does not overwrite the actual LAN address`);
+  }
 });
 test('The LAN/WAN option exposes matching addresses for every translating router',()=>{
   const net=new Network(LabSettings.full());
@@ -158,7 +165,7 @@ test('LAN/WAN presentation and NAT translation work in all four independent comb
     const settings=new LabSettings({details:{interfaces,nat}}),net=new Network(settings),sim=new Simulation(net);
     assert.deepEqual(new LabSettings(settings.toJSON()).toJSON(),settings.toJSON());
     assert.equal(net.displayInterfaces('home').length,interfaces?2:0);
-    assert.equal(net.displayIpLabel('home'),interfaces?'LAN 192.168.10.1':'192.168.10.1');
+    assert.equal(net.displayIpLabel('home'),interfaces?'LAN 192.168.10.1':nat?'192.0.2.1':'192.168.10.1');
     const events=run(sim),request=[...sim.packets.values()].find(p=>p.kind==='http-request');
     assert.equal(net.server.lastRequest.sourceIp,nat?net.natAddress('home'):net.nodes.laptop.ip);
     assert.equal(request.natHistory.length,nat?1:0);

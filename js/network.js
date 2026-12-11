@@ -389,6 +389,7 @@
       if(n.type==='switch') {
         return this.displayType(n)==='junction'?n.junctionIp:null;
       }
+      if(n.type==='router'&&this.nat?.[n.id]&&this.detailEnabled('nat')&&!this.detailEnabled('interfaces'))return this.natAddress(n.id);
       return n.ip||(n.type==='router'?Object.values(n.interfaces).find(i=>i.ip&&this.linkAvailable(this.links[i.link]))?.ip:null)||null;
     }
     displayInterfaces(node) {

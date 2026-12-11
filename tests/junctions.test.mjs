@@ -23,7 +23,7 @@ test('Every original router and switch has the same basic presentation, includin
   for(const l of net.visibleLinks())assert.equal(net.displayLinkName(l),l.name);
 });
 test('Every visible host, router, simplified junction and BTS has one distinct map address',()=>{
-  for(const settings of [new LabSettings(),LabSettings.full(),...LAB_FEATURES.map(f=>new LabSettings({features:[f.id]}))]){
+  for(const settings of [new LabSettings(),LabSettings.full(),new LabSettings({...LabSettings.full().toJSON(),details:{nat:true}}),...LAB_FEATURES.map(f=>new LabSettings({features:[f.id]}))]){
     settings.details.devices=false;
     const net=new Network(settings),addresses=new Set();
     for(const n of net.visibleNodes()){
