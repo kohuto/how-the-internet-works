@@ -391,6 +391,18 @@
       }
       return n.ip||(n.type==='router'?Object.values(n.interfaces).find(i=>i.ip&&this.linkAvailable(this.links[i.link]))?.ip:null)||null;
     }
+    displayInterfaces(node) {
+      const n=typeof node==='string'?this.nodes[node]:node;
+      if(!this.detailEnabled('nat')||n.type!=='router')return [];
+      const nat=this.nat[n.id];
+      return Object.values(n.interfaces).filter(i=>this.linkAvailable(this.links[i.link])).map(i=>({
+        ...i,scope:i.link===nat?.lanLink||i.port==='lan0'?'LAN':i.link===nat?.wanLink||i.port==='wan0'?'WAN':null
+      }));
+    }
+    displayIpLabel(node) {
+      const ip=this.displayIp(node);
+      return ip&&this.displayInterfaces(node).some(i=>i.scope==='LAN'&&i.ip===ip)?`LAN ${ip}`:ip;
+    }
     displayLinkName(link) {
       return !this.detailEnabled('devices')&&[link.a,link.b].some(id=>this.displayType(id)==='junction')?`${this.displayName(link.a)} — ${this.displayName(link.b)}`:link.name;
     }

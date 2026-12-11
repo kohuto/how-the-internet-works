@@ -1,5 +1,15 @@
 # Záznam ověření
 
+## Společná pokročilá volba LAN/WAN a NAT · 11. prosince 2026
+
+Původní volba NAT přejmenována na **Síťová rozhraní LAN/WAN a NAT** a přesunuta z Rozšiřujících do Pokročilých. Stále jde o jedinou, výchozně vypnutou volbu. V základu má zařízení jednu zobrazenou adresu a pakety se nepřekládají. Po zapnutí přehled routeru ukazuje jeho rozhraní; u domácích, satelitních a dalších přípojek odděluje LAN a WAN. Mapa označuje zobrazenou LAN adresu. Přehledy routerů poskytovatele obsahují skutečná rozhraní bez umělého přiřazení LAN/WAN. Samostatné směrovací tabulky bez této volby nevypisují další adresy rozhraní ani názvy LAN/WAN portů. Přepnutí společné volby vytváří novou sestavu, aby zobrazení rozhraní a chování NAT zůstalo vždy shodné. README aktualizováno; prostředky `v=225`.
+
+Prošlo všech **463 testů**, včetně tří nových kontrol společného zobrazení a shody WAN adres s použitým NAT. Po dokončení úprav směrovacího zobrazení znovu prošlo **54 souvisejících testů**; syntaxe všech pěti změněných skriptů v pořádku. V odděleném prohlížeči při 721 × 744 a 320 × 568 px ověřena jediná společná volba v Pokročilých, přehled LAN 192.168.10.1 a WAN 192.0.2.1, návaznost na skutečný webový přenos s překladem 192.168.10.10:51000 ↔ 192.0.2.1:40000 a návrat odpovědi. V základním režimu otevřen stejný paket před routerem i po něm: adresy a porty zůstaly stejné; knihovna se načetla. Po vypnutí volby jsou rozhraní a NAT skryté, také při zapnutých směrovacích tabulkách. Mobilní přehled má jednu kolonu, rozhraní vodorovně nepřetéká a konzole neobsahuje chyby ani varování. Uživatelská karta nezměněna.
+
+## Tlačítko Vymazat vše · 11. prosince 2026
+
+Popisek Základní sestava změněn na **Vymazat vše**. Zachováno odškrtnutí všech voleb nanečisto a následné potvrzení tlačítkem Použít změny. V prohlížeči zapnuto všech 27 voleb, poté Vymazat vše odškrtlo všech 27 včetně společné volby rozhraní a NAT; použití změn vrátilo zjednodušený model. README aktualizováno a popisek ověřen také na mobilní šířce.
+
 ## Akce bez spodních vyskakovacích oznámení · 11. prosince 2026
 
 Odstraněn společný mechanismus dočasných oznámení, jeho prvek v HTML, styly, časovač a všechna vyvolání po akcích (soubory a cloud, síťová připojení, VPN, zařízení a spoje, cookies, satelit, NAT a opakování přenosu). Chybné zadání formulářů se hlásí přímo u polí pomocí nativní validace; rozepsaný e-mail se zachová a dostane fokus. README aktualizováno; prostředky `v=224`.

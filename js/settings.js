@@ -28,7 +28,7 @@
     {id:'mac',label:'MAC tabulky',description:'Naučené adresy, rozhodování, porty a připojené spoje switchů a přístupových bodů. Také podrobnosti spojnic.'},
     {id:'frames',label:'Ethernetové a Wi-Fi rámce',description:'Rozbalovací obal paketu se zdrojovou a cílovou MAC adresou v detailu paketu.'},
     {id:'routes',label:'Směrovací tabulky',description:'Cílové sítě, rozhodování, rozhraní a připojené spoje routerů. Také podrobnosti spojnic.'},
-    {id:'nat',label:'NAT',description:'Zapne překlad IP adres a portů v routerech a na výstupu VPN, včetně tabulek. Bez něj si paket zachová adresy zařízení. Změna obnoví sestavu.'},
+    {id:'nat',label:'Síťová rozhraní LAN/WAN a NAT',description:'Zobrazí jednotlivá rozhraní a jejich IP adresy. Zapne také překlad adres a portů v routerech a na výstupu VPN. Bez této volby má zařízení jednu zobrazenou IP a paket si zachová adresy. Změna obnoví sestavu.'},
     {id:'ttl',label:'TTL',description:'Hodnota životnosti v IP hlavičce paketu.'},
     {id:'headers',label:'IP a TCP hlavička',description:'Oddělené IP a TCP/UDP hlavičky. U TCP se místo zjednodušeného pořadí zobrazí skutečné číslo SEQ.'}
   ];

@@ -248,7 +248,7 @@
         return `<g class="map-link medium-${l.medium} ${active?'':'offline'} ${unused?'unused':''} ${selected?.kind==='link'&&selected.id===l.id?'selected':''} ${active&&vpnLinks.has(l.id)?'vpn-route':''} ${active&&['cafe-twin','cafe-relay'].includes(l.id)?'mitm-route':''}" data-map-kind="link" data-id="${l.id}" role="button" aria-label="${esc(this.net.displayLinkName(l))} · ${unused?'nevybrané připojení':active?'spojeno':'nedostupné'}" tabindex="0"><title>${esc(this.net.displayLinkName(l))} · otevřít detail</title><path class="link-hit" d="M${a.x},${a.y}L${b.x},${b.y}"/><path class="link-line" d="M${a.x},${a.y}L${b.x},${b.y}"/>${label}${!active&&!unused?`<g transform="translate(${x},${y})" class="cut-mark"><circle r="10"/><path d="m-4-4 8 8m0-8-8 8"/></g>`:''}</g>`;
       }).join('');
       this.svg.querySelector('#nodes-layer').innerHTML=this.net.visibleNodes().map(n=> {
-        const displayType=this.net.displayType(n),name=this.net.displayName(n),ip=this.net.displayIp(n);
+        const displayType=this.net.displayType(n),name=this.net.displayName(n),ip=this.net.displayIpLabel(n);
         const icon=displayType==='junction'?icons.junction:icons[n.id]||icons[n.type]||icons.server;
         const chosen=selected?.kind==='node'&&selected.id===n.id;
         const fw=n.id==='home'&&this.net.firewall?.available()?this.net.firewall:null;

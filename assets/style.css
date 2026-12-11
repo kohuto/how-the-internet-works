@@ -58,6 +58,9 @@
 
 .node-cloud .node-halo{fill:#e8f1f7;stroke:#c5dbe5}.node-cloud .device-icon{fill:#edf5f9;stroke:#60879b}
 
+.interface-panel{margin:18px 0 22px}.interface-addresses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}.interface-addresses>div{min-width:0;padding:13px 14px;background:#f2f6ef;border:1px solid var(--line);border-radius:10px}.interface-addresses dt{font-size:10px;font-weight:650;color:#5a705e;margin-bottom:7px}.interface-addresses dd{margin:0}.interface-addresses code{display:block;font-size:13px;line-height:1.6;overflow-wrap:anywhere}.interface-addresses small{display:block;font-size:9px;line-height:1.5;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+@media(max-width:480px){.interface-addresses{grid-template-columns:minmax(0,1fr)}}
+
 /* NAT shows the endpoint changed by the router, alongside the current packet header. */
 .nat-panel{margin:18px 0 22px;padding:0 0 8px;border-bottom:1px solid var(--line)}
 .nat-entry{padding:12px 14px;border:1px solid #d8e4e7;border-radius:10px;background:#f1f6f7;margin:10px 0}
