@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Nezávislé volby NAT a LAN/WAN · 11. prosince 2026
+
+Společná volba rozdělena na **NAT** v Rozšiřujících a **Síťová rozhraní LAN/WAN** v Pokročilých. Obě jsou výchozně vypnuté a žádná automaticky nezapíná druhou. NAT ovládá překlad a jeho tabulky; pokud je přehled rozhraní skrytý, tabulka stále uvádí veřejnou IP použitou pro překlad. LAN/WAN ovládá přehled rozhraní, označení adresy v mapě a podrobnosti rozhraní ve směrovacích tabulkách. Pouhé přepnutí LAN/WAN zachová aktuální model, pakety i tabulky; přepnutí NAT nadále vytvoří novou sestavu. README aktualizováno; prostředky `v=226`.
+
+Prošlo všech **465 testů**, včetně všech čtyř kombinací nezávislých voleb se skutečným webovým přenosem a kontroly zachování rozpracovaného přenosu. Syntaxe čtyř změněných skriptů v pořádku. V odděleném prohlížeči při 721 × 744 a 320 × 568 px ověřeno správné zařazení a jediný výskyt každé volby. NAT samostatně ukazuje veřejnou IP 192.0.2.1 bez přehledu LAN/WAN; následné zapnutí LAN/WAN během přenosu zachovalo původní pakety i existující překlad a web se úspěšně načetl. Samostatná rozhraní LAN/WAN zobrazují obě adresy bez tabulky NAT; skutečný paket za routerem si zachoval 192.168.10.10 → 203.0.113.10 a porty 51000 → 80. Vymazat vše odškrtlo všech 28 voleb a vrátilo výchozí zobrazení. Mobilní rozhraní vodorovně nepřetéká; konzole bez chyb a varování. Uživatelská karta nezměněna.
+
 ## Společná pokročilá volba LAN/WAN a NAT · 11. prosince 2026
 
 Původní volba NAT přejmenována na **Síťová rozhraní LAN/WAN a NAT** a přesunuta z Rozšiřujících do Pokročilých. Stále jde o jedinou, výchozně vypnutou volbu. V základu má zařízení jednu zobrazenou adresu a pakety se nepřekládají. Po zapnutí přehled routeru ukazuje jeho rozhraní; u domácích, satelitních a dalších přípojek odděluje LAN a WAN. Mapa označuje zobrazenou LAN adresu. Přehledy routerů poskytovatele obsahují skutečná rozhraní bez umělého přiřazení LAN/WAN. Samostatné směrovací tabulky bez této volby nevypisují další adresy rozhraní ani názvy LAN/WAN portů. Přepnutí společné volby vytváří novou sestavu, aby zobrazení rozhraní a chování NAT zůstalo vždy shodné. README aktualizováno; prostředky `v=225`.

@@ -260,7 +260,7 @@
       return `<div><dt>${esc(label)}</dt><dd><code>${esc(address)}</code><small>${esc(i.port)} · ${esc(i.prefix)}</small></dd></div>`;
     }).join('')}</dl></section>`;
   }
-  function routeNextIp(row) {return row.next?(net.detailEnabled('nat')?row.nextIp:net.displayIp(row.next)):null;}
+  function routeNextIp(row) {return row.next?(net.detailEnabled('interfaces')?row.nextIp:net.displayIp(row.next)):null;}
   function natEndpoint(ip,port) {
     return `${ip}<wbr><span class="nat-port">:${port}</span>`;
   }
@@ -270,7 +270,7 @@
   }
   function natTable(n) {
     const nat=net.nat[n.id];if(!nat||!net.detailEnabled('nat'))return '';
-    return `<section class="nat-panel" aria-label="Tabulka NAT"><div class="section-label">PŘEKLAD ADRES A PORTŮ · NAT/PAT</div><p class="hint" data-device-help="NAT">${net.detailEnabled('devices')?'Router':'Zařízení'} rozlišuje zařízení podle soukromé adresy a portu. Odpověď vrátí podle záznamu v této tabulce.</p>${nat.rows.length?nat.rows.map(row=>`<article class="nat-entry"><div class="nat-entry-heading"><strong>${esc(net.nodes[row.device].name)}</strong><span>${row.protocol}</span></div><div class="nat-comparison"><div><small>V DOMÁCNOSTI</small><code>${natEndpoint(row.insideIp,row.insidePort)}</code></div><span aria-hidden="true">↔</span><div><small>V INTERNETU</small><code>${natEndpoint(row.outsideIp,row.outsidePort)}</code></div></div><p>Protějšek <code>${row.remoteIp}:${row.remotePort}</code><br>Pakety ven: ${row.outbound} · zpět: ${row.inbound}</p></article>`).join(''):'<p class="empty-table">Zatím žádný překlad.</p>'}<button class="secondary-button wide" data-action="clear-nat" data-id="${n.id}" ${nat.rows.length?'':'disabled'}>Vymazat tabulku NAT</button><p class="hint" data-device-help="NAT">Bez záznamu nelze příchozí paket přiřadit zařízení. Nové odchozí spojení založí nový překlad. Spusť přenos do internetu; místní tisk přes toto zařízení neprochází.</p></section>`;
+    return `<section class="nat-panel" aria-label="Tabulka NAT"><div class="section-label">PŘEKLAD ADRES A PORTŮ · NAT/PAT</div>${!net.detailEnabled('interfaces')?`<p class="hint">Veřejná IP pro NAT: <strong>${net.natAddress(n.id)}</strong></p>`:''}<p class="hint" data-device-help="NAT">${net.detailEnabled('devices')?'Router':'Zařízení'} rozlišuje zařízení podle soukromé adresy a portu. Odpověď vrátí podle záznamu v této tabulce.</p>${nat.rows.length?nat.rows.map(row=>`<article class="nat-entry"><div class="nat-entry-heading"><strong>${esc(net.nodes[row.device].name)}</strong><span>${row.protocol}</span></div><div class="nat-comparison"><div><small>V DOMÁCNOSTI</small><code>${natEndpoint(row.insideIp,row.insidePort)}</code></div><span aria-hidden="true">↔</span><div><small>V INTERNETU</small><code>${natEndpoint(row.outsideIp,row.outsidePort)}</code></div></div><p>Protějšek <code>${row.remoteIp}:${row.remotePort}</code><br>Pakety ven: ${row.outbound} · zpět: ${row.inbound}</p></article>`).join(''):'<p class="empty-table">Zatím žádný překlad.</p>'}<button class="secondary-button wide" data-action="clear-nat" data-id="${n.id}" ${nat.rows.length?'':'disabled'}>Vymazat tabulku NAT</button><p class="hint" data-device-help="NAT">Bez záznamu nelze příchozí paket přiřadit zařízení. Nové odchozí spojení založí nový překlad. Spusť přenos do internetu; místní tisk přes toto zařízení neprochází.</p></section>`;
   }
   function decision(n) {
     const d=n.lastDecision;if(!d)return '<div class="note-card"><strong>Zatím žádné rozhodnutí v tomto pokusu.</strong>Spusť přenos a krokuj jej až k tomuto zařízení.</div>';
@@ -283,7 +283,7 @@
     if(d.action==='direct')html+=`<h3>${d.ports.length?'Paket předal směrem k cíli':'Pro cíl není dostupná cesta'}</h3>`;
     else if(d.kind==='switch')html+=`<h3>${d.known?'Cílová MAC je známá':'Neznámá cílová MAC → rozeslání'}</h3><p>Vstupní port: <code>${d.input}</code></p><p>Zdrojová MAC: <code>${esc(d.src)}</code><br>Cílová MAC: <code>${esc(d.dst)}</code></p><p>Ze <strong>zdrojové</strong> MAC se naučil port ${d.learned}. ${d.known?`Pro cílovou MAC vybral ${d.known}.`:`Cílová MAC v tabulce nebyla. Kopie poslal na ${d.ports.join(', ')||'žádný port'}.`}</p>`;
     else if(!net.detailEnabled('routes'))html+=`<h3>${d.row?'Paket předal dál':'Pro cíl není dostupná cesta'}</h3>`;
-    else html+=`<h3>${d.row?'Rozhodnutí podle cílové IP':'Pro cíl není dostupná cesta'}</h3><p>Cílová IP: <code>${d.dst}</code></p>${d.row?`<p>Použitý záznam: <code>${d.row.prefix}</code>${net.detailEnabled('nat')?`<br>Výstup: <code>${d.row.out}</code>`:''}<br>Další uzel: ${d.row.next?`${esc(net.nodes[d.row.next].name)} · ${routeNextIp(d.row)}`:'cílové zařízení v přímo připojené síti'}</p>`:''}`;
+    else html+=`<h3>${d.row?'Rozhodnutí podle cílové IP':'Pro cíl není dostupná cesta'}</h3><p>Cílová IP: <code>${d.dst}</code></p>${d.row?`<p>Použitý záznam: <code>${d.row.prefix}</code>${net.detailEnabled('interfaces')?`<br>Výstup: <code>${d.row.out}</code>`:''}<br>Další uzel: ${d.row.next?`${esc(net.nodes[d.row.next].name)} · ${routeNextIp(d.row)}`:'cílové zařízení v přímo připojené síti'}</p>`:''}`;
     if(d.nat&&net.detailEnabled('nat'))html+=`<h3>NAT · ${d.nat.direction==='out'?'změna zdroje':'obnovení cíle'}</h3>${natComparison(d.nat)}`;
     return html+`${old?'<p>Tabulky už odpovídají aktuálnímu stavu. Toto je záznam dřívějšího rozhodnutí v tomto pokusu.</p>':''}</div>`;
   }
@@ -309,7 +309,7 @@
     if(junction) {
       html+='<p class="hint" data-device-help="Jak zařízení funguje">Přijímá pakety a předává je dál směrem k cíli. Když zařízení vypneš, cesty vedoucí přes něj se přeruší.</p>';
       if(['cabin-router','sat-gateway'].includes(n.id))html+=satelliteInfo(n);
-      if(!(n.type==='switch'?net.detailEnabled('mac'):net.detailEnabled('routes')||net.detailEnabled('nat')))return html;
+      if(!(n.type==='switch'?net.detailEnabled('mac'):net.detailEnabled('routes')||net.detailEnabled('interfaces')||net.detailEnabled('nat')))return html;
     }
     if(['shop','news','ads'].includes(n.id))return html+globalThis.InternetLab.adsServer(net,sim,n)+`<dl class="dl">${definition('Doména',globalThis.InternetLab.AD_HOSTS[n.id])}</dl>`;
     if(n.id==='mail')return html+globalThis.InternetLab.mailServerDetail(net,sim,n);
@@ -333,8 +333,8 @@
       if(net.detailEnabled('routes')) {
       html+=decision(n);
       html+='<div class="section-label">AKTUÁLNÍ SMĚROVACÍ TABULKA</div>';
-      html+=n.routes.length?`<table class="data-table"><thead><tr><th>CÍLOVÁ SÍŤ</th><th>DALŠÍ IP</th>${net.detailEnabled('nat')?'<th>VÝSTUP</th>':''}</tr></thead><tbody>${n.routes.map(r=>`<tr class="${n.lastDecision?.version===net.version&&n.lastDecision?.row?.prefix===r.prefix&&n.lastDecision?.row?.link===r.link?'used':''}"><td>${r.prefix}</td><td>${routeNextIp(r)||'přímo'}</td>${net.detailEnabled('nat')?`<td>${r.out}</td>`:''}</tr>`).join('')}</tbody></table>`:'<p class="empty-table">Žádná dostupná cesta.</p>';
-      if(net.detailEnabled('nat'))html+=`<div class="section-label">PŘIPOJENÉ SPOJE</div>${portList(n)}`;
+      html+=n.routes.length?`<table class="data-table"><thead><tr><th>CÍLOVÁ SÍŤ</th><th>DALŠÍ IP</th>${net.detailEnabled('interfaces')?'<th>VÝSTUP</th>':''}</tr></thead><tbody>${n.routes.map(r=>`<tr class="${n.lastDecision?.version===net.version&&n.lastDecision?.row?.prefix===r.prefix&&n.lastDecision?.row?.link===r.link?'used':''}"><td>${r.prefix}</td><td>${routeNextIp(r)||'přímo'}</td>${net.detailEnabled('interfaces')?`<td>${r.out}</td>`:''}</tr>`).join('')}</tbody></table>`:'<p class="empty-table">Žádná dostupná cesta.</p>';
+      if(net.detailEnabled('interfaces'))html+=`<div class="section-label">PŘIPOJENÉ SPOJE</div>${portList(n)}`;
       }
       html+=`<div class="note-card" data-device-help="Směrování">Tabulky se po změně spojů přepočítají okamžitě. Metrikou je počet spojů modelové cesty. Při shodě zůstává výběr stabilní, horní větev má přednost. Délka čáry na obrázku není metrika.</div>`;
     } else if(n.id==='dns') {

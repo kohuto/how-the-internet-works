@@ -393,7 +393,7 @@
     }
     displayInterfaces(node) {
       const n=typeof node==='string'?this.nodes[node]:node;
-      if(!this.detailEnabled('nat')||n.type!=='router')return [];
+      if(!this.detailEnabled('interfaces')||n.type!=='router')return [];
       const nat=this.nat[n.id];
       return Object.values(n.interfaces).filter(i=>this.linkAvailable(this.links[i.link])).map(i=>({
         ...i,scope:i.link===nat?.lanLink||i.port==='lan0'?'LAN':i.link===nat?.wanLink||i.port==='wan0'?'WAN':null

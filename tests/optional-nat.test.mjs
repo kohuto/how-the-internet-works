@@ -32,7 +32,7 @@ test('Base web keeps the actual laptop/server tuple on every hop in both directi
   assert.equal(s.net.server.lastRequest.sourceIp,s.net.nodes.laptop.ip);noNat(s);
   assert(s.net.nodes.edge.routes.some(r=>r.prefix===HOME));
 });
-test('The LAN/WAN and NAT option is opt-in independently of every extension and changes network mode',()=>{
+test('NAT is opt-in independently of every extension and changes network mode',()=>{
   const base=new LabSettings(),nat=new LabSettings({details:{nat:true}});
   assert(!base.sameNetwork(nat));assert(!nat.sameNetwork(base));assert(nat.sameNetwork(new LabSettings(nat.toJSON())));
   assert(base.sameNetwork(new LabSettings({details:{routes:true,devices:true,headers:true}})));
@@ -116,8 +116,8 @@ test('Direct routes follow outages and an unavailable VPN does not fall back to 
   s.net.toggleNode('vpn');assert(s.repeat());finish(s);noNat(s);
 });
 
-test('The basic map keeps one device address and hides interface addresses even with other routing details enabled',()=>{
-  const settings=LabSettings.full();settings.details.nat=false;
+test('Hiding LAN/WAN keeps one map address even with NAT and other routing details enabled',()=>{
+  const settings=LabSettings.full();settings.details.interfaces=false;
   const net=new Network(settings);
   for(const node of net.visibleNodes()){
     assert.deepEqual(net.displayInterfaces(node),[],node.id);
@@ -126,7 +126,7 @@ test('The basic map keeps one device address and hides interface addresses even 
   assert.equal(net.displayIpLabel('home'),'192.168.10.1');
   assert(net.nodes.home.interfaces.wan0.ip!==net.displayIp('home'),'The advanced topology is retained internally');
 });
-test('The shared option exposes matching LAN and WAN addresses for every translating router',()=>{
+test('The LAN/WAN option exposes matching addresses for every translating router',()=>{
   const net=new Network(LabSettings.full());
   for(const id of Object.keys(net.nat)){
     const interfaces=net.displayInterfaces(id),lan=interfaces.filter(i=>i.scope==='LAN'),wan=interfaces.filter(i=>i.scope==='WAN');
@@ -142,7 +142,7 @@ test('The shared option exposes matching LAN and WAN addresses for every transla
   assert.equal(net.browser.content,net.server.title);
 });
 test('Interface details omit unavailable areas and describe transit and hosting routers without forcing LAN/WAN roles',()=>{
-  const net=new Network(new LabSettings({details:{nat:true}}));
+  const net=new Network(new LabSettings({details:{interfaces:true}}));
   for(const id of ['edge','hosting-router']){
     const interfaces=net.displayInterfaces(id);assert(interfaces.length>=2,id);
     assert(interfaces.every(i=>net.linkAvailable(net.links[i.link])),id);
@@ -151,4 +151,34 @@ test('Interface details omit unavailable areas and describe transit and hosting 
   assert(net.displayInterfaces('edge').every(i=>i.scope===null),'Transit links are not home LAN/WAN');
   assert.deepEqual(net.displayInterfaces('hosting-router').map(i=>i.scope).sort(),['LAN','WAN']);
   assert.deepEqual(net.displayInterfaces('laptop'),[],'Host addresses stay in the normal device presentation');
+});
+
+test('LAN/WAN presentation and NAT translation work in all four independent combinations',()=>{
+  for(const interfaces of [false,true])for(const nat of [false,true]){
+    const settings=new LabSettings({details:{interfaces,nat}}),net=new Network(settings),sim=new Simulation(net);
+    assert.deepEqual(new LabSettings(settings.toJSON()).toJSON(),settings.toJSON());
+    assert.equal(net.displayInterfaces('home').length,interfaces?2:0);
+    assert.equal(net.displayIpLabel('home'),interfaces?'LAN 192.168.10.1':'192.168.10.1');
+    const events=run(sim),request=[...sim.packets.values()].find(p=>p.kind==='http-request');
+    assert.equal(net.server.lastRequest.sourceIp,nat?net.natAddress('home'):net.nodes.laptop.ip);
+    assert.equal(request.natHistory.length,nat?1:0);
+    assert.equal(net.nat.home.rows.length,nat?1:0);
+    assert(events.some(e=>e.kind==='hop'&&e.link==='uplink'&&e.header.src===(nat?'192.0.2.1':'192.168.10.10')));
+    assert.equal(net.browser.content,net.server.title);
+    if(!nat)noNat(sim);
+  }
+});
+test('Toggling only LAN/WAN preserves the network, active packets and NAT state',()=>{
+  for(const nat of [false,true]){
+    const settings=new LabSettings({details:{nat}}),shown=new LabSettings({details:{nat,interfaces:true}});
+    assert(settings.sameNetwork(shown));assert(shown.sameNetwork(settings));
+    const sim=new Simulation(new Network(settings));assert(sim.start('web'));
+    for(let i=0;i<6;i++)sim.advanceFrame();
+    const packets=sim.packets,rows=sim.net.nat.home.rows,routes=sim.net.nodes.home.routes;
+    sim.net.settings=shown;
+    assert.equal(sim.net.displayInterfaces('home').length,2);
+    assert.strictEqual(sim.packets,packets);assert.strictEqual(sim.net.nat.home.rows,rows);assert.strictEqual(sim.net.nodes.home.routes,routes);
+    finish(sim);assert.equal(sim.net.browser.content,sim.net.server.title);
+    if(!nat)noNat(sim);
+  }
 });
