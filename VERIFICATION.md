@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Změna sestavy bez dolního oznámení · 11. prosince 2026
+
+Po použití volitelných rozšíření se již nezobrazuje oznámení Nová sestava je připravená. Otevři notebook a spusť přenos. Odebráno jeho vyvolání po vytvoření sestavy. README aktualizováno; prostředky `v=223`.
+
+Prošlo všech **31 testů nastavení** (`node --test --test-reporter=tap tests/settings.test.mjs`) a kontrola syntaxe. V odděleném prohlížeči při 721 × 744 px skutečně přidán DNS server a při 320 × 568 px Cloud včetně Matějova bytu; nové prvky se zobrazily a oznámení zůstalo prázdné a skryté. Totéž ověřeno při návratu k základní sestavě. Rozhraní vodorovně nepřetéká; konzole bez chyb a varování. Uživatelská karta nezměněna.
+
 ## Zjednodušená data DNS paketů · 11. prosince 2026
 
 Detail DNS dotazu zobrazuje pouze doménové jméno a detail DNS odpovědi pouze vrácenou IP adresu. Odstraněny předpony Dotaz A a Odpověď A i doplňující formátování odpovědi. Existující test náhledu DNS upraven pro přesné hodnoty v základním i podrobném zobrazení. README aktualizováno; prostředky `v=222`.

@@ -394,7 +394,6 @@
     for(const device of Object.keys(browserNavigation.devices))ui[addressKey(device)]='';
     map.finishAnimations();map.net=net;map.lastEvent=null;map.frame=[];map.packets=sim.packets;
     remaining=0;computerViewKey='';deviceViewKey='';setScene('all');render();
-    notify('Nová sestava je připravená. Otevři notebook a spusť přenos.');
   }
   function render(animate=false) {
     const networkDetails=$('#connection-panel .network-details');
