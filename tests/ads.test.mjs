@@ -23,7 +23,7 @@ test('Partner HTML files exist before requests and the client receives an indepe
 });
 
 test('Three distinct domains and server addresses share an actual routed partner LAN',()=>{
- const s=new Simulation(),n=s.net;assert.equal(Object.keys(n.nodes).length,83);assert.equal(Object.keys(n.links).length,100);
+ const s=new Simulation(),n=s.net;assert.equal(Object.keys(n.nodes).length,84);assert.equal(Object.keys(n.links).length,101);
  for(const [site,id] of [['obchod','shop'],['zpravy','news']]){const a=webAddress('https://'+site+'.test');assert.equal(a.server,id);assert.equal(n.dnsRecords[a.host],n.nodes[id].ip);assert.equal(n.ethernetFor(id,n.nodes.laptop.ip).frame.dst,n.nodes['partners-router'].mac);}
  assert.equal(n.dnsRecords['reklamy.test'],n.nodes.ads.ip);assert.equal(webAddress('obchod.test/?tema=hudba').path,'/?tema=hudba');assert(!webAddress('https://cizi.test'));assert(!webAddress('https://reklamy.test'));assert(!webAddress('https://obchod.test/?tema=hesla'));
 });

@@ -18,7 +18,7 @@
   icons.terminal='<path d="M-24-22q-2 38 38 37Z"/><path d="M-7-5 18-30m-3-3 6 6M-2 13v16m-14 3h32"/>';
   icons['sat-gateway']=icons.terminal;
   icons.satellite='<rect x="-12" y="-18" width="24" height="36" rx="4"/><path d="M-15-13h-25v26h25m30-26h25v26H15M-31-13v26m62-26v26M0-18v-10m-5-3h10M0 18v13m-8-3q8 9 16 0"/>';
-  icons.friend=icons.laptop;icons.instagram=icons.server;
+  icons.friend=icons.laptop;icons.instagram=icons.server;icons.whatsapp=icons.server;
   const signalStyles={
     ap:{medium:'wifi',radius:320,color:'#438568'},
     bts:{medium:'cellular',radius:800,color:'#9271ad'},
@@ -233,7 +233,7 @@
       this.svg.querySelectorAll('[data-region]').forEach(el=>{el.style.display=regions.has(el.dataset.region)?'':'none';});
       this.svg.querySelectorAll('[data-feature]').forEach(el=>{el.style.display=this.net.featureEnabled(el.dataset.feature)?'':'none';});
       const subtitle=this.svg.querySelector('[data-region="dc"] .center-subtitle');
-      if(subtitle)subtitle.textContent=['WEBY ZÁKAZNÍKŮ',...(this.net.featureEnabled('dns')?['DNS']:[]),...(this.net.featureEnabled('mail')?['GMAIL']:[]),...(this.net.featureEnabled('chatbot')?['CHATBOT']:[])].join(' · ');
+      if(subtitle)subtitle.textContent=['WEBY ZÁKAZNÍKŮ',...(this.net.featureEnabled('dns')?['DNS']:[]),...(this.net.featureEnabled('mail')?['GMAIL']:[]),...(this.net.featureEnabled('chatbot')?['CHATBOT']:[]),...(this.net.featureEnabled('whatsapp')?['WHATSAPP']:[])].join(' · ');
       const partners=this.svg.querySelector('[data-region="partners"] .center-subtitle');
       if(partners)partners.textContent=this.net.featureEnabled('ads')?'TŘI SAMOSTATNÉ SLUŽBY · SPOLEČNÝ REKLAMNÍ SERVER':'SAMOSTATNÉ WEBOVÉ SLUŽBY';
       const cafe=this.svg.querySelector('.cafe-house .region-subtitle');
@@ -253,8 +253,9 @@
         const chosen=selected?.kind==='node'&&selected.id===n.id;
         const fw=n.id==='home'&&this.net.firewall?.available()?this.net.firewall:null;
         const shield=fw?`<g class="firewall-badge ${fw.enabled?'':'disabled'} ${fw.enabled&&fw.last?.action==='block'?'blocked':''}" transform="translate(30,26)" aria-hidden="true"><circle r="15"/><path d="M0-10 8-6v8c0 6-8 10-8 10S-8 8-8 2v-8Z"/></g>`:'';
+        const wa=this.net.whatsapp?.active,cryptoBadge=wa&&['encrypting','decrypting'].includes(wa.phase)&&n.id===(wa.phase==='encrypting'?wa.senderDevice:wa.recipientDevice)?'<g class="wa-map-lock" transform="translate(30,-29)" aria-hidden="true"><circle r="16"/><path d="M-7 0H7v10H-7ZM-4 0v-4a4 4 0 0 1 8 0v4"/></g>':'';
         const below=n.id==='friend-home'?72:n.id==='printer'?49:n.id==='dns'||n.id==='web'||n.id==='chatbot'||n.id==='instagram'?53:48;
-        return `<g transform="translate(${n.x},${n.y})" data-map-kind="node" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(name)}${ip?` · ${esc(ip)}`:''} · ${n.on?'zapnuto':'vypnuto'}" class="map-node node-${displayType} node-${n.id} ${n.on?'':'off'} ${n.type==='terminal'&&!this.net.satellite.clearView?'obstructed':''} ${chosen?'selected':''} ${n.id==='chatbot'&&this.net.chatbot.server.state==='processing'&&n.on?'computing':''}"><title>${esc(name)}${ip?` · ${esc(ip)}`:''} · otevřít zařízení</title><circle class="node-halo" r="43"/><g class="device-icon">${icon}</g>${shield}${!n.on?'<g class="power-off"><circle cx="25" cy="-25" r="10"/><path d="m21-29 8 8m0-8-8 8"/></g>':''}<g class="node-label"><text class="device-name" text-anchor="middle" y="${below}">${esc(name)}</text>${ip?`<text class="device-ip" text-anchor="middle" y="${below+16}">${esc(ip)}</text>`:''}</g>${n.id==='laptop'?'<circle class="you-dot" cx="29" cy="-22" r="5"/>':''}</g>`;
+        return `<g transform="translate(${n.x},${n.y})" data-map-kind="node" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(name)}${ip?` · ${esc(ip)}`:''} · ${n.on?'zapnuto':'vypnuto'}" class="map-node node-${displayType} node-${n.id} ${n.on?'':'off'} ${n.type==='terminal'&&!this.net.satellite.clearView?'obstructed':''} ${chosen?'selected':''} ${n.id==='chatbot'&&this.net.chatbot.server.state==='processing'&&n.on?'computing':''}"><title>${esc(name)}${ip?` · ${esc(ip)}`:''} · otevřít zařízení</title><circle class="node-halo" r="43"/><g class="device-icon">${icon}</g>${shield}${cryptoBadge}${!n.on?'<g class="power-off"><circle cx="25" cy="-25" r="10"/><path d="m21-29 8 8m0-8-8 8"/></g>':''}<g class="node-label"><text class="device-name" text-anchor="middle" y="${below}">${esc(name)}</text>${ip?`<text class="device-ip" text-anchor="middle" y="${below+16}">${esc(ip)}</text>`:''}</g>${n.id==='laptop'?'<circle class="you-dot" cx="29" cy="-22" r="5"/>':''}</g>`;
       }).join('');
       const layer=this.svg.querySelector('#packet-layer'),visible=new Map();
       // Inspecting a packet must not keep its marker after delivery.
@@ -279,7 +280,7 @@
           g.dataset.mapKind='packet';g.dataset.id=p.id;g.setAttribute('tabindex','0');g.setAttribute('role','button');layer.append(g);
           view={g,visual:null,animation:null};this.packetViews.set(id,view);
         }
-        const {g}=view,message=Boolean(p.payload.bytes)&&Number.isInteger(p.payload.index)&&Number.isInteger(p.payload.total),label=p.kind.startsWith('vpn-')?`VPN ${p.vpn.direction==='out'?'→ server':'→ zařízení'}`:message?`${copy?'Kopie':p.connection==='replica'?'A → B':p.connection==='cloud'?(p.direction==='response'?'Cloud ↓':'Cloud ↑'):p.connection==='chatbot'?(p.direction==='response'?'Chatbot ↓':'Chatbot ↑'):p.kind==='ig-delivery'?'Matěj':'Do IG'} ${p.payload.index+1} / ${p.payload.total}`:p.kind==='ig-read'?'Přečtení':p.label;
+        const {g}=view,message=Boolean(p.payload.bytes)&&Number.isInteger(p.payload.index)&&Number.isInteger(p.payload.total),label=p.kind.startsWith('vpn-')?`VPN ${p.vpn.direction==='out'?'→ server':'→ zařízení'}`:message?`${copy?'Kopie':p.connection==='replica'?'A → B':p.connection==='cloud'?(p.direction==='response'?'Cloud ↓':'Cloud ↑'):p.connection==='whatsapp'?(p.direction==='response'?'WhatsApp ↓':'WhatsApp ↑'):p.connection==='chatbot'?(p.direction==='response'?'Chatbot ↓':'Chatbot ↑'):p.kind==='ig-delivery'?'Matěj':'Do IG'} ${p.payload.index+1} / ${p.payload.total}`:p.kind==='ig-read'?'Přečtení':p.label;
         g.setAttribute('class',`packet ${p.direction} ${p.state==='lost'?'lost':''} ${selectedPacket===p.id?'selected':''} ${copy?'frame-copy':''} ${p.payload.record?'secure':''} ${p.kind.startsWith('tls-')?'tls':''} ${p.kind.startsWith('vpn-')?'vpn':''} ${['smtp','imap'].includes(p.connection)?'mail-'+p.connection:''}`);
         g.setAttribute('aria-label',`${copy?'Kopie rámce · ':''}Prozkoumat paket ${p.label}`);
         g.innerHTML=`<circle r="23" class="packet-hit"/><rect x="-17" y="-13" width="34" height="26" rx="8"/><text text-anchor="middle" y="5">${p.state==='lost'?'×':message?p.payload.index+1:p.direction==='response'?'↩':'→'}</text><g class="packet-label" transform="translate(0,-28)"><rect x="${message?-44:-62}" y="-13" width="${message?88:124}" height="23" rx="7"/><text y="3" text-anchor="middle">${esc(label)}</text></g>`;

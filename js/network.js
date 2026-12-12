@@ -10,12 +10,12 @@
     positions:{
       edge:[680,550],north:[1030,280],south:[1240,1000],dc:[1450,550],ap:[150,590],printer:[305,355],
       'hosting-router':[1450,-70],'dc-switch':[1600,-70],web:[1750,-70],
-      'hosting-web-2':[1750,-250],'hosting-web-3':[1750,100],dns:[1600,-285],chatbot:[1440,-260],mail:[1600,100]
+      'hosting-web-2':[1750,-250],'hosting-web-3':[1750,100],dns:[1600,-285],chatbot:[1440,-260],mail:[1600,100],whatsapp:[1750,-430]
     },
     bounds:{
       home:[40,270,460,430],city:[520,120,1110,1090],peer:[1820,390,320,330],
       cabin:[10,-280,470,565],satellite:[10,-565,1215,700],
-      dc:[1340,-420,520,580],instagram:[2540,150,470,400],friend:[2580,570,540,470],
+      dc:[1340,-490,520,650],instagram:[2540,150,470,400],friend:[2580,570,540,470],
       cafe:[175,1320,865,540],
       cloud:[1340,1270,520,430],replica:[2050,1150,500,430],vpn:[1820,1740,620,440],
       hacker:[2870,1100,540,520],phish:[2240,-320,500,410],partners:[1820,-850,1080,420]
@@ -47,6 +47,7 @@
     ['hosting-web-2','Server pekárny','host',1250,150,'203.0.113.11','02:00:00:00:20:11','dc'],
     ['hosting-web-3','Server cykloservisu','host',1250,500,'203.0.113.12','02:00:00:00:20:12','dc'],
     ['chatbot','Chatbot · server','host',1100,155,'203.0.113.30','02:00:00:00:20:30','dc'],
+    ['whatsapp','WhatsApp','host',1450,100,'203.0.113.45','02:00:00:00:20:45','dc'],
     ['instagram','Instagram','host',1710,270,'203.0.113.80',MAC.instagram,'instagram'],
     ['peer','Router E','router',1320,520,null,null,'peer'],
     ['friend-home','Matějův router','router',1880,640,'172.16.20.1',MAC['friend-home'],'friend'],
@@ -137,6 +138,7 @@
     ['dns-switch','dc-switch','dns','p2','eth0','Hosting — DNS'],
     ['web-switch','dc-switch','web','p3','eth0','Hosting — web'],
     ['chatbot-switch','dc-switch','chatbot','p4','eth0','Hosting — chatbot'],
+    ['whatsapp-switch','dc-switch','whatsapp','p8','eth0','Hosting — WhatsApp'],
     ['instagram-switch','ig-switch','instagram','p2','eth0','Instagram — server',null,{prefix:IG}],
     ['north-peer','dc','transit-g','eth5','eth0','Propojení poskytovatelů', ['192.0.2.21','192.0.2.22','192.0.2.20/30']],
     ['friend-uplink','transit-n','friend-home','eth1','wan0','Matějova přípojka', ['192.0.2.25','192.0.2.26','192.0.2.24/30']],
@@ -366,6 +368,7 @@
       this.instagram.hidden[id]=new Set(this.instagram.history.filter(m=>m.senderDevice===id||m.recipientDevice===id&&m.delivered).map(m=>m.id));
       if(this.instagram.openDevice===id)this.instagram.openDevice=null;
       if(this.instagram.recipientDevice===id)Object.assign(this.friend,{text:'',content:null,receivedPackets:0,state:'idle',receivedBytes:0,streamBytes:0,read:false});
+      this.whatsappScenario?.resetClient(id);
       if(id==='friend'){this.friend.receipts=true;this.friend.chatOpen=false;}
       if(this.access[id])this.applyAccess(id);
       this.nodes[id].lastDecision=null;return true;
@@ -416,7 +419,7 @@
       return text.replace(/další router/g,'další zařízení').replace(/rozhodnutí routeru/g,'rozhodnutí zařízení');
     }
     appAvailable(app,device) {
-      const feature={mail:'mail',print:'printer',message:'instagram',cloud:'cloud',files:'cloud',chatbot:'chatbot',vpn:'vpn',attack:'hacker',mitm:'mitm'}[app];
+      const feature={mail:'mail',print:'printer',message:'instagram',whatsapp:'whatsapp',cloud:'cloud',files:'cloud',chatbot:'chatbot',vpn:'vpn',attack:'hacker',mitm:'mitm'}[app];
       return (app!=='files'||!!this.cloud?.user(device))&&this.nodeAvailable(device)&&(!feature||this.featureEnabled(feature))&&(app!=='vpn'||!!this.vpn.clients[device])&&(app!=='mail'||this.nodeAvailable(globalThis.InternetLab.mailServerFor(device)));
     }
     nodeAvailable(id) {return !!this.nodes[id]&&(!this.settings||this.settings.nodeEnabled(this.nodes[id]));}

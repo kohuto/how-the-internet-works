@@ -14,6 +14,8 @@
       label='TLS';
       if(pl.publicText)content+=preview(pl.publicText);
       if(pl.record)content+=preview(hex(pl.record.data,160));
+    } else if(pl.e2ee&&pl.bytes) {
+      label='KONCOVÉ ŠIFROVÁNÍ · WHATSAPP';content=preview(hex(pl.bytes,160));
     } else if(pl.bytes) {
       if(['smtp','imap'].includes(p.connection)) {
         label=p.connection.toUpperCase();content=preview(new TextDecoder().decode(pl.bytes));
@@ -31,6 +33,8 @@
       label='HTTP';content=preview(requestText(pl));
     } else if(p.kind==='http-response'||p.connection==='phishing-api'&&p.kind==='phish-response') {
       label='HTTP';content=preview(responseText(pl));
+    } else if(p.kind.startsWith('wa-')) {
+      label='WHATSAPP';content=preview(JSON.stringify(pl));
     } else if(p.kind==='ig-check') {
       content=preview(`Kontrola nových zpráv\nÚčet: ${pl.account}`);
     } else if(p.kind==='ig-connect') {

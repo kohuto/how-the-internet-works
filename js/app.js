@@ -19,6 +19,7 @@
     ui.phishDraft=Object.fromEntries(globalThis.InternetLab.PHISH_CLIENTS.map(device=>[device,{...globalThis.InternetLab.DEMO_LOGIN}]));
     ui.privacyOpen={cafe:false,laptop:false,friend:false,phone:false,cabin:false};
     ui.cookieOpen={cafe:false,laptop:false,friend:false,phone:false,cabin:false};
+    ui.whatsapp=Object.fromEntries(['laptop','friend','phone','cabin'].map(device=>[device,{text:'',type:'text'}]));
     ui.chatbot={laptop:'',friend:'',phone:'',cabin:''};
     ui.files=Object.fromEntries(Object.keys(net.cloud.clients).map(device=>[device,{view:'files',localId:null,name:'',content:'',editorKey:0}]));
     ui.cloud=Object.fromEntries(Object.keys(net.cloud.clients).map(device=>[device,{view:'files',editorKey:0,remoteId:null,remoteVersion:null,cloudName:'',cloudContent:'',shareId:null,shareUser:'',downloadSerial:0,resultSerial:0,uploadOpen:false,uploadId:null,downloadNotice:null}]));
@@ -30,7 +31,7 @@
     if(ui.transferOutcome?.device===device)ui.transferOutcome=null;
     const initial=createUI();ui[tabs[device]]='desktop';
     for(const field of ['address','message','messageType']){const key=field==='address'?addressKey(device):messageKey(device,field);if(Object.hasOwn(initial,key))ui[key]=initial[key];}
-    for(const field of ['mailComposer','authDraft','phishDraft','privacyOpen','cookieOpen','chatbot','cloud','files'])if(Object.hasOwn(initial[field],device))ui[field][device]=initial[field][device];
+    for(const field of ['mailComposer','authDraft','phishDraft','privacyOpen','cookieOpen','chatbot','whatsapp','cloud','files'])if(Object.hasOwn(initial[field],device))ui[field][device]=initial[field][device];
     delete ui.connectionDrafts[device];delete ui.networkDrafts[device];if(ui.networkPanel===device)ui.networkPanel=null;
     if(device==='laptop')ui.document=initial.document;
     if(device==='cafe-attacker')ui.mitmSsid=initial.mitmSsid;
@@ -160,10 +161,10 @@
     ui.networkPanel=null;
     if(app!=='cloud'&&ui.cloud[ui.monitorDevice])Object.assign(ui.cloud[ui.monitorDevice],{uploadOpen:false,shareId:null});
     if(!net.appAvailable(app,ui.monitorDevice))return;
-    if(!['desktop','web','print','message','cloud','files','chatbot','network','vpn','mail','attack','mitm'].includes(app))return;
+    if(!['desktop','web','print','message','whatsapp','cloud','files','chatbot','network','vpn','mail','attack','mitm'].includes(app))return;
     if(journey.current)journey.browse();ui.transferOutcome=null;
     if(app!=='mail')clearMailComposer();
-    if(ui.monitorDevice==='cafe-attacker'){if(!['desktop','mitm'].includes(app))return;ui.cafeAttackerTab=app;}else if(ui.monitorDevice==='cafe'){if(!['desktop','web','network','vpn','mail'].includes(app))return;ui.cafeTab=app;}else if(ui.monitorDevice==='hacker'){if(!['desktop','mail','attack','network','vpn'].includes(app))return;ui.hackerTab=app;}else if(ui.monitorDevice==='cabin'){if(app==='print')return;ui.cabinTab=app;}else if(ui.monitorDevice==='friend'){if(!['desktop','web','message','cloud','files','chatbot','network','vpn','mail'].includes(app))return;ui.friendTab=app;}else if(ui.monitorDevice==='phone'){if(app==='print')return;ui.phoneTab=app;}else ui.tab=app;syncReader();render();
+    if(ui.monitorDevice==='cafe-attacker'){if(!['desktop','mitm'].includes(app))return;ui.cafeAttackerTab=app;}else if(ui.monitorDevice==='cafe'){if(!['desktop','web','network','vpn','mail'].includes(app))return;ui.cafeTab=app;}else if(ui.monitorDevice==='hacker'){if(!['desktop','mail','attack','network','vpn'].includes(app))return;ui.hackerTab=app;}else if(ui.monitorDevice==='cabin'){if(app==='print')return;ui.cabinTab=app;}else if(ui.monitorDevice==='friend'){if(!['desktop','web','message','whatsapp','cloud','files','chatbot','network','vpn','mail'].includes(app))return;ui.friendTab=app;}else if(ui.monitorDevice==='phone'){if(app==='print')return;ui.phoneTab=app;}else ui.tab=app;syncReader();render();
     const input=['cloud','files'].includes(app)?$('.drive-scroll'):app==='vpn'?$('#monitor-content [data-action="vpn-toggle"]'):$('#monitor-content [data-field]');
     (input||$('#monitor-content')).focus({preventScroll:true});
     if(app==='cloud'&&!net.cloud.clients[ui.monitorDevice].listed&&net.cloud.clients[ui.monitorDevice].state==='idle'&&sim.status!=='running')startCloud({op:'list'});
@@ -178,7 +179,7 @@
     net.instagram.openDevice=ui.monitorOpen&&tab==='message'&&net.nodes[ui.monitorDevice].on?ui.monitorDevice:null;
     if(net.instagram.openDevice&&sim.markRead(net.instagram.openDevice))playAutomatically();
   }
-  function resumeMessage(showJourney=false) {if(sim.resumePending()||sim.resumeReplication()){stop();if(showJourney&&net.nodes[sim.clientId()]?.on)beginTransfer('message');else{playAutomatically();render();}return true;}return false;}
+  function resumeMessage(showJourney=false) {if(sim.resumePending()||sim.whatsapp?.resumePending()||sim.resumeReplication()){stop();if(showJourney&&net.nodes[sim.clientId()]?.on)beginTransfer(sim.action.type==='whatsapp'?'whatsapp':'message');else{playAutomatically();render();}return true;}return false;}
   function loadLocal(device,id) {
     const file=net.cloud.local[device].find(f=>f.id===id);if(!file)return;
     Object.assign(ui.files[device],{localId:id,name:file.name,content:file.content,view:'editor',editorKey:(ui.files[device].editorKey||0)+1});
@@ -357,6 +358,7 @@
     } else if(n.id==='chatbot') {
       const server=net.chatbot.server,state={idle:'Čeká na první dotaz',receiving:'Přijímá dotaz',processing:`Zpracovává dotaz · ${server.step} / 3`,ready:'Odpověď připravena na serveru',interrupted:'Zpracování přerušeno'}[server.state];
       html+=`<p class="hint" data-device-help="Jak zařízení funguje">Zařízení odešle text po síti. Teprve po přijetí celého dotazu tento server spustí program chatbota a připraví odpověď.</p><div class="status-box"><strong>${state}</strong>Dokončené výpočty: ${server.processed}<br>Přijato z posledního dotazu: ${server.receivedBytes} / ${server.totalBytes} B${server.client?`<br>Zařízení: ${esc(net.nodes[server.client].name)}`:''}</div>${server.prompt?`<div class="section-label">POSLEDNÍ CELÝ DOTAZ NA SERVERU</div><div class="payload-preview">${esc(server.prompt)}</div>`:''}${server.answer?`<div class="endpoint-result"><strong>Odpověď připravená na serveru</strong>${esc(server.answer)}</div><p class="hint" data-device-help="Jak zařízení funguje">Připravená odpověď ještě nemusí být doručená. Zařízení ji zobrazí až po návratu všech bajtů.</p>`:''}<div class="note-card" data-device-help="Chatbot"><strong>Výpočet probíhá zde</strong>Tři kroky názorně oddělují přijetí dotazu, spuštění programu a přípravu odpovědi. Program v této ukázce vrací vždy stejný text. Routery dotaz jen předávají a zařízení zobrazuje doručený výsledek.</div>${serverServices('Modelový chatbot · TCP / 443')}`;
+    } else if(n.id==='whatsapp') {html+=globalThis.InternetLab.whatsappServer(net,sim);
     } else if(n.id==='instagram') {
       const ig=net.instagram,recipient=ig.recipientDevice==='friend'?'@matej':'@ty.na.lipove';
       html+=`<p class="hint" data-device-help="Jak zařízení funguje">Uchová celou zprávu. Příjemci ji odešle až jako odpověď na jeho kontrolu nových zpráv.</p>${ig.text?`<div class="endpoint-result"><strong>Zpráva uchovaná na serveru</strong><div class="instagram-server-recipient">Příjemce: ${recipient}</div>${ig.content?.type!=='text'?messagePreview(ig.content):esc(ig.text)}</div>`:'<p class="empty-table">Zatím žádná přijatá zpráva.</p>'}${ig.readKnown?`<div class="status-box"><strong>Instagram přijal potvrzení přečtení</strong>${ig.readNotified?'Potvrzení už dorazilo do zařízení odesílatele.':'Čeká na doručení do zařízení odesílatele.'}</div>`:''}${serverServices('Modelové spojení Instagramu · TCP / 443')}<div class="note-card" data-device-help="Instagram">Na obou stranách služby jsou samostatná spojení. Zařízení příjemce automaticky kontroluje nové zprávy; model ukazuje jednu kontrolu pro každé doručení místo pravidelných dotazů na pozadí. Server odpoví novými pakety až po přijetí požadavku. Při nedostupném příjemci zprávu uchová.</div>`;
@@ -398,7 +400,7 @@
       if(devicesChanged){sim.deviceModeChanged();map.finishAnimations();}
       render();return;
     }
-    journey.clear();stop();sim.auth.cancel();sim.onAsyncReady=null;settingsWasPlaying=false;ui.transferOutcome=null;
+    journey.clear();stop();sim.auth.cancel();sim.whatsapp?.cancelCrypto();sim.onAsyncReady=null;settingsWasPlaying=false;ui.transferOutcome=null;
     net=new Network(next);sim=new Simulation(net);
     for(const key of Object.keys(ui))delete ui[key];
     Object.assign(ui,createUI());
@@ -438,7 +440,7 @@
     const mailScroll=fullComputerKey===computerViewKey?$('.gmail-scroll')?.scrollTop||0:0;
     const oldDrive=$('.drive-scroll'),driveScroll=fullComputerKey===computerViewKey&&oldDrive?{key:oldDrive.dataset.viewKey,top:oldDrive.scrollTop}:null;
     const cloudTextScroll=['cloudContent','filesContent'].includes(field)?focused.scrollTop:null;
-    const oldChat=$('.ig-conversation, .chatbot-conversation');
+    const oldChat=$('.ig-conversation, .wa-conversation, .chatbot-conversation');
     const chatScroll=fullComputerKey===computerViewKey&&oldChat?{top:oldChat.scrollTop,turns:oldChat.dataset.turnCount,bottom:oldChat.scrollHeight-oldChat.scrollTop-oldChat.clientHeight<24}:null;
     computerViewKey=fullComputerKey;
     const infoOpen=ui.deviceOpen||ui.linkOpen||ui.packetOpen;
@@ -471,7 +473,7 @@
     }
     if($('.gmail-scroll'))$('.gmail-scroll').scrollTop=mailScroll;
     const drive=$('.drive-scroll');if(drive&&driveScroll?.key===drive.dataset.viewKey)drive.scrollTop=driveScroll.top;
-    const chat=$('.ig-conversation, .chatbot-conversation');if(chat)chat.scrollTop=chat.dataset.turnCount==='0'?0:!chatScroll||chatScroll.bottom||chat.dataset.turnCount!==chatScroll.turns?chat.scrollHeight:chatScroll.top;
+    const chat=$('.ig-conversation, .wa-conversation, .chatbot-conversation');if(chat)chat.scrollTop=chat.dataset.turnCount==='0'?0:!chatScroll||chatScroll.bottom||chat.dataset.turnCount!==chatScroll.turns?chat.scrollHeight:chatScroll.top;
     document.querySelectorAll('#monitor-content video').forEach((video,i)=>{const key=video.closest('[data-instagram-message]')?.dataset.instagramMessage||`index:${i}`,state=videoStates.find(v=>v.key===key&&v.device===ui.monitorDevice&&v.src===video.querySelector('source')?.getAttribute('src'));if(state){const restore=()=>{video.currentTime=state.time;if(!state.paused)video.play().catch(()=>{});};if(video.readyState)restore();else video.addEventListener('loadedmetadata',restore,{once:true});}});
     $('#device-overlay').hidden=!infoOpen;
     $('#device-content').classList.toggle('packet-window',ui.packetOpen);
@@ -503,7 +505,7 @@
     $('#toggle-explanation').hidden=sim.status!=='running';
     if(sim.status!=='running')setExplanationOpen(false);
     $('#play').disabled=ui.packetOpen||sim.status!=='running';$('#play').innerHTML=playing?'Ⅱ <span>Pauza</span>':'▶ <span>Pokračovat</span>';$('#play').setAttribute('aria-label',playing?'Pozastavit přenos':'Pokračovat v přenosu');
-    $('#step').disabled=ui.packetOpen||sim.status!=='running'||sim.auth.working;$('#repeat').disabled=ui.packetOpen||!sim.lastAction;
+    $('#step').disabled=ui.packetOpen||sim.status!=='running'||sim.auth.working||sim.whatsapp?.working;$('#repeat').disabled=ui.packetOpen||!sim.lastAction;
     $('#playback-speed').value=String(playbackRate);$('#cancel-transfer').disabled=sim.status!=='running';
     map.setSignalWavesPlaying((sim.status!=='running'||playing)&&!ui.packetOpen&&!$('#settings-dialog').open);
     map.render(current,ui.selection,ui.selection.kind==='packet'?ui.selection.id:null,animate,ANIMATION_DELAY,sim.packets,sim.frame);
@@ -537,14 +539,14 @@
   function startAction(type,extra={}) {
     if(ui.packetOpen||sim.status==='running')return;
     const device=ui.monitorDevice,message=ui[messageKey(device)],address=ui[addressKey(device)];
-    const payload={device,messageType:ui[messageKey(device,'messageType')],...(type==='chatbot'?{prompt:ui.chatbot[device]}:type==='web'?{address,...extra}:type==='print'?{document:ui.document.trim()}:{text:message})};
+    const payload={device,messageType:ui[messageKey(device,'messageType')],...(type==='whatsapp'?extra:type==='chatbot'?{prompt:ui.chatbot[device]}:type==='web'?{address,...extra}:type==='print'?{document:ui.document.trim()}:{text:message})};
     if(type==='chatbot'&&!payload.prompt.trim()){reportFieldError($('#chatbot-prompt'),'Nejprve napiš dotaz.');return;}
     if(type==='message'&&payload.messageType==='text'&&!message.trim()){reportFieldError($('#message-text'),'Nejprve napiš zprávu.');return;}
     if(type==='print'&&!ui.document.trim())return;
     stop();if(!sim.start(type,payload)){render();return;}ui.selection={kind:'node',id:device};ui.monitorDevice=device;ui.monitorOpen=true;ui.deviceOpen=false;ui.linkOpen=false;syncReader();
     if(type==='chatbot')ui.chatbot[device]='';
     if(type!=='print'&&ui.scene==='home')setScene('all');
-    beginTransfer(type==='message'?'message':type==='print'?'print':type==='chatbot'?'chatbot':'web');
+    beginTransfer(type==='whatsapp'?'whatsapp':type==='message'?'message':type==='print'?'print':type==='chatbot'?'chatbot':'web');
   }
   function handleInput(e) {
     if(e.target.hasAttribute('data-network-password')){networkDraft().password=e.target.value;return;}
@@ -552,6 +554,7 @@
     if(e.target.dataset.authField){ui.authDraft[ui.monitorDevice][e.target.dataset.authField]=e.target.value;return;}
     if(e.target.dataset.mailField){const field=e.target.dataset.mailField,draft=ui.mailComposer[ui.monitorDevice];draft[field]=e.target.value;if(field==='search'){draft.sentId=null;net.phishing.clients[ui.monitorDevice].opened=false;}if(['target','search'].includes(field)&&!e.isComposing)render();return;}
     if(['phishUsername','phishPassword'].includes(e.target.dataset.field)){ui.phishDraft[ui.monitorDevice][e.target.dataset.field==='phishUsername'?'username':'password']=e.target.value;return;}
+    if(e.target.dataset.field==='whatsappText'){ui.whatsapp[ui.monitorDevice].text=e.target.value;return;}
     if(e.target.dataset.field==='chatPrompt'){ui.chatbot[ui.monitorDevice]=e.target.value;return;}
     if(['filesName','filesContent'].includes(e.target.dataset.field)){ui.files[ui.monitorDevice][e.target.dataset.field==='filesName'?'name':'content']=e.target.value;return;}
     if(['cloudName','cloudContent'].includes(e.target.dataset.field)) {ui.cloud[ui.monitorDevice][e.target.dataset.field]=e.target.value;return;}
@@ -560,6 +563,7 @@
   }
   function handleSubmit(e) {
     e.preventDefault();const form=e.target.dataset.form;
+    if(form==='whatsapp'){const d=ui.whatsapp[ui.monitorDevice];startAction('whatsapp',{text:d.text,messageType:d.type});return;}
     if(form==='wifi-connect'){connectWifi(e.target.dataset.network,networkDraft().password);return;}
     if(form==='mitm-hotspot'){
       if(ui.monitorDevice!=='cafe-attacker'||sim.status==='running')return;
@@ -683,6 +687,8 @@
     if(b.dataset.action==='cookie-panel'){ui.cookieOpen[ui.monitorDevice]=!ui.cookieOpen[ui.monitorDevice];render();$('[data-action="cookie-panel"]')?.focus({preventScroll:true});return;}
     if(['cookie-clear','cookie-time'].includes(b.dataset.action)){if(!net.featureEnabled('cookies')||sim.status==='running')return;if(b.dataset.action==='cookie-clear'){globalThis.InternetLab.WebCookies.clear(net.browserFor(ui.monitorDevice).cookies);}else{net.advanceCookieTime();}render();return;}
     if(b.dataset.webProtocol){const address=globalThis.InternetLab.webAddress(browserNavigation.active(ui.monitorDevice).url||ui[addressKey(ui.monitorDevice)]);ui[addressKey(ui.monitorDevice)]=address?.server==='phish-web'?`${b.dataset.webProtocol}://youtube-podpora.test/overeni${address.messageId?'?zprava='+address.messageId:''}`:`${b.dataset.webProtocol}://${address?.host||'youtube.test'}${address?.path==='/'?'':address?.path||''}`;startAction('web');return;}
+    if(b.dataset.whatsappType){if(sim.status==='running')return;ui.whatsapp[ui.monitorDevice].type=b.dataset.whatsappType;render();return;}
+    if(b.dataset.action==='resume-whatsapp'){if(sim.whatsapp?.resumePending()){stop();beginTransfer('whatsapp');}return;}
     if(b.dataset.messageType){const key=messageKey(ui.monitorDevice,'messageType');ui[key]=b.dataset.messageType;render();$(`[data-message-type="${ui[key]}"]`).focus({preventScroll:true});return;}
     if(b.dataset.action==='satellite-view'){net.setSatelliteView(!net.satellite.clearView);if(!resumeMessage())render();return;}
     if(b.dataset.action==='close-device'){closeDevice();return;}
@@ -870,7 +876,7 @@
       if(e.key==='Escape'&&draft.composeOpen){e.preventDefault();clearMailComposer();render();$('[data-gmail-action="compose"]')?.focus({preventScroll:true});return;}
       if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&e.target.closest('.gmail-compose-form')){e.preventDefault();const form=e.target.closest('form');if(!form.querySelector('[type="submit"]').disabled)form.requestSubmit();return;}
     }
-    if(ui.monitorOpen&&e.target.matches?.('.ig-compose textarea, .chatbot-compose textarea')&&e.key==='Enter'&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing) {
+    if(ui.monitorOpen&&e.target.matches?.('.ig-compose textarea, .wa-compose textarea, .chatbot-compose textarea')&&e.key==='Enter'&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing) {
       e.preventDefault();if(!e.target.form.querySelector('[type="submit"]').disabled)e.target.form.requestSubmit();return;
     }
     if(ui.monitorOpen&&$('.browser-application')) {

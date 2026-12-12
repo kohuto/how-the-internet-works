@@ -147,7 +147,7 @@ test('Every optional area can stand alone with its dependencies; all restores th
     }
   }
   const net=new Network(LabSettings.full());
-  assert.equal(net.visibleNodes().length,83);assert.equal(net.visibleLinks().length,100);
+  assert.equal(net.visibleNodes().length,84);assert.equal(net.visibleLinks().length,101);
 });
 test('Phone Wi-Fi and mobile access only offer enabled connections',()=>{
   const wifi=network(['phone']);

@@ -41,8 +41,8 @@
         })
       ]);
       const categories=[
-        ['Základní',['friend','satellite','mobile','wifi','phone','instagram','chatbot']],
-        ['Rozšiřující',['hacker','mitm','printer','vpn','firewall','dns','https','cookies','connection-timing','mail','cloud','devices','nat','ads']]
+        ['Základní',['friend','satellite','mobile','wifi','phone','instagram','whatsapp','chatbot']],
+        ['Rozšiřující',['hacker','mitm','printer','vpn','firewall','dns','https','cookies','e2ee','connection-timing','mail','cloud','devices','nat','ads']]
       ];
       const placed=new Set(categories.flatMap(([,ids])=>ids));
       categories.push(['Pokročilé',[...options.keys()].filter(id=>!placed.has(id))]);

@@ -31,7 +31,7 @@
   class Simulation {
     constructor(network=new Network()) {
       this.net=network;this.queue=[];this.packets=new Map();this.current=null;this.status='idle';this.lastAction=null;this.action=null;this.run=0;this.serial=0;this.steps=0;this.tcpStream=null;this.totalBytes=0;this.packetOrders=new Map();
-      this.time=0;this.order=0;this.linkReady=new Map();this.frame=[];this.phase='upload';this.vpn=new VPNTransport(this);this.phishing=new PhishingScenario(this);this.mitm=new MITMScenario(this);this.mail=new MailScenario(this);this.privacy=new PrivacyService(this.net);this.auth=new AuthService(this);this.ads=new AdsScenario(this);
+      this.time=0;this.order=0;this.linkReady=new Map();this.frame=[];this.phase='upload';this.vpn=new VPNTransport(this);this.phishing=new PhishingScenario(this);this.mitm=new MITMScenario(this);this.mail=new MailScenario(this);this.privacy=new PrivacyService(this.net);this.auth=new AuthService(this);this.ads=new AdsScenario(this);this.whatsapp=globalThis.InternetLab.WhatsAppScenario?new globalThis.InternetLab.WhatsAppScenario(this):null;if(this.whatsapp)this.net.whatsappScenario=this.whatsapp;
       this.connectionProfiles=structuredClone(this.net.connectionProfiles);
       this.replicaResult=null;this.replicaAttempt=null;
       this.net.captureClientDefaults();this.net.onClientPowerOff=id=>this.clientPowerOff(id);
@@ -41,7 +41,8 @@
       const packet=[...this.packets.values()].find(p=>{const logical=this.vpn.logical(p);return ['waiting','transit'].includes(p.state)&&(logical.source===id||logical.destination===id);});
       const ownAction=this.clientId()===id&&this.action.type!=='replicate'&&(this.action.type!=='message'||!this.net.instagram.text);
       const pendingMessage=this.action.type==='message'&&this.net.instagram.recipientDevice===id&&this.net.instagram.text&&['queued','delivering'].includes(this.net.instagram.state);
-      if(packet||ownAction||pendingMessage)this.failure(`${this.net.nodes[id].name} je vypnutý. Jeho rozpracovaný přenos je ukončen.`,packet,id);
+      const pendingWhatsApp=this.action.type==='whatsapp'&&this.whatsapp.state.active?.recipientDevice===id;
+      if(packet||ownAction||pendingMessage||pendingWhatsApp)this.failure(`${this.net.nodes[id].name} je vypnutý. Jeho rozpracovaný přenos je ukončen.`,packet,id);
     }
     clientId() {return this.action?.payload.device||'laptop';}
     clientName() {return this.net.nodes[this.clientId()].name;}
@@ -61,7 +62,8 @@
       if(this.replicaResult)return; // A client disconnect does not interrupt server-to-server replication.
       if(this.status!=='running')return;
       const p=[...this.packets.values()].find(p=>['waiting','transit'].includes(p.state)&&(p.source===id||p.destination===id));
-      if(p||((!this.packets.size||(['chatbot','web','phish-results'].includes(this.action?.type)||this.mail.accepts(this.action?.type)))&&this.clientId()===id))this.failure(`${this.net.nodes[id].name} změnil připojení. Původní přenos je ukončený; spusť akci znovu.`,p,id);
+      const pendingWhatsApp=this.action.type==='whatsapp'&&this.whatsapp.state.active?.recipientDevice===id;
+      if(p||pendingWhatsApp||((!this.packets.size||(['whatsapp','chatbot','web','phish-results'].includes(this.action?.type)||this.mail.accepts(this.action?.type)))&&this.clientId()===id))this.failure(`${this.net.nodes[id].name} změnil připojení. Původní přenos je ukončený; spusť akci znovu.`,p,id);
     }
     createPacket(kind,src,dst,payload={},header={}) {
       const protocol=kind.startsWith('dns')?'UDP':'TCP';
@@ -69,6 +71,7 @@
       const p={id:`${this.run}.${++this.serial}`,kind,src:this.net.nodes[src].ip,dst:this.net.nodes[dst].ip,source:src,destination:dst,protocol,ttl:64,payload,location:src,state:'waiting',run:this.run,
         sport:response?(protocol==='UDP'?53:80):(protocol==='UDP'?53000:kind==='print'?51001:51000),dport:response?(protocol==='UDP'?53000:51000):(protocol==='UDP'?53:kind==='print'?9100:80),seq:protocol==='TCP'?(response?8001:1001):null,
         label:kind==='dns-query'?'DNS · dotaz':kind==='dns-response'?'DNS · odpověď':kind==='http-request'?'HTTP · požadavek':kind==='http-response'?'HTTP · obsah':kind==='print'?'Dokument':`Část zprávy ${payload.index+1}/${payload.total}`,direction:response?'response':'request'};
+      if(kind.startsWith('wa-')){const server=src==='whatsapp',client=server?dst:src,clientPort=globalThis.InternetLab.whatsappPort(client);Object.assign(p,{sport:server?443:clientPort,dport:server?clientPort:443,seq:server?8001:1001,connection:'whatsapp',direction:server?'response':'request',label:`WhatsApp · ${kind==='wa-message'?'zpráva':kind==='wa-delivery'?'doručení':kind==='wa-check'?'kontrola zpráv':'potvrzení'}${payload.total?' '+(payload.index+1)+'/'+payload.total:''}`});}
       if(kind==='message')Object.assign(p,{sport:src==='friend'?52002:51002,dport:443,connection:src==='friend'?'instagram-matej':'ty-instagram',label:`${this.instagramName(src)} → Instagram · ${payload.index+1}/${payload.total}`});
       if(kind==='ig-delivery')Object.assign(p,{sport:443,dport:dst==='friend'?52002:51002,seq:8001,connection:dst==='friend'?'instagram-matej':'ty-instagram',direction:'delivery',label:`Instagram → ${this.instagramName(dst)} · ${payload.index+1}/${payload.total}`});
       if(kind==='ig-read'){const client=src==='instagram'?dst:src;Object.assign(p,{sport:src==='instagram'?443:client==='friend'?52002:51002,dport:src==='instagram'?(client==='friend'?52002:51002):443,seq:src==='instagram'?12001:4001,connection:client==='friend'?'instagram-matej':'ty-instagram',direction:'receipt',label:src==='instagram'?`Přečtení · Instagram → ${this.instagramName(dst)}`:`Přečtení · ${this.instagramName(src)} → Instagram`});}
@@ -106,15 +109,16 @@
         const address=this.net.webAddress(payload.address||'youtube.test');
         if(address)payload={...payload,address:address.url};
       }
-      const feature={print:'printer',message:'instagram',cloud:'cloud',replicate:'cloud',chatbot:'chatbot','phish-send':'hacker','phish-results':'hacker'}[type];
+      const feature={print:'printer',message:'instagram',whatsapp:'whatsapp',cloud:'cloud',replicate:'cloud',chatbot:'chatbot','phish-send':'hacker','phish-results':'hacker'}[type];
       if(!this.net.nodeAvailable(payload.device||'laptop')||feature&&!this.net.featureEnabled(feature))return false;
       if(this.mail.accepts(type)&&!this.net.featureEnabled('mail'))return false;
       if(['mail-send','phish-send'].includes(type)&&(!this.net.nodeAvailable(payload.target)||!this.net.nodeAvailable(globalThis.InternetLab.mailServerFor(payload.target))))return false;
-      if(!['web','print','message','cloud','replicate','chatbot'].includes(type)&&!this.phishing.accepts(type)&&!this.mail.accepts(type))return false;
+      if(!['web','print','message','cloud','replicate','chatbot','whatsapp'].includes(type)&&!this.phishing.accepts(type)&&!this.mail.accepts(type))return false;
       if(this.mail.accepts(type)&&!this.mail.validate(type,payload))return false;
       if(this.phishing.accepts(type)&&!this.phishing.validate(type,payload))return false;
       if(type==='web'&&payload.authOp&&!this.auth.validate(payload))return false;
       if(type==='web'&&payload.privacyOp&&!this.privacy.validate(payload))return false;
+      if(type==='whatsapp'&&(!this.whatsapp||!this.whatsapp.validate(payload)))return false;
       if(type==='chatbot'&&(!this.net.chatbot.clients[payload.device||'laptop']||typeof payload.prompt!=='string'||!payload.prompt.trim()))return false;
       if(type==='cloud') {
         if(!this.net.cloud.user(payload.device))return false;
@@ -137,6 +141,7 @@
       for(const n of Object.values(this.net.nodes))n.lastDecision=null;
       if(this.mail.accepts(type)){this.mail.start(type);
       }else if(this.phishing.accepts(type)) {this.phishing.start(type);
+      } else if(type==='whatsapp') {this.whatsapp.start(payload);
       } else if(type==='chatbot') {
         const turn={id:++this.net.chatbot.serial,prompt:payload.prompt,answer:'',state:'sending',sentBytes:0,requestBytes:encoder.encode(payload.prompt).length,receivedBytes:0,responseBytes:0,error:''};
         this.action.payload.turnId=turn.id;
@@ -173,6 +178,7 @@
     }
     repeat() {
       if(!this.lastAction)return false;
+      if(this.action?.type==='whatsapp'&&this.whatsapp?.record()&&!this.whatsapp.record().notified)return this.start('whatsapp',{device:this.whatsapp.record().senderDevice,resumeId:this.whatsapp.record().id});
       if(this.action?.type==='message'&&this.net.instagram.text&&['queued','delivering'].includes(this.net.instagram.state)) {
         this.net.instagram.state='queued';this.wait('Zpráva čeká na Instagramu','Pro doručení musí být dostupné připojení příjemce.','instagram');return this.resumePending();
       }
@@ -488,6 +494,7 @@
       if(this.phishing.accepts(this.action.type))this.phishing.failure(reason);
       if(this.action.type==='replicate')Object.assign(this.net.cloud.replica,{state:'error',message:`${reason} Předchozí úplná kopie zůstala zachovaná.`});
       if(this.action.type==='web') {this.browser().state='error';this.browser().error=reason;this.browser().tlsPhase='error';if(this.action.payload.privacyOp)this.privacy.failure(this.clientId());if(this.action.payload.authOp)this.auth.failure(this.clientId());this.ads.failure();}
+      if(this.action.type==='whatsapp'){const result=this.whatsapp.failure(reason);if(result)return result;}
       if(this.action.type==='print')this.net.printer.state='error';
       if(this.action.type==='cloud')Object.assign(this.net.cloud.clients[this.clientId()],{state:'error',message:`${reason} Pokud už server požadavek převzal, změna na něm zůstala. Obnov seznam nebo opakuj akci.`});
       if(this.action.type==='chatbot') {
@@ -526,6 +533,7 @@
       const e=this.queue.shift();this.current=e;this.frame=[e];this.time=e.at;this.steps++;
       const p=e.packet;
       if(p)e.header=this.net.packetHeader(p);
+      if(e.kind.startsWith('wa-')){this.whatsapp.handle(e);return this.current;}
       if(['ads-prepare','ads-select'].includes(e.kind)){this.ads.handle(e);return this.current;}
       if(['auth-begin','auth-finish'].includes(e.kind)){
         if(!this.net.nodes.web.on)return this.failure('Webový server je vypnutý. Výpočet nemůže dokončit.',p,'web');
@@ -721,7 +729,8 @@
         } else if(p.kind==='ig-connect') {
           e.title='Instagram přijal spojení otevřené klientem';e.description=`Pro odpovědi použije ${p.src}:${p.sport}. Server použije adresu a port pozorované na přijatém paketu.`;
           this.next([this.receiptRelay()]);
-        } else if(p.kind.startsWith('chatbot-'))this.receiveChatbot(p,e);
+        } else if(p.kind.startsWith('wa-'))this.whatsapp.receive(p,e);
+        else if(p.kind.startsWith('chatbot-'))this.receiveChatbot(p,e);
         else if(p.kind==='cloud-replica')this.receiveReplica(p,e);
         else if(p.kind.startsWith('cloud-'))this.receiveCloud(p,e);
         else if(p.kind==='dns-query') {
@@ -800,7 +809,7 @@
         }
       }
       // A flooded copy can be the last surviving event when the target port is down.
-      if(this.status==='running'&&!this.queue.length)return this.failure('Cílové zařízení rámec neobdrželo. Zkontroluj jeho napájení a připojení.',p,p?.location);
+      if(this.status==='running'&&!this.queue.length&&!this.whatsapp?.working)return this.failure('Cílové zařízení rámec neobdrželo. Zkontroluj jeho napájení a připojení.',p,p?.location);
       return this.current;
     }
   }
