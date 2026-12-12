@@ -37,7 +37,7 @@ test('Quick settings have data switches and passive BTS details, including no av
 });
 
 test('Losing the radio carrying an in-flight packet does not invent delivery; retry uses the new automatic BTS',()=>{
-  const s=create();assert(s.start('web',{device:'phone',address:'http://knihovna.test/'}));
+  const s=create();assert(s.start('web',{device:'phone',address:'http://youtube.test/'}));
   for(let i=0;i<100&&!s.queue.some(e=>e.kind==='hop'&&e.link==='phone-bts-lipova');i++)s.advanceFrame();
   assert(s.queue.some(e=>e.kind==='hop'&&e.link==='phone-bts-lipova'));
   s.net.toggleNode('bts-lipova');assert.equal(s.net.access.phone.tower,'bts-park');finish(s,'failed');

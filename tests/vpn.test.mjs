@@ -4,8 +4,8 @@ import test from 'node:test';import assert from 'node:assert/strict';
 const {Simulation,CHATBOT_REPLY}=globalThis.InternetLab;
 function finish(s){const events=[];for(let i=0;i<30000&&s.status==='running';i++){s.advanceFrame();events.push(...structuredClone(s.frame));}assert.notEqual(s.status,'running');return events;}
 function until(s,predicate){for(let i=0;i<30000&&s.status==='running'&&!predicate();i++)s.advance();assert(predicate(),'Expected state must be reachable');}
-function run(s,type='web',payload={}){assert(s.start(type,{address:'http://knihovna.test',device:'laptop',...payload}));return finish(s);}
-const post={method:'POST',message:'Soukromý vzkaz knihovně 🙂'};
+function run(s,type='web',payload={}){assert(s.start(type,{address:'http://youtube.test',device:'laptop',...payload}));return finish(s);}
+const post={method:'POST',message:'Soukromý vzkaz YouTube 🙂'};
 
 test('VPN is an independent layer above cable, Wi-Fi and data with separate tunnel addresses',()=>{
  const s=new Simulation();for(const [i,id] of ['laptop','friend','phone'].entries()){
@@ -19,7 +19,7 @@ test('The VPN envelope hides the entire DNS and HTTP packet on the access path a
  const s=new Simulation();s.net.setVPN('laptop',true);const events=run(s,'web',post);assert.equal(s.status,'success');
  const access=events.filter(e=>e.kind==='hop'&&e.link==='uplink'&&!e.copy&&e.from==='home');
  assert.equal(access.length,2);assert(access.every(e=>e.packet.kind==='vpn-outbound'&&e.header.dst===s.net.nodes.vpn.ip&&e.header.dport===51820&&e.header.protocol==='UDP'));
- assert(access.every(e=>!JSON.stringify(e.packet).includes(post.message)&&!JSON.stringify(e.packet).includes('knihovna.test')));
+ assert(access.every(e=>!JSON.stringify(e.packet).includes(post.message)&&!JSON.stringify(e.packet).includes('youtube.test')));
  const outside=events.find(e=>e.kind==='origin'&&e.node==='vpn'&&e.packet.kind==='http-request');
  assert.equal(outside.packet.src,s.net.nodes.vpn.ip);assert.equal(outside.packet.payload.message,post.message);assert.equal(outside.packet.natHistory[0].router,'vpn');
  assert.equal(s.net.browser.receipt,post.message);assert.equal(s.net.server.lastRequest.sourceIp,s.net.nodes.vpn.ip);
@@ -36,7 +36,7 @@ test('Home NAT sees only the UDP tunnel while VPN exit NAT independently tracks 
 });
 
 test('HTTPS remains protected after VPN decapsulation and is decoded only by the browser and web server',()=>{
- const s=new Simulation();s.net.setVPN('laptop',true);const events=run(s,'web',{address:'https://knihovna.test',...post});assert.equal(s.status,'success');
+ const s=new Simulation();s.net.setVPN('laptop',true);const events=run(s,'web',{address:'https://youtube.test',...post});assert.equal(s.status,'success');
  const outside=events.find(e=>e.kind==='origin'&&e.node==='vpn'&&e.packet.kind==='https-request');
  assert(outside.packet.payload.record);assert(!JSON.stringify(outside.packet).includes(post.message));assert.equal(outside.packet.src,s.net.nodes.vpn.ip);
  const inside=events.find(e=>e.kind==='origin'&&e.packet.kind==='vpn-outbound'&&e.packet.payload.protectedBytes>100);assert(!inside.packet.payload.record);
@@ -74,7 +74,7 @@ test('An unavailable VPN server or uplink fails without a cleartext fallback and
 
 test('Lost outer NAT or VPN exit mappings prevent return delivery rather than bypassing the tunnel',()=>{
  for(const target of ['home','exit']){
-  const s=new Simulation();s.net.setVPN('laptop',true);s.start('web',{address:'http://knihovna.test',...post});
+  const s=new Simulation();s.net.setVPN('laptop',true);s.start('web',{address:'http://youtube.test',...post});
   until(s,()=>!!s.net.server.lastRequest);if(target==='home')s.net.clearNat('home');else s.net.vpn.rows=[];
   finish(s);assert.equal(s.status,'failed');assert.equal(s.net.browser.receipt,'');assert.equal(s.net.server.lastRequest.message,post.message);
   assert(s.repeat());finish(s);assert.equal(s.status,'success');assert.equal(s.net.browser.receipt,post.message);
@@ -82,7 +82,7 @@ test('Lost outer NAT or VPN exit mappings prevent return delivery rather than by
 });
 
 test('Changing VPN or physical access interrupts the old transfer and leaves new attempts consistent',()=>{
- const s=new Simulation();s.net.setVPN('laptop',true);s.start('web',{address:'http://knihovna.test',...post});
+ const s=new Simulation();s.net.setVPN('laptop',true);s.start('web',{address:'http://youtube.test',...post});
  until(s,()=>[...s.packets.values()].some(p=>p.kind==='vpn-outbound'&&p.state==='transit'));
  s.net.setVPN('laptop',false);s.connectionChanged('laptop');assert.equal(s.status,'failed');assert(s.repeat());finish(s);assert.equal(s.status,'success');
  assert.equal([...s.packets.values()].filter(p=>p.kind.startsWith('vpn-')).length,0);assert.equal(s.net.server.lastRequest.sourceIp,'192.0.2.1');
@@ -91,7 +91,7 @@ test('Changing VPN or physical access interrupts the old transfer and leaves new
 });
 
 test('Corrupted VPN ciphertext cannot reach its inner application and can be retried',()=>{
- const s=new Simulation();s.net.setVPN('laptop',true);s.start('web',{address:'http://knihovna.test'});
+ const s=new Simulation();s.net.setVPN('laptop',true);s.start('web',{address:'http://youtube.test'});
  until(s,()=>[...s.packets.values()].some(p=>p.kind==='vpn-outbound'));const p=[...s.packets.values()].find(p=>p.kind==='vpn-outbound');p.payload.cipher[0]^=1;
  finish(s);assert.equal(s.status,'failed');assert(s.current.description.includes('integrity'));assert.deepEqual(s.net.browser.dnsCache,{});assert.equal(s.net.browser.content,null);
  assert(s.repeat());finish(s);assert.equal(s.status,'success');

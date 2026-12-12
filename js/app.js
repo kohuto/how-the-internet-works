@@ -9,13 +9,13 @@
   const messageKey=(device,field='message')=>device==='laptop'?field:`${device}${field[0].toUpperCase()}${field.slice(1)}`;
   const addressKey=device=>device==='laptop'?'address':`${device}Address`;
   function createUI() {
-    const ui={selection:{kind:'node',id:'laptop'},tab:'desktop',hackerTab:'desktop',friendTab:'desktop',friendAddress:'knihovna.test',cabinTab:'desktop',cabinAddress:'knihovna.test',cabinMessage:DEFAULT_MESSAGE,cabinMessageType:'text',phoneTab:'desktop',phoneAddress:'knihovna.test',phoneMessage:DEFAULT_MESSAGE,phoneMessageType:'text',messageType:'text',monitorDevice:'laptop',monitorOpen:false,deviceOpen:false,linkOpen:false,packetOpen:false,packetResume:false,address:'knihovna.test',document:'Poznámky k projektu.pdf',message:DEFAULT_MESSAGE,scene:'home'};
+    const ui={selection:{kind:'node',id:'laptop'},tab:'desktop',hackerTab:'desktop',friendTab:'desktop',friendAddress:'youtube.test',cabinTab:'desktop',cabinAddress:'youtube.test',cabinMessage:DEFAULT_MESSAGE,cabinMessageType:'text',phoneTab:'desktop',phoneAddress:'youtube.test',phoneMessage:DEFAULT_MESSAGE,phoneMessageType:'text',messageType:'text',monitorDevice:'laptop',monitorOpen:false,deviceOpen:false,linkOpen:false,packetOpen:false,packetResume:false,address:'youtube.test',document:'Poznámky k projektu.pdf',message:DEFAULT_MESSAGE,scene:'home'};
     ui.friendMessage='';ui.friendMessageType='text';
-    ui.cafeTab='desktop';ui.cafeAttackerTab='desktop';ui.cafeAddress='http://knihovna.test';
+    ui.cafeTab='desktop';ui.cafeAttackerTab='desktop';ui.cafeAddress='http://youtube.test';
     ui.mailComposer=Object.fromEntries(globalThis.InternetLab.MAIL_CLIENTS.map(id=>[id,{tab:'inbox',target:id==='hacker'?'laptop':fixedMailRecipient(id)||(net.nodeAvailable('friend')&&net.nodeAvailable('mail')?'friend':'laptop'),subject:'',body:'',phishBody:null,phishSubject:null,search:'',composeOpen:false,sentId:null}]));
     ui.mitmSsid=net.mitm.ssid;
     ui.connectionDrafts={};ui.networkPanel=null;ui.networkDrafts={};
-    ui.authDraft=Object.fromEntries(Object.keys(globalThis.InternetLab.PRIVACY_OWNERS).map(device=>[device,{mode:'login',username:device==='friend'?'matej':device==='cafe'?'host':'alex',email:'novy@knihovna.test',password:'KNIHOVNA-DEMO'}]));
+    ui.authDraft=Object.fromEntries(Object.keys(globalThis.InternetLab.PRIVACY_OWNERS).map(device=>[device,{mode:'login',username:device==='friend'?'matej':device==='cafe'?'host':'ctenar1',password:'1234',confirm:''}]));
     ui.phishDraft=Object.fromEntries(globalThis.InternetLab.PHISH_CLIENTS.map(device=>[device,{...globalThis.InternetLab.DEMO_LOGIN}]));
     ui.privacyOpen={cafe:false,laptop:false,friend:false,phone:false,cabin:false};
     ui.cookieOpen={cafe:false,laptop:false,friend:false,phone:false,cabin:false};
@@ -300,7 +300,7 @@
   }
   function cookieServer() {
     const state=net.server.cookies,last=state.last,busy=sim.status==='running';
-    return `<section class="cookie-server" aria-label="Serverové záznamy prohlížečů"><div class="section-label">COOKIES · ROZPOZNÁNÍ PROHLÍŽEČE</div><p class="hint" data-device-help="Cookies">Server hledá identifikátor z hlavičky Cookie. IP adresa ani jméno zařízení tento záznam neurčují. Počet načtení roste při GET stránky; odeslání vzkazu POST se počítá jen do všech požadavků.</p>${net.featureEnabled('https')?`<label class="cookie-toggle"><input type="checkbox" data-cookie-secure ${state.secureOnly?'checked':''} ${busy?'disabled':''}> Vyžadovat HTTPS pro cookie · Secure</label><p class="hint" data-device-help="Cookies">Přepínač změní příznak Set-Cookie v příští odpovědi. Již uložená cookie se změní až po jejím přijetí. Cookie se Secure poslanou přes HTTP prohlížeč odmítne.</p>`:''}${last?`<div class="cookie-server-last"><strong>${last.returning?'Známý prohlížeč':'Nový identifikátor'} · ${esc(last.id)}</strong><p>${last.received?'Přijatá hlavička:':'Požadavek neobsahoval cookie.'}</p>${last.received?`<code>Cookie: ${esc(last.received)}</code>`:''}<p>Hlavička připravená do odpovědi:</p><code>Set-Cookie: ${esc(last.setCookie)}</code>${sim.packets.has(last.packetId)?`<button class="inline-link" data-select-packet="${last.packetId}">Prozkoumat přijatý paket ↗</button>`:''}</div>`:''}<div class="cookie-server-list">${state.visitors.size?[...state.visitors.values()].map(v=>`<article class="cookie-server-row ${last?.id===v.id?'used':''}"><div><strong>${esc(v.id)}</strong>${last?.id===v.id?'<span>Poslední požadavek</span>':''}</div><p>Načtení stránky: <b>${v.loads}</b> · Všechny požadavky: ${v.requests}</p><small>Poslední zdroj: ${esc(v.lastIp)} · ${v.lastProtocol}</small></article>`).join(''):'<p class="empty-table">Žádné záznamy. Otevři web knihovny v některém zařízení.</p>'}</div><div class="note-card" data-device-help="Cookies">Smazání cookies v zařízení tyto záznamy neodstraní. Bez původního ID další požadavek vytvoří nový záznam. ID v1, v2… je názorná pomůcka; nejde o bezpečný přihlašovací token.</div></section>`;
+    return `<section class="cookie-server" aria-label="Serverové záznamy prohlížečů"><div class="section-label">COOKIES · ROZPOZNÁNÍ PROHLÍŽEČE</div><p class="hint" data-device-help="Cookies">Server hledá identifikátor z hlavičky Cookie. IP adresa ani jméno zařízení tento záznam neurčují. Počet načtení roste při GET stránky; odeslání vzkazu POST se počítá jen do všech požadavků.</p>${net.featureEnabled('https')?`<label class="cookie-toggle"><input type="checkbox" data-cookie-secure ${state.secureOnly?'checked':''} ${busy?'disabled':''}> Vyžadovat HTTPS pro cookie · Secure</label><p class="hint" data-device-help="Cookies">Přepínač změní příznak Set-Cookie v příští odpovědi. Již uložená cookie se změní až po jejím přijetí. Cookie se Secure poslanou přes HTTP prohlížeč odmítne.</p>`:''}${last?`<div class="cookie-server-last"><strong>${last.returning?'Známý prohlížeč':'Nový identifikátor'} · ${esc(last.id)}</strong><p>${last.received?'Přijatá hlavička:':'Požadavek neobsahoval cookie.'}</p>${last.received?`<code>Cookie: ${esc(last.received)}</code>`:''}<p>Hlavička připravená do odpovědi:</p><code>Set-Cookie: ${esc(last.setCookie)}</code>${sim.packets.has(last.packetId)?`<button class="inline-link" data-select-packet="${last.packetId}">Prozkoumat přijatý paket ↗</button>`:''}</div>`:''}<div class="cookie-server-list">${state.visitors.size?[...state.visitors.values()].map(v=>`<article class="cookie-server-row ${last?.id===v.id?'used':''}"><div><strong>${esc(v.id)}</strong>${last?.id===v.id?'<span>Poslední požadavek</span>':''}</div><p>Načtení stránky: <b>${v.loads}</b> · Všechny požadavky: ${v.requests}</p><small>Poslední zdroj: ${esc(v.lastIp)} · ${v.lastProtocol}</small></article>`).join(''):'<p class="empty-table">Žádné záznamy. Otevři web YouTube v některém zařízení.</p>'}</div><div class="note-card" data-device-help="Cookies">Smazání cookies v zařízení tyto záznamy neodstraní. Bez původního ID další požadavek vytvoří nový záznam. ID v1, v2… je názorná pomůcka; nejde o bezpečný přihlašovací token.</div></section>`;
   }
   function deviceDetail(n) {
     const junction=net.displayType(n)==='junction';
@@ -343,12 +343,13 @@
       const site=net.hostedSites[n.id];
       html+=serverStorage(site,site.host);
     } else if(n.id==='web') {
-      html+=serverStorage(net.server,'knihovna.test');
+      html+=serverStorage(net.server,'youtube.test');
       html+=serverServices(net.featureEnabled('https')?'HTTP · TCP/80 a HTTPS · TLS nad TCP/443':'HTTP · TCP/80');
-      if(net.featureEnabled('https')&&net.featureEnabled('cookies')){html+=globalThis.InternetLab.authServer(net,sim);html+=globalThis.InternetLab.privacyServer(net,sim);}
+      html+=globalThis.InternetLab.authServer(net,sim);
+      if(net.featureEnabled('https')&&net.featureEnabled('cookies'))html+=globalThis.InternetLab.privacyServer(net,sim);
       if(net.featureEnabled('cookies'))html+=cookieServer();
       const cert=net.server.certificate,last=net.server.lastRequest;
-      if(net.featureEnabled('tls'))html+=`<div class="section-label">HTTPS · CERTIFIKÁT SERVERU</div><div class="note-card"><strong>${esc(cert.name)}</strong>Vydavatel: ${esc(cert.issuer)}<br>${cert.valid&&cert.trusted&&cert.name==='knihovna.test'?'Platný a důvěryhodný pro knihovna.test':'Certifikát neprojde ověřením pro knihovna.test'}</div><label class="field-label" for="web-certificate">MODELOVÝ STAV CERTIFIKÁTU</label><select class="text-input" id="web-certificate" data-web-certificate><option value="valid" ${cert.valid&&cert.trusted&&cert.name==='knihovna.test'?'selected':''}>Platný certifikát</option><option value="expired" ${!cert.valid?'selected':''}>Platnost vypršela</option><option value="wrong-name" ${cert.name!=='knihovna.test'?'selected':''}>Patří jiné doméně</option><option value="untrusted" ${!cert.trusted?'selected':''}>Nedůvěryhodný vydavatel</option></select><p class="hint" data-device-help="Jak zařízení funguje">Prohlížeč certifikát ověří při novém HTTPS spojení. Neplatný certifikát zabrání odeslání formuláře. HTTP certifikát nepoužívá.</p>`;
+      if(net.featureEnabled('tls'))html+=`<div class="section-label">HTTPS · CERTIFIKÁT SERVERU</div><div class="note-card"><strong>${esc(cert.name)}</strong>Vydavatel: ${esc(cert.issuer)}<br>${cert.valid&&cert.trusted&&cert.name==='youtube.test'?'Platný a důvěryhodný pro youtube.test':'Certifikát neprojde ověřením pro youtube.test'}</div><label class="field-label" for="web-certificate">MODELOVÝ STAV CERTIFIKÁTU</label><select class="text-input" id="web-certificate" data-web-certificate><option value="valid" ${cert.valid&&cert.trusted&&cert.name==='youtube.test'?'selected':''}>Platný certifikát</option><option value="expired" ${!cert.valid?'selected':''}>Platnost vypršela</option><option value="wrong-name" ${cert.name!=='youtube.test'?'selected':''}>Patří jiné doméně</option><option value="untrusted" ${!cert.trusted?'selected':''}>Nedůvěryhodný vydavatel</option></select><p class="hint" data-device-help="Jak zařízení funguje">Prohlížeč certifikát ověří při novém HTTPS spojení. Neplatný certifikát zabrání odeslání formuláře. HTTP certifikát nepoužívá.</p>`;
       html+=`${last?`<div class="section-label">POSLEDNÍ ZPRACOVANÝ POŽADAVEK</div><div class="note-card"><strong>${last.secure?'HTTPS · dešifrováno na serveru':'HTTP · přijato jako čitelný text'}</strong>${esc(net.nodes[last.client].name)} · ${esc(last.method)} ${esc(last.path)}<br>Zdroj viděný webem: ${esc(last.sourceIp)}:${last.sourcePort}</div><div class="payload-preview">${esc(requestText(last))}</div>`:''}`;
     } else if(n.id==='vpn') {
       const v=net.vpn,last=v.last,clients=Object.entries(v.clients).filter(([id])=>net.nodeAvailable(id)&&net.vpnPeerValid(id));
@@ -570,10 +571,15 @@
       if(net.setConnectionProfile(id,profile)){delete ui.connectionDrafts[id];render();$(`#monitor-content [data-form="connection-profile"] button`).focus({preventScroll:true});}
       return;
     }
-    if(form==='auth'){const d=ui.authDraft[ui.monitorDevice],address='https://knihovna.test';ui[addressKey(ui.monitorDevice)]=address;if(!sim.auth.validate({...d,device:ui.monitorDevice,address,authOp:d.mode})){reportFieldError(e.target.querySelector(':invalid')||e.target.querySelector('[data-auth-field="email"]')||e.target.querySelector('input'),'Použij jméno o 3–24 znacích (a–z, číslice, _ nebo -), heslo o 4–80 znacích a fiktivní e-mail končící .test.');return;}startAction('web',{address,authOp:d.mode,username:d.username,password:d.password,...(d.mode==='register'?{email:d.email}:{})});return;}
+    if(form==='auth'){
+      const d=ui.authDraft[ui.monitorDevice],address=net.browserFor(ui.monitorDevice).address,en=net.browserFor(ui.monitorDevice).preferences?.language==='en';
+      if(d.mode==='register'&&d.password!==d.confirm){reportFieldError(e.target.querySelector('[data-auth-field="confirm"]'),en?'Passwords do not match.':'Hesla se neshodují.');return;}
+      if(!sim.auth.validate({...d,device:ui.monitorDevice,address,authOp:d.mode})){reportFieldError(e.target.querySelector(':invalid')||e.target.querySelector('input'),en?'Check the username and password.':'Zkontroluj uživatelské jméno a heslo.');return;}
+      ui[addressKey(ui.monitorDevice)]=address;startAction('web',{address,authOp:d.mode,username:d.username,password:d.password});return;
+    }
     if(form==='phish-mail'){if(ui.monitorDevice==='hacker'){const {target,phishBody,phishSubject}=ui.mailComposer.hacker;startMail('phish-send',{target,...(phishSubject!==null&&phishSubject!==undefined?{subject:phishSubject}:{}),...(phishBody!==null&&phishBody!==undefined?{body:phishBody}:{})});}return;}
     if(form==='mail-send'){const {target,subject,body}=ui.mailComposer[ui.monitorDevice];startMail('mail-send',{target:fixedMailRecipient(ui.monitorDevice)||target,subject,body});return;}
-    if(form==='phish-login'){const b=net.browserFor(ui.monitorDevice);ui[addressKey(ui.monitorDevice)]=`${b.loadedSecure?'https':'http'}://knihovna-podpora.test/overeni${b.loadedMessageId?'?zprava='+b.loadedMessageId:''}`;startAction('web',{method:'POST',phishLogin:true,...ui.phishDraft[ui.monitorDevice]});
+    if(form==='phish-login'){const b=net.browserFor(ui.monitorDevice);ui[addressKey(ui.monitorDevice)]=`${b.loadedSecure?'https':'http'}://youtube-podpora.test/overeni${b.loadedMessageId?'?zprava='+b.loadedMessageId:''}`;startAction('web',{method:'POST',phishLogin:true,...ui.phishDraft[ui.monitorDevice]});
     } else if(form==='files-save') {
       if(saveLocal())render();
     } else if(form==='cloud-save') {
@@ -597,7 +603,7 @@
       const device=ui.monitorDevice,state=browserNavigation.state(device),tab=browserNavigation.active(device),busy=sim.status==='running',previousPanel=state?.panel;
       if(!state)return;
       if(b.dataset.browserUrl){if(busy)return;ui[addressKey(device)]=b.dataset.browserUrl;startAction('web');return;}
-      if(b.dataset.browserPage){tab.page=b.dataset.browserPage;state.panel=null;render();return;}
+      if(b.dataset.browserPage){if(busy)return;tab.page=b.dataset.browserPage;state.panel=null;render();return;}
       if(b.dataset.browserTab){if(!browserNavigation.select(device,b.dataset.browserTab,busy))return;}
       else if(b.dataset.browserClose){
         const last=state.tabs.length===1;
@@ -655,15 +661,28 @@
     if(['phish-results'].includes(b.dataset.action)){startPhishing(b.dataset.action);return;}
     if(b.dataset.action==='mail-open'){net.phishing.clients[ui.monitorDevice].opened=true;render();return;}
     if(b.dataset.action==='phish-open'){const m=net.phishing.clients[ui.monitorDevice].inbox;if(!m||sim.phishing.blocked(ui.monitorDevice,m.id))return;ui[addressKey(ui.monitorDevice)]=m.link;openComputerApp('web');startAction('web');return;}
-    if(b.dataset.adsOpen||b.dataset.adsTopic){const address=b.dataset.adsTopic?'https://obchod.test/?tema='+b.dataset.adsTopic:b.dataset.adsOpen==='shop'?'https://obchod.test':b.dataset.adsOpen==='news'?'https://zpravy.test':'https://knihovna.test';ui[addressKey(ui.monitorDevice)]=address;startAction('web',{address});return;}
+    if(b.dataset.adsOpen||b.dataset.adsTopic){const address=b.dataset.adsTopic?'https://obchod.test/?tema='+b.dataset.adsTopic:b.dataset.adsOpen==='shop'?'https://obchod.test':b.dataset.adsOpen==='news'?'https://zpravy.test':'https://youtube.test';ui[addressKey(ui.monitorDevice)]=address;startAction('web',{address});return;}
     if(b.dataset.action==='ads-clear'){if(sim.ads.clear(ui.monitorDevice))render();return;}
-    if(b.dataset.authMode){ui.authDraft[ui.monitorDevice].mode=b.dataset.authMode;render();return;}
-    if(b.dataset.authOp){const address='https://knihovna.test';ui[addressKey(ui.monitorDevice)]=address;startAction('web',{address,authOp:b.dataset.authOp});return;}
+    if(b.dataset.authMode){if(sim.status==='running')return;const d=ui.authDraft[ui.monitorDevice];d.mode=b.dataset.authMode;if(d.mode==='register')Object.assign(d,{username:'',password:'',confirm:''});Object.assign(sim.auth.state.clients[ui.monitorDevice],{error:'',notice:'',state:'ready'});render();return;}
+    if(b.dataset.youtubeSave){
+      if(sim.status==='running')return;
+      const c=sim.auth.state.clients[ui.monitorDevice],tab=browserNavigation.active(ui.monitorDevice);
+      if(!c.user){ui.authDraft[ui.monitorDevice].mode='login';tab.page='account';render();return;}
+      startAction('web',{address:net.browserFor(ui.monitorDevice).address,authOp:c.watchLater.includes(b.dataset.youtubeSave)?'remove':'save',videoId:b.dataset.youtubeSave});return;
+    }
+    if(b.dataset.authOp){
+      if(sim.status==='running')return;
+      if(b.dataset.authOp==='saved'){
+        if(!sim.auth.state.clients[ui.monitorDevice].user){browserNavigation.active(ui.monitorDevice).page='account';ui.authDraft[ui.monitorDevice].mode='login';render();return;}
+        browserNavigation.active(ui.monitorDevice).page='saved';
+      }
+      const address=net.browserFor(ui.monitorDevice).address;ui[addressKey(ui.monitorDevice)]=address;startAction('web',{address,authOp:b.dataset.authOp});return;
+    }
     if(b.dataset.action==='privacy-panel'){ui.privacyOpen[ui.monitorDevice]=!ui.privacyOpen[ui.monitorDevice];render();$('[data-action=privacy-panel]')?.focus({preventScroll:true});return;}
-    if(b.dataset.privacyOp){const address='https://knihovna.test';ui[addressKey(ui.monitorDevice)]=address;startAction('web',{address,privacyOp:b.dataset.privacyOp});return;}
+    if(b.dataset.privacyOp){const address='https://youtube.test';ui[addressKey(ui.monitorDevice)]=address;startAction('web',{address,privacyOp:b.dataset.privacyOp});return;}
     if(b.dataset.action==='cookie-panel'){ui.cookieOpen[ui.monitorDevice]=!ui.cookieOpen[ui.monitorDevice];render();$('[data-action="cookie-panel"]')?.focus({preventScroll:true});return;}
     if(['cookie-clear','cookie-time'].includes(b.dataset.action)){if(!net.featureEnabled('cookies')||sim.status==='running')return;if(b.dataset.action==='cookie-clear'){globalThis.InternetLab.WebCookies.clear(net.browserFor(ui.monitorDevice).cookies);}else{net.advanceCookieTime();}render();return;}
-    if(b.dataset.webProtocol){const address=globalThis.InternetLab.webAddress(browserNavigation.active(ui.monitorDevice).url||ui[addressKey(ui.monitorDevice)]);ui[addressKey(ui.monitorDevice)]=address?.server==='phish-web'?`${b.dataset.webProtocol}://knihovna-podpora.test/overeni${address.messageId?'?zprava='+address.messageId:''}`:`${b.dataset.webProtocol}://${address?.host||'knihovna.test'}${address?.path==='/'?'':address?.path||''}`;startAction('web');return;}
+    if(b.dataset.webProtocol){const address=globalThis.InternetLab.webAddress(browserNavigation.active(ui.monitorDevice).url||ui[addressKey(ui.monitorDevice)]);ui[addressKey(ui.monitorDevice)]=address?.server==='phish-web'?`${b.dataset.webProtocol}://youtube-podpora.test/overeni${address.messageId?'?zprava='+address.messageId:''}`:`${b.dataset.webProtocol}://${address?.host||'youtube.test'}${address?.path==='/'?'':address?.path||''}`;startAction('web');return;}
     if(b.dataset.messageType){const key=messageKey(ui.monitorDevice,'messageType');ui[key]=b.dataset.messageType;render();$(`[data-message-type="${ui[key]}"]`).focus({preventScroll:true});return;}
     if(b.dataset.action==='satellite-view'){net.setSatelliteView(!net.satellite.clearView);if(!resumeMessage())render();return;}
     if(b.dataset.action==='close-device'){closeDevice();return;}
@@ -718,7 +737,7 @@
     if(b.dataset.computerApp){openComputerApp(b.dataset.computerApp);return;}
     if(b.dataset.action==='close-monitor'||b.dataset.action==='show-map'){closeMonitor();return;}
     if(b.dataset.action==='computer-home'){openComputerApp('desktop');return;}
-    if(b.dataset.action==='open-library'){ui[addressKey(ui.monitorDevice)]='knihovna.test';startAction('web');return;}
+    if(b.dataset.action==='open-library'){ui[addressKey(ui.monitorDevice)]='youtube.test';startAction('web');return;}
     if(b.dataset.action==='resume-message'){resumeMessage(true);return;}
     if(b.dataset.selectNode) {if(b.dataset.openTab){if(b.dataset.selectNode==='cafe-attacker')ui.cafeAttackerTab=b.dataset.openTab;else if(b.dataset.selectNode==='cafe')ui.cafeTab=b.dataset.openTab;else if(b.dataset.selectNode==='hacker')ui.hackerTab=b.dataset.openTab;else if(b.dataset.selectNode==='cabin')ui.cabinTab=b.dataset.openTab;else if(b.dataset.selectNode==='friend')ui.friendTab=b.dataset.openTab;else if(b.dataset.selectNode==='phone')ui.phoneTab=b.dataset.openTab;else ui.tab=b.dataset.openTab;}select('node',b.dataset.selectNode);if(b.hasAttribute('data-auth-server'))$('.auth-server')?.scrollIntoView({block:'start'});if(b.hasAttribute('data-privacy-server'))$('.privacy-server')?.scrollIntoView({block:'start'});}
     else if(b.dataset.selectLink)select('link',b.dataset.selectLink);
@@ -753,7 +772,7 @@
       if(e.target.dataset.privacyHold){if(sim.status==='running')return;sim.privacy.setHold(e.target.dataset.privacyHold,e.target.checked);render();$(`[data-privacy-hold="${e.target.dataset.privacyHold}"]`)?.focus({preventScroll:true});return;}
       if(e.target.hasAttribute('data-cookie-allowed')){if(!net.featureEnabled('cookies')||sim.status==='running')return;net.browserFor(ui.monitorDevice).cookies.allowed=e.target.checked;render();$('[data-cookie-allowed]')?.focus({preventScroll:true});return;}
       if(e.target.hasAttribute('data-cookie-secure')){if(!net.featureEnabled('cookies')||sim.status==='running')return;net.server.cookies.secureOnly=e.target.checked;render();$('[data-cookie-secure]')?.focus({preventScroll:true});return;}
-      if(e.target.hasAttribute('data-web-certificate')){const value=e.target.value;Object.assign(net.server.certificate,{name:value==='wrong-name'?'jiny-web.test':'knihovna.test',valid:value!=='expired',trusted:value!=='untrusted'});render();$('#web-certificate').focus({preventScroll:true});return;}
+      if(e.target.hasAttribute('data-web-certificate')){const value=e.target.value;Object.assign(net.server.certificate,{name:value==='wrong-name'?'jiny-web.test':'youtube.test',valid:value!=='expired',trusted:value!=='untrusted'});render();$('#web-certificate').focus({preventScroll:true});return;}
       if(e.target.hasAttribute('data-cloud-share-user')){ui.cloud[ui.monitorDevice].shareUser=e.target.value;return;}
       if(e.target.hasAttribute('data-receipts')){net.friend.receipts=e.target.checked;if(net.friend.read&&net.friend.receipts&&sim.markRead('friend'))playAutomatically();render();}
     });
@@ -821,7 +840,7 @@
   let settingsWasPlaying=false;
   const settingsPanel=new globalThis.InternetLab.SettingsPanel({getSettings:()=>net.settings,onOpen:()=>{ui.networkPanel=null;settingsWasPlaying=playing;stop();render();},onApply:applySettings,onClose:()=>{if(settingsWasPlaying)resumePlayback();else render();},onTutorial:()=>{tutorial.start();settingsPanel.dialog.close();tutorial.sync();}});
   tutorial=new globalThis.InternetLab.TutorialPanel({
-    snapshot:()=>({run:sim.run,status:sim.status,playing,settingsOpen:settingsPanel.dialog.open,monitorOpen:ui.monitorOpen,device:ui.monitorDevice,app:ui[tabKey(ui.monitorDevice)],packetOpen:ui.packetOpen,isLibrary:sim.action?.type==='web'&&sim.clientId()==='laptop'&&sim.webHost()==='knihovna.test',libraryReady:net.browser.state==='ready'&&net.browser.content!==null&&net.browser.pageType==='library',error:net.displayText(sim.current?.description||'')}),
+    snapshot:()=>({run:sim.run,status:sim.status,playing,settingsOpen:settingsPanel.dialog.open,monitorOpen:ui.monitorOpen,device:ui.monitorDevice,app:ui[tabKey(ui.monitorDevice)],packetOpen:ui.packetOpen,isLibrary:sim.action?.type==='web'&&sim.clientId()==='laptop'&&sim.webHost()==='youtube.test',libraryReady:net.browser.state==='ready'&&net.browser.content!==null&&net.browser.pageType==='library',error:net.displayText(sim.current?.description||'')}),
     begin:()=>{tutorialPaused={run:sim.run,playing:playing||settingsWasPlaying};settingsWasPlaying=false;stop();},
     end:()=>{const saved=tutorialPaused;tutorialPaused=null;if(saved?.playing&&saved.run===sim.run&&sim.status==='running'){if(settingsPanel.dialog.open)settingsWasPlaying=true;else if(!ui.packetOpen)resumePlayback();}},
     prepare:()=>{

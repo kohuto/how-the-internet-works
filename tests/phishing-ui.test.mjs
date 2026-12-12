@@ -42,7 +42,7 @@ test('Attacker sent mail appears only after SMTP acknowledgement, remains indepe
   assert.equal(s.net.phishing.clients.hacker.sent.length,0);assert(!mailApp(s.net,s,ui,'hacker').includes('data-gmail-sent="1"'));
   finish(s);assert.deepEqual(s.net.phishing.hacker,admin);assert.equal(s.net.phishing.clients.hacker.sent.length,1);
   s.net.mail.boxes.laptop[0].subject='Změněný serverový obsah';ui.mailComposer.hacker.sentId='1';
-  const html=mailApp(s.net,s,ui,'hacker');assert(html.includes('Ověření čtenářského účtu'));assert(!html.includes('Změněný serverový obsah'));
+  const html=mailApp(s.net,s,ui,'hacker');assert(html.includes('Ověření účtu YouTube'));assert(!html.includes('Změněný serverový obsah'));
   assert(html.includes('gmail-sent-link'));assert(!html.includes('data-action="phish-open"'));assert(!html.includes('data-action="phish-report"'));
   assert(s.start('mail-check',{device:'hacker'}));finish(s);assert.deepEqual(s.net.phishing.clients.hacker.items,[]);
 });
@@ -63,7 +63,7 @@ test('Captured credentials are visible only in the separate admin app after the 
 test('All stored websites show escaped HTML source without rendering or delivering a client page',()=>{
   const s=create(),n=s.net;
   const sites=[
-    [n.server,()=>serverStorage(n.server,'knihovna.test'),libraryHTML],
+    [n.server,()=>serverStorage(n.server,'youtube.test'),libraryHTML],
     ...Object.values(n.hostedSites).map(site=>[site,()=>serverStorage(site,site.host),libraryHTML]),
     [n.phishing,()=>phishingServerDetail(n,s,n.nodes['phish-web']),phishingHTML],
     ...['shop','news'].map(id=>[n.ads.sites[id],()=>adsServer(n,s,n.nodes[id]),page=>partnerHTML(page,id)])
@@ -84,7 +84,7 @@ test('All stored websites show escaped HTML source without rendering or deliveri
 test('Phishing server shares the HTML file view and keeps captured records separate from client copies',()=>{
   const s=create();capture(s);
   const w=s.net.phishing,client=s.net.browser,before=structuredClone(w.captures),run=s.run;
-  const regular=serverStorage(s.net.server,'knihovna.test'),detail=phishingServerDetail(s.net,s,s.net.nodes['phish-web']);
+  const regular=serverStorage(s.net.server,'youtube.test'),detail=phishingServerDetail(s.net,s,s.net.nodes['phish-web']);
   for(const fragment of ['class="server-storage"','class="server-folder"','class="server-file"','class="server-html-source"','index.html']){assert(regular.includes(fragment));assert(detail.includes(fragment));}
   assert(detail.includes('class="server-file server-capture"'));assert(detail.includes('data-detail-key="phish-capture-1"'));
   const record=[...w.captures.values()][0];for(const value of [record.username,record.password,record.sourceIp,'POSLEDNÍ ZPRACOVANÝ POŽADAVEK'])assert(detail.includes(value));
@@ -98,7 +98,7 @@ test('Phishing server shares the HTML file view and keeps captured records separ
 
 test('Edited example login reaches the server and admin copy only through delivered HTTP or HTTPS requests',()=>{
   for(const secure of [false,true]){
-    const s=new Simulation(new Network(new LabSettings({features:['hacker',...(secure?['tls']:[])]}))),address=(secure?'https':'http')+'://knihovna-podpora.test/overeni',username='novy-ctenar <b>🐎</b>',password='Vlastni-ukazka-123';
+    const s=new Simulation(new Network(new LabSettings({features:['hacker',...(secure?['tls']:[])]}))),address=(secure?'https':'http')+'://youtube-podpora.test/overeni',username='novy-ctenar <b>🐎</b>',password='Vlastni-ukazka-123';
     assert(s.start('web',{device:'laptop',address}));finish(s);
     const ui={phishDraft:{laptop:{username,password}}},html=phishingPage(s.net,s,'laptop',s.net.browser,ui);
     assert(html.includes('novy-ctenar &lt;b&gt;'));assert(!html.includes('readonly'));assert(html.includes('data-field="phishPassword"'));

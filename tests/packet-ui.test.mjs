@@ -42,7 +42,7 @@ test('TTL, split headers and frames are independent session-only details; payloa
 test('Base HTTP reveals ports, request and received HTML, but hides frame MAC addresses, TTL and SEQ',()=>{
   const net=network(),sim=run(net),request=packet(sim,'http-request'),response=packet(sim,'http-response');
   const html=packetView(net,request);
-  assert(html.includes('GET / HTTP/1.1'));assert(html.includes('Host: knihovna.test'));
+  assert(html.includes('GET / HTTP/1.1'));assert(html.includes('Host: youtube.test'));
   assert(html.includes(request.src));assert(html.includes(request.dst));
   assert(!html.includes('Ethernetový rámec'));assert(!html.includes('Zdrojová MAC'));assert(!html.includes(request.frame.src));assert(!html.includes(request.frame.dst));
   assert(!html.includes('TTL'));assert(!html.includes('TCP HLAVIČKA'));
@@ -52,7 +52,7 @@ test('Base HTTP reveals ports, request and received HTML, but hides frame MAC ad
   assert(!html.includes('<dt>Protokol</dt>'));
   const body=packetView(net,response);
   assert(body.includes(`<dt>Zdrojový port → cílový port</dt><dd>${response.sport} → ${response.dport}</dd>`));
-  assert(body.includes('HTTP/1.1 200 OK'));assert(body.includes('&lt;h1&gt;Dnes otevřeno do 16 hodin&lt;/h1&gt;'));
+  assert(body.includes('HTTP/1.1 200 OK'));assert(body.includes('&lt;h1&gt;Videa pro tebe&lt;/h1&gt;'));
   assert(!body.includes('<h1>'),'Received markup must be displayed as text');
 });
 
@@ -60,7 +60,7 @@ test('The frames option reveals real Ethernet and Wi-Fi MACs at every observed h
   for(const mode of ['cable','wifi']) {
     const net=network(['wifi']),sim=new Simulation(net),observed=[],nodes=new Set();
     assert(net.setAccess('laptop',mode)||net.access.laptop.mode===mode);
-    assert(sim.start('web',{address:'http://knihovna.test/'}));
+    assert(sim.start('web',{address:'http://youtube.test/'}));
     for(let i=0;sim.status==='running'&&i<4000;i++) {
       const e=sim.advance();
       if(e.kind==='hop'&&!e.copy&&e.packet.frame?.src) {
@@ -122,18 +122,18 @@ test('Individual photo bytes remain visible with TCP hidden; lesson labels and a
 });
 
 test('TLS shows public handshake and encrypted bytes without revealing protected HTTP or cookies',()=>{
-  const net=network(['tls','cookies']),sim=run(net,'web',{address:'https://knihovna.test/',method:'POST',message:'TAJNY-VZKAZ-<script>'});
+  const net=network(['tls','cookies']),sim=run(net,'web',{address:'https://youtube.test/',method:'POST',message:'TAJNY-VZKAZ-<script>'});
   const encrypted=packetView(net,packet(sim,'https-request'));
   assert(encrypted.includes('DATA · TLS'));assert(encrypted.includes(hex(packet(sim,'https-request').payload.record.data.slice(0,160))));
   for(const secret of ['TAJNY-VZKAZ','POST /','Cookie:','Set-Cookie:'])assert(!encrypted.includes(secret),secret);
   const hello=packetView(net,packet(sim,'tls-client-hello'));
-  assert(hello.includes('ClientHello'));assert(hello.includes('Server Name (SNI): knihovna.test'));
+  assert(hello.includes('ClientHello'));assert(hello.includes('Server Name (SNI): youtube.test'));
   assert(!hello.includes('TCP HLAVIČKA'));assert(!hello.includes('TTL'));
 });
 
 test('The visible VPN envelope contains only its UDP/IP fields and encrypted bytes, without tunnel history or inner data',()=>{
   const net=network(['vpn']),sim=new Simulation(net);assert(net.setVPN('laptop',true));
-  assert(sim.start('web',{address:'http://knihovna.test/',method:'POST',message:'VPN-SECRET'}));
+  assert(sim.start('web',{address:'http://youtube.test/',method:'POST',message:'VPN-SECRET'}));
   let outer;
   for(let i=0;i<100&&!outer;i++){sim.advanceFrame();outer=[...sim.packets.values()].find(p=>p.kind.startsWith('vpn-'));}
   assert(outer);outer=structuredClone(outer);
@@ -156,12 +156,12 @@ test('DNS previews contain only the requested name and answer, with actual UDP h
     assert(packetView(net,p).includes(`<dt>Zdrojový port → cílový port</dt><dd>${p.sport} → ${p.dport}</dd>`));
   }
   const data=html=>html.match(/<div class="payload-preview">([^<]*)<\/div>/)?.[1];
-  assert(query.includes('HLAVIČKA PAKETU'));assert(!query.includes('UDP HLAVIČKA'));assert.equal(data(query),'knihovna.test');
+  assert(query.includes('HLAVIČKA PAKETU'));assert(!query.includes('UDP HLAVIČKA'));assert.equal(data(query),'youtube.test');
   net.settings=new LabSettings({features:['dns'],details:{headers:true}});
   const detailed=packetView(net,packet(sim,'dns-query'));
   assert(detailed.includes('IP HLAVIČKA'));assert(detailed.includes('UDP HLAVIČKA'));
   assert(!detailed.includes('Pořadí paketu'));
-  assert.equal(data(answer),'203.0.113.10');assert.equal(data(detailed),'knihovna.test');
+  assert.equal(data(answer),'203.0.113.10');assert.equal(data(detailed),'youtube.test');
   assert(!query.includes('SEQ'));assert(!query.includes('TTL'));
 });
 

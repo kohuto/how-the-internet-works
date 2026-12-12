@@ -88,7 +88,7 @@ test('Transfer captions describe the user action and distinguish message attachm
   const s=model();for(const [messageType,caption] of [['text','Posílám zprávu'],['image','Posílám obrázek'],['video','Posílám video']]){
     if(s.status==='running')s.status='stopped';assert(s.start('message',{messageType}));assert.equal(transferCaption(s),caption);
   }
-  s.status='stopped';s.start('web');assert.equal(transferCaption(s),'Načítám knihovnu');
+  s.status='stopped';s.start('web');assert.equal(transferCaption(s),'Načítám YouTube');
 });
 test('Cancelling a transfer clears the thumbnail and all delayed returns',()=>{
   for(const phase of ['departing','map','expanded']){

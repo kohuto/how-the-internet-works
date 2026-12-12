@@ -45,14 +45,14 @@ test('Fictional credentials arrive at the fake endpoint before any copy is avail
 
 test('Reporting the message blocks this campaign before form packets leave; known library remains available',()=>{
  const s=new Simulation();send(s);fetch(s);visit(s);assert(s.phishing.report('laptop'));assert(s.phishing.blocked('laptop',1));
- submit(s);assert.equal(s.status,'failed');assert.equal(s.net.phishing.captures.size,0);assert(![...s.packets.values()].some(p=>p.kind==='https-request'));run(s,'web',{device:'laptop',address:'https://knihovna.test'});assert.equal(s.status,'success');assert.equal(s.net.browser.pageType,'library');
+ submit(s);assert.equal(s.status,'failed');assert.equal(s.net.phishing.captures.size,0);assert(![...s.packets.values()].some(p=>p.kind==='https-request'));run(s,'web',{device:'laptop',address:'https://youtube.test'});assert.equal(s.status,'success');assert.equal(s.net.browser.pageType,'library');
  send(s);fetch(s);assert.equal(s.net.phishing.clients.laptop.inbox.id,2);assert(!s.phishing.blocked('laptop',2));
 });
 
 test('The legitimate cookie stays bound to the library and is never sent to the lookalike domain',()=>{
- const s=new Simulation();run(s,'web',{address:'https://knihovna.test'});const cookie=structuredClone(s.net.browser.cookies.items);send(s);fetch(s);visit(s);submit(s);
+ const s=new Simulation();run(s,'web',{address:'https://youtube.test'});const cookie=structuredClone(s.net.browser.cookies.items);send(s);fetch(s);visit(s);submit(s);
  assert.equal(s.net.phishing.lastWeb.cookie,'');assert.deepEqual(s.net.browser.cookies.items,cookie);assert.equal(s.net.server.cookies.visitors.size,1);
- run(s,'web',{address:'https://knihovna.test'});assert.equal(s.net.browser.visitor.id,'v1');assert.equal(s.net.browser.visitor.loads,2);
+ run(s,'web',{address:'https://youtube.test'});assert.equal(s.net.browser.visitor.id,'v1');assert.equal(s.net.browser.visitor.loads,2);
 });
 
 test('The scenario works through all recipient accesses, including satellite, and keeps requests/responses bound through VPN',()=>{
@@ -86,12 +86,12 @@ test('TLS corruption, an invalid fake-site certificate or interrupted access pre
 });
 
 test('Mail/admin payloads and HTTPS credential payloads are opaque in transit, while HTTP credentials are visible',()=>{
- const s=new Simulation();const mail=send(s);assert(mail.some(e=>e.kind==='hop'&&e.packet.connection==='smtp'));assert(mail.filter(e=>e.kind==='hop'&&e.packet.connection==='smtp').every(e=>e.packet.payload.record&&!JSON.stringify(e.packet).includes('Ověření čtenářského účtu')));fetch(s);const secure=capture(s);
+ const s=new Simulation();const mail=send(s);assert(mail.some(e=>e.kind==='hop'&&e.packet.connection==='smtp'));assert(mail.filter(e=>e.kind==='hop'&&e.packet.connection==='smtp').every(e=>e.packet.payload.record&&!JSON.stringify(e.packet).includes('Ověření účtu YouTube')));fetch(s);const secure=capture(s);
  assert(secure.filter(e=>e.kind==='hop'&&e.packet.kind==='https-request').every(e=>!JSON.stringify(e.packet).includes(DEMO_LOGIN.password)));
  run(s,'web',{address:link(s).replace('https:','http:'),method:'POST',phishLogin:true});assert.equal(s.status,'success');assert([...s.packets.values()].some(p=>p.kind==='http-request'&&requestText(p.payload).includes(DEMO_LOGIN.password)));assert(s.current.description.includes('HTTP'));assert(!s.current.description.includes('dešifrovala'));
 });
 
 test('Web navigation accepts only the two fixed model domains and keeps fake-domain query identifiers',()=>{
- for(const value of ['https://example.com','https://knihovna-podpora.test.evil','https://knihovna-podpora.test/other','https://knihovna-podpora.test/overeni?url=https://example.com','javascript:alert(1)'])assert.equal(webAddress(value),null);
- const a=webAddress('https://knihovna-podpora.test/overeni?zprava=7');assert.equal(a.server,'phish-web');assert.equal(a.messageId,7);assert.equal(a.host,PHISH_HOST);assert.equal(webAddress('https://knihovna.test').server,'web');
+ for(const value of ['https://example.com','https://youtube-podpora.test.evil','https://youtube-podpora.test/other','https://youtube-podpora.test/overeni?url=https://example.com','javascript:alert(1)'])assert.equal(webAddress(value),null);
+ const a=webAddress('https://youtube-podpora.test/overeni?zprava=7');assert.equal(a.server,'phish-web');assert.equal(a.messageId,7);assert.equal(a.host,PHISH_HOST);assert.equal(webAddress('https://youtube.test').server,'web');
 });

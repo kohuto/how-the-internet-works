@@ -3,7 +3,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 const {Network,LabSettings,Simulation,connectionPanel,computerView,mitmApp,MITM_TITLE}=globalThis.InternetLab;
 const create=()=>new Simulation(new Network(new LabSettings({features:['mitm']})));
 function finish(s,expected='success'){for(let i=0;i<2000&&s.status==='running';i++)s.advanceFrame();assert.equal(s.status,expected,s.current?.description);}
-const web=s=>s.start('web',{device:'cafe',address:'http://knihovna.test/'});
+const web=s=>s.start('web',{device:'cafe',address:'http://youtube.test/'});
 
 test('Cafe starts offline and trusted Wi-Fi requires the correct password with no generic Wi-Fi bypass',()=>{
  const s=create(),n=s.net;assert.equal(n.access.cafe.mode,'offline');assert(!n.accessReady('cafe'));

@@ -63,7 +63,7 @@
       const id=/^[0-9]+$/.test(rawId)?Number(rawId):rawId,body=m[5].replace(/\r\n/g,'\n').replace(/^\.\./gm,'.');
       const message={id,source,target,from:m[2],fromName:source==='hacker'?mailTemplate(target,id).fromName:this.net.nodes[source].name,to:m[3],subject:m[4],body};
       if(source==='hacker'){
-        const link=/\n\n([^\n]+)\n(https:\/\/knihovna-podpora\.test\/overeni\?zprava=[0-9]+)$/.exec(body);
+        const link=/\n\n([^\n]+)\n(https:\/\/youtube-podpora\.test\/overeni\?zprava=[0-9]+)$/.exec(body);
         if(link)Object.assign(message,{body:body.slice(0,link.index),linkLabel:link[1],link:link[2]});
       }
       return message;

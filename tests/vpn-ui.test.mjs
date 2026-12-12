@@ -5,7 +5,7 @@ const clients=['laptop','friend','phone','cabin','hacker','cafe'];
 const create=(vpn=true)=>new Simulation(new Network(new LabSettings({features:[...(vpn?['vpn']:[]),'friend','phone','satellite','hacker','mitm']})));
 const view=(s,id='laptop',tab='vpn')=>computerView(s.net,s,{monitorDevice:id,tab,friendTab:tab,phoneTab:tab,cabinTab:tab,hackerTab:tab,cafeTab:tab,cafeAttackerTab:tab});
 function finish(s,expected='success'){for(let i=0;i<30000&&s.status==='running';i++)s.advanceFrame();assert.equal(s.status,expected,s.current?.description);}
-function web(s,id='laptop'){assert(s.start('web',{device:id,address:'http://knihovna.test/'}));finish(s);}
+function web(s,id='laptop'){assert(s.start('web',{device:id,address:'http://youtube.test/'}));finish(s);}
 
 test('The optional VPN app belongs to each real client, and physical connection settings have no VPN control',()=>{
   for(const enabled of [false,true]){
@@ -41,7 +41,7 @@ test('Unavailable VPN is shown honestly, can be disabled, and never falls back t
     if(failure==='server')n.toggleNode('vpn');else n.setAccess('laptop','offline');
     assert(!n.vpnPeerValid('laptop'));assert(view(s).includes('vpn-unavailable'));
     assert(view(s).includes('aria-label="Odpojit VPN"'));
-    const lastRequest=n.server.lastRequest;assert(lastRequest);assert(s.start('web',{device:'laptop',address:'http://knihovna.test/'}));finish(s,'failed');
+    const lastRequest=n.server.lastRequest;assert(lastRequest);assert(s.start('web',{device:'laptop',address:'http://youtube.test/'}));finish(s,'failed');
     assert.equal(n.server.lastRequest,lastRequest);
     assert(n.setVPN('laptop',false));assert(view(s).includes('vpn-off'));
   }

@@ -103,7 +103,7 @@
     start(type,payload={}) {
       if(this.status==='running')return false;
       if(type==='web'&&!this.net.featureEnabled('https')){
-        const address=this.net.webAddress(payload.address||'knihovna.test');
+        const address=this.net.webAddress(payload.address||'youtube.test');
         if(address)payload={...payload,address:address.url};
       }
       const feature={print:'printer',message:'instagram',cloud:'cloud',replicate:'cloud',chatbot:'chatbot','phish-send':'hacker','phish-results':'hacker'}[type];
@@ -148,8 +148,8 @@
       } else if(type==='web') {
         if(payload.authOp)this.auth.begin(this.clientId());
         if(payload.privacyOp){this.privacy.begin(this.action.payload);this.lastAction.payload={...this.action.payload};}
-        const secure=!!webAddress(payload.address||'knihovna.test')?.secure;
-        Object.assign(this.browser(),{state:'loading',error:'',address:payload.address||'knihovna.test',secure,tlsPhase:this.net.featureEnabled('dns')?'dns':secure&&this.net.featureEnabled('tls')?'handshake':'request',certificateVerified:false});
+        const secure=!!webAddress(payload.address||'youtube.test')?.secure;
+        Object.assign(this.browser(),{state:'loading',error:'',address:payload.address||'youtube.test',secure,tlsPhase:this.net.featureEnabled('dns')?'dns':secure&&this.net.featureEnabled('tls')?'handshake':'request',certificateVerified:false});
         this.next([{kind:'prepare',title:`${this.clientName()} připravuje otevření webu`,description:this.net.featureEnabled('dns')?'Nejprve potřebuje IP adresu serveru.':secure?(this.net.featureEnabled('tls')?'Naváže zabezpečené spojení a požádá server o stránku.':'Použije připravené zabezpečené spojení a požádá server o stránku.'):'Požádá server o stránku.',node:this.clientId()}]);
       } else if(type==='print') {
         this.net.printer.state='sending';
@@ -344,7 +344,7 @@
       this.finish('Kopie dorazila do cloudového centra B','Soubory, verze i přístupová práva jsou zkopírované. Centrum B je může poskytovat ke čtení.','cloud-backup');
     }
     webTarget() {return this.ads.address()?.server||'web';}
-    webHost() {return this.ads.address()?.host||'knihovna.test';}
+    webHost() {return this.ads.address()?.host||'youtube.test';}
     webSecure() {return !!this.ads.address()?.secure;}
     webCertificate(target=this.webTarget()) {return this.ads.certificate(target)||(target==='phish-web'?this.net.phishing.certificate:this.net.server.certificate);}
     verifyWebCertificate(cert,packet=null) {
@@ -390,7 +390,7 @@
       const meta={secure,sourceIp:packet.src,packetId:packet.id};
       const file=server.files['index.html'];
       const cookies=this.net.featureEnabled('cookies')?(this.privacy.shouldRecord(request)?WebCookies.respond(server.cookies,request,meta,this.net.cookieTime):{greeting:'Dobrovolný profil a historie tohoto účtu byly vymazány. Sběr zůstává vypnutý.'}):{};
-      const response={status:200,cacheControl:'no-store',fileName:file.name,document:structuredClone(file.content),title:file.content.title,preferences:LibraryPreferences.fromHeader(this.net.featureEnabled('cookies')?request.cookie:''),revision:server.revision,receipt:request.method==='POST'?request.message:'',...cookies};
+      const response={status:200,cacheControl:'no-store',fileName:file.name,document:structuredClone(file.content),title:file.content.title,viewer:this.auth.viewer(request,secure),preferences:LibraryPreferences.fromHeader(this.net.featureEnabled('cookies')?request.cookie:''),revision:server.revision,receipt:request.method==='POST'?request.message:'',...cookies};
       if(this.net.featureEnabled('cookies'))this.privacy.observe(request,response,meta);
       response.bodyBytes=encoder.encode(responseBody(response)).length;return response;
     }
@@ -399,13 +399,14 @@
       if(response.advertising){this.ads.receive(response);return;}
       if(response.auth){
         this.auth.receive(this.clientId(),response);Object.assign(this.browser(),{state:'ready',tlsPhase:'done',loadedSecure:secure});
-        this.finish(response.auth.ok?'Odpověď k účtu dorazila':'Server přihlášení odmítl',response.auth.message,this.clientId());return;
+        this.finish(response.auth.ok?'Odpověď k účtu dorazila':'Server žádost odmítl',response.auth.message,this.clientId());return;
       }
       if(response.privacy){
         this.privacy.receive(this.clientId(),response);Object.assign(this.browser(),{state:'ready',tlsPhase:'done',loadedSecure:secure});
         this.finish(response.privacy.ok?(response.privacy.op==='erase'?'Potvrzení výmazu dorazilo do zařízení':'Přehled osobních údajů dorazil do zařízení'):'Server žádost odmítl',response.privacy.ok?'Uživatel vidí až přijatou odpověď. Skutečný stav je v okně webového serveru.':response.privacy.message,this.clientId());return;
       }
       const b=this.browser();if(this.net.featureEnabled('cookies'))WebCookies.receive(b.cookies,response.setCookie,webAddress(b.address),this.net.cookieTime);
+      if(this.webHost()==='youtube.test')this.auth.receivePage(this.clientId(),response.viewer);
       Object.assign(b,{pageType:response.pageType||'library',loadedHost:this.webHost(),loadedMessageId:response.messageId||0,submitted:!!response.submitted,visitor:response.visitor||null,greeting:response.greeting||'',preferences:{...LibraryPreferences.defaults(),...response.preferences},content:response.title,pageDocument:response.document?{...structuredClone(response.document),title:response.title}:null,revision:response.revision,receipt:response.receipt||'',state:'ready',loadedSecure:secure,tlsPhase:'done'});
       if(response.pageType==='phishing'){this.finish(response.submitted?'Ukázkové údaje dorazily na podvodný server':'Podvodná stránka dorazila do prohlížeče',response.submitted?`${secure?'Data se dešifrovala na podvodném serveru.':'Data dorazila čitelným HTTP přenosem na podvodný server.'} Útočník si je může načíst ze svého počítače.`:'Otevření stránky v tomto pokusu neodeslalo přihlašovací údaje. Prohlédni skutečnou doménu.',this.clientId());return;}
       this.finish(this.clientId()==='phone'?'Web se zobrazil na telefonu':'Web se zobrazil na notebooku',`${secure?'Prohlížeč dešifroval odpověď. ':''}Doručený obsah verze ${response.revision}${response.receipt?' včetně potvrzení přijatého vzkazu':''}.${this.net.featureEnabled('cookies')?' '+b.cookies.receiveNote:''}`,this.clientId());
@@ -528,7 +529,7 @@
       if(['ads-prepare','ads-select'].includes(e.kind)){this.ads.handle(e);return this.current;}
       if(['auth-begin','auth-finish'].includes(e.kind)){
         if(!this.net.nodes.web.on)return this.failure('Webový server je vypnutý. Výpočet nemůže dokončit.',p,'web');
-        if(e.kind==='auth-begin')this.auth.beginServer(this.tls.open(p.payload.record,'web','request'),p);else this.auth.complete();
+        if(e.kind==='auth-begin')this.auth.beginServer(p.kind==='https-request'?this.tls.open(p.payload.record,'web','request'):p.payload,p);else this.auth.complete();
         return this.current;
       }
       if(['mail-prepare','mail-part'].includes(e.kind)){this.mail.handle(e);return this.current;}
@@ -569,14 +570,14 @@
         if(!this.net.accessReady(client))return this.failure(`${this.clientName()} nemá dostupné připojení.`,null,client);
         if(this.action.type==='web') {
           const address=webAddress(this.browser().address);
-          if(!address)return this.failure('V modelu otevři knihovna.test, obchod.test nebo zpravy.test, přes HTTP či HTTPS.',null,client);
+          if(!address)return this.failure('V modelu otevři youtube.test, obchod.test nebo zpravy.test, přes HTTP či HTTPS.',null,client);
           if(['shop','news'].includes(address.server)&&this.action.payload.method==='POST')return this.failure('Ukázkové partnerské weby podporují načtení stránky.',null,client);
           const method=this.action.payload.method==='POST'?'POST':'GET';let message=this.action.payload.message||'';
           if(address.server==='phish-web'&&method==='POST'){if(!this.action.payload.phishLogin)return this.failure('Použij formulář s ukázkovým přihlášením.',null,client);message=this.phishing.prepareLogin(address);if(!message)return this.failure(this.phishing.blocked(client,address.messageId)?'Zpráva byla označena jako phishing. Přihlašovací údaje se neodešlou.':'Vyplň jméno do 128 znaků a heslo do 256 znaků.',null,client);}
           if(!this.action.payload.privacyOp&&!this.action.payload.authOp&&address.server!=='phish-web'&&method==='POST'&&(!message.trim()||message.length>160))return this.failure('Vzkaz musí mít 1 až 160 znaků.',null,client);
           this.webRequest={method,path:address.server==='phish-web'?address.path+(address.messageId?'?zprava='+address.messageId:''):method==='POST'?'/vzkaz':address.path,host:address.host,...(method==='POST'?{message}:{})};
           if(this.action.payload.privacyOp){const erase=this.action.payload.privacyOp==='erase';this.webRequest={method:erase?'POST':'GET',path:erase?'/soukromi/vymaz':'/soukromi/udaje',host:address.host,...(erase?{message:JSON.stringify({requestId:this.action.payload.privacyRequestId}),contentType:'application/json'}:{})};}
-          if(this.action.payload.authOp){const {authOp,username,password,email}=this.action.payload;this.webRequest={method:authOp==='status'?'GET':'POST',path:'/ucet/'+authOp,host:address.host,...(authOp!=='status'?{message:JSON.stringify(authOp==='logout'?{}:{username,password,...(authOp==='register'?{email}:{})}),contentType:'application/json'}:{})};}
+          if(this.action.payload.authOp){const {authOp,username,password,email,videoId}=this.action.payload,get=['status','saved'].includes(authOp);this.webRequest={method:get?'GET':'POST',path:'/ucet/'+authOp,host:address.host,...(!get?{message:JSON.stringify(authOp==='logout'?{}:['save','remove'].includes(authOp)?{videoId}:{username,password,...(authOp==='register'&&email?{email}:{})}),contentType:'application/json'}:{})};}
           const cached=this.browser().dnsCache[address.host];
           if(!this.net.featureEnabled('dns')) {
             // With the DNS lesson disabled, endpoint addresses are prepared.
@@ -747,6 +748,7 @@
           this.next([{kind:request?'web-decrypt-request':'web-decrypt-response',node:p.destination,packet:p,title:request?'Server dešifruje a zpracuje požadavek':'Prohlížeč dešifruje odpověď',description:'Čitelný obsah je dostupný na konci zabezpečeného spojení.'}]);
           e.description='Dorazil šifrovaný obsah. Příjemce ho nyní musí dešifrovat a ověřit jeho integritu.';
         } else if(p.kind==='http-request') {
+          if(p.destination==='web'&&p.payload.path.startsWith('/ucet/')){this.next([{kind:'auth-begin',node:'web',packet:p,title:'Server zpracovává požadavek na účet',description:'Přihlašovací údaje dorazily čitelně přes HTTP.'}]);return this.current;}
           if(p.destination==='ads'){this.ads.pending=p.payload;this.browser().tlsPhase='processing';this.next([{kind:'ads-select',node:'ads',packet:p,title:'Reklamní server vybírá obsah',description:'Server přečte požadavek, případně vyhledá svůj profil podle cookie a vybere reklamu.'}]);e.description='Čitelný HTTP požadavek dorazil reklamnímu serveru.';return this.current;}
           const server=this.net.server;
           this.browser().tlsPhase='response';
@@ -755,7 +757,7 @@
           if(['shop','news'].includes(p.destination))e.description='Hlavní web připravil stránku s reklamním kódem. Následně prohlížeč kontaktuje reklamy.test samostatně.';
           else if(p.destination==='phish-web')e.description='Podvodný server připravil odpověď. Při přijetí formuláře se ukázkové údaje uloží právě zde.';
           else if(!this.net.featureEnabled('cookies'))e.description='Server načetl uloženou stránku index.html a připravil odpověď. Její kopie nyní putuje do prohlížeče.';
-          else e.description=`Server ${server.cookies.last.returning?'rozpoznal prohlížeč podle cookie':'vytvořil nové ID prohlížeče'} ${server.cookies.last.id}. Do odpovědi přidal Set-Cookie a obsah verze ${server.revision}. Změna obsahu po tomto okamžiku už tuto odpověď nezmění.`;
+          else if(server.cookies.last)e.description=`Server ${server.cookies.last.returning?'rozpoznal prohlížeč podle cookie':'vytvořil nové ID prohlížeče'} ${server.cookies.last.id}. Do odpovědi přidal Set-Cookie a obsah verze ${server.revision}. Změna obsahu po tomto okamžiku už tuto odpověď nezmění.`;
         } else if(p.kind==='http-response') {
           this.showWeb(p.payload,false);
         } else if(p.kind==='print') {

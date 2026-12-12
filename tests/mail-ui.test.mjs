@@ -70,7 +70,7 @@ test('Server mailboxes expose stored messages before client fetch without changi
 test('Server message previews keep each mailbox separate and escape content and phishing URLs',()=>{
   const s=create();send(s,'Předmět <script>test()</script>','První řádek\n<img src=x onerror=alert(1)>');
   assert(s.start('mail-send',{device:'friend',target:'laptop',subject:'Odpověď',body:'Druhá schránka'}));finish(s);
-  const message=s.net.mail.boxes.friend[0];message.linkLabel='<svg onload=alert(1)>';message.link='https://knihovna-podpora.test/" onclick="alert(1)';
+  const message=s.net.mail.boxes.friend[0];message.linkLabel='<svg onload=alert(1)>';message.link='https://youtube-podpora.test/" onclick="alert(1)';
   const html=mailServerDetail(s.net,s,s.net.nodes.mail);
   for(const key of ['mailbox-laptop-message-1','mailbox-friend-message-1'])assert(html.includes(`data-detail-key="${key}"`));
   assert.equal((html.match(/class="mail-server-message"/g)||[]).length,2);

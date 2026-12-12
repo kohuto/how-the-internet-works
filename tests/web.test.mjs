@@ -13,7 +13,7 @@ function finish(sim) {
   assert.notEqual(sim.status,'running');return events;
 }
 function until(sim,predicate) {for(let i=0;i<1000&&sim.status==='running'&&!predicate();i++)sim.advance();assert(predicate());}
-function run(sim,secure=true,extra={}) {assert(sim.start('web',{address:`${secure?'https':'http'}://knihovna.test`,...extra}));return finish(sim);}
+function run(sim,secure=true,extra={}) {assert(sim.start('web',{address:`${secure?'https':'http'}://youtube.test`,...extra}));return finish(sim);}
 const post={method:'POST',message:'Tajný vzkaz: Žluťoučký kůň 🙂'};
 
 test('HTTP and HTTPS use the same page and server; TLS completes before any protected HTTP request',()=> {
@@ -30,8 +30,8 @@ test('HTTP and HTTPS use the same page and server; TLS completes before any prot
 
 test('A fresh HTTPS visit keeps ordinary DNS and SNI visible while request and response stay opaque',()=> {
   const sim=new Simulation();run(sim,true,post);assert.equal(sim.status,'success');
-  const packets=[...sim.packets.values()];assert(packets.some(p=>p.kind==='dns-query'&&p.payload.name==='knihovna.test'));
-  assert(packets.find(p=>p.kind==='tls-client-hello').payload.publicText.includes('knihovna.test'));
+  const packets=[...sim.packets.values()];assert(packets.some(p=>p.kind==='dns-query'&&p.payload.name==='youtube.test'));
+  assert(packets.find(p=>p.kind==='tls-client-hello').payload.publicText.includes('youtube.test'));
   const protectedPackets=packets.filter(p=>p.payload.record);
   assert.equal(protectedPackets.length,4);
   for(const p of protectedPackets){assert(!JSON.stringify(p).includes(post.message));assert(!JSON.stringify(p.payload).includes('/vzkaz'));}
@@ -39,7 +39,7 @@ test('A fresh HTTPS visit keeps ordinary DNS and SNI visible while request and r
 });
 
 test('HTTP form data is readable in both directions but the server receives it only on actual delivery',()=> {
-  const sim=new Simulation();sim.start('web',{address:'http://knihovna.test',...post});
+  const sim=new Simulation();sim.start('web',{address:'http://youtube.test',...post});
   until(sim,()=>[...sim.packets.values()].some(p=>p.kind==='http-request'));
   const p=[...sim.packets.values()].find(p=>p.kind==='http-request');
   assert.equal(sim.net.server.lastRequest,null);assert.equal(p.initialHeader.dport,80);assert(requestText(p.payload).includes(post.message));
@@ -49,7 +49,7 @@ test('HTTP form data is readable in both directions but the server receives it o
 });
 
 test('HTTPS decrypts on endpoints; the server sees the form before the client receives confirmation',()=> {
-  const sim=new Simulation();sim.start('web',{address:'https://knihovna.test',...post});
+  const sim=new Simulation();sim.start('web',{address:'https://youtube.test',...post});
   until(sim,()=>sim.current?.kind==='deliver'&&sim.current.packet.kind==='https-request');
   assert.equal(sim.net.server.lastRequest,null);assert.equal(sim.net.browser.receipt,'');
   assert.equal(sim.advance().kind,'web-decrypt-request');assert.equal(sim.net.server.lastRequest.message,post.message);assert.equal(sim.net.browser.tlsPhase,'processing');
@@ -64,14 +64,14 @@ test('Expired, untrusted or wrong-domain certificates prevent sending the form; 
     assert.equal(sim.status,'failed');assert.equal(sim.net.server.lastRequest,null);assert.equal(sim.net.browser.certificateVerified,false);
     assert(![...sim.packets.values()].some(p=>p.kind==='https-request'));assert(sim.net.browser.error.includes('certifikát'));
     run(sim,false,post);assert.equal(sim.status,'success');assert.equal(sim.net.browser.receipt,post.message);
-    Object.assign(sim.net.server.certificate,{valid:true,trusted:true,name:'knihovna.test'});run(sim,true,post);assert.equal(sim.status,'success');
+    Object.assign(sim.net.server.certificate,{valid:true,trusted:true,name:'youtube.test'});run(sim,true,post);assert.equal(sim.status,'success');
   }
 });
 
 test('Modified protected request or response fails integrity checks without exposing a new result',()=> {
   for(const kind of ['https-request','https-response','tls-server-response']) {
     const sim=new Simulation();run(sim,false);const previous=sim.net.browser.content;sim.net.server.lastRequest=null;
-    sim.start('web',{address:'https://knihovna.test',...post});
+    sim.start('web',{address:'https://youtube.test',...post});
     until(sim,()=>[...sim.packets.values()].some(p=>p.kind===kind));
     const p=[...sim.packets.values()].find(p=>p.kind===kind);p.payload.record.data[3]^=1;
     finish(sim);assert.equal(sim.status,'failed');assert(sim.net.browser.error.includes('integrity'));
@@ -91,7 +91,7 @@ test('HTTPS handshake and response use observed NAT mappings and monotonically i
 });
 
 test('A lost NAT binding on return prevents a response from being rendered and retry restores it',()=> {
-  const sim=new Simulation();sim.start('web',{address:'https://knihovna.test',...post});
+  const sim=new Simulation();sim.start('web',{address:'https://youtube.test',...post});
   until(sim,()=>[...sim.packets.values()].some(p=>p.kind==='https-response'));sim.net.clearNat('home');finish(sim);
   assert.equal(sim.status,'failed');assert.equal(sim.net.browser.content,null);assert.equal(sim.net.browser.receipt,'');
   assert.equal(sim.net.server.lastRequest.message,post.message);assert(sim.repeat());finish(sim);assert.equal(sim.status,'success');
@@ -108,14 +108,14 @@ test('HTTPS works through laptop Wi-Fi and both phone accesses and fails with th
 });
 
 test('Changing access during TLS stops the old session; repeating uses a new session and address',()=> {
-  const sim=new Simulation();sim.start('web',{address:'https://knihovna.test',...post});until(sim,()=>sim.net.browser.certificateVerified);
+  const sim=new Simulation();sim.start('web',{address:'https://youtube.test',...post});until(sim,()=>sim.net.browser.certificateVerified);
   const session=sim.tls.id;sim.net.setAccess('laptop','wifi');sim.connectionChanged('laptop');assert.equal(sim.status,'failed');
   assert(sim.repeat());finish(sim);assert.equal(sim.status,'success');assert.notEqual(sim.tls.id,session);
   assert.equal([...sim.packets.values()].find(p=>p.kind==='https-request').initialHeader.src,'192.168.10.11');
 });
 
 test('Encrypted response snapshots server content when decrypted request is processed, not at display time',()=> {
-  const sim=new Simulation();sim.start('web',{address:'https://knihovna.test',...post});
+  const sim=new Simulation();sim.start('web',{address:'https://youtube.test',...post});
   until(sim,()=>sim.current?.kind==='web-decrypt-request');const title=sim.net.server.title;
   sim.net.server.title='Pozdější změna';sim.net.server.revision++;finish(sim);
   assert.equal(sim.net.browser.content,title);assert.equal(sim.net.browser.revision,1);
@@ -123,8 +123,8 @@ test('Encrypted response snapshots server content when decrypted request is proc
 });
 
 test('Web addresses are bounded to the model, both schemes share DNS, and UTF-8 form survives transport',()=> {
-  for(const input of ['javascript:alert(1)','https://cizi.test','https://knihovna.test/cizi','knihovna.test.evil'])assert.equal(webAddress(input),null);
-  assert.equal(webAddress(' HTTPS://KNIHOVNA.TEST/ ').secure,true);assert.equal(webAddress('knihovna.test/').secure,false);
+  for(const input of ['javascript:alert(1)','https://cizi.test','https://youtube.test/cizi','youtube.test.evil'])assert.equal(webAddress(input),null);
+  assert.equal(webAddress(' HTTPS://YOUTUBE.TEST/ ').secure,true);assert.equal(webAddress('youtube.test/').secure,false);
   const sim=new Simulation(),message='漢'.repeat(160);run(sim,true,{method:'POST',message});assert.equal(sim.status,'success');assert.equal(sim.net.browser.receipt,message);
   const events=run(sim,false);assert(!events.some(e=>e.kind==='origin'&&e.packet.kind==='dns-query'));
 });
@@ -132,7 +132,7 @@ test('Web addresses are bounded to the model, both schemes share DNS, and UTF-8 
 test('The library file exists before browsing and survives a server power outage',()=>{
   const sim=new Simulation(),file=sim.net.server.files['index.html'];
   assert.equal(file.name,'index.html');assert.equal(file.mediaType,'text/html; charset=utf-8');
-  assert.equal(file.content.title,'Dnes otevřeno do 16 hodin');
+  assert.equal(file.content.title,'Videa pro tebe');
   assert.equal(sim.net.browser.pageDocument,null);assert.equal(sim.net.browser.content,null);
   sim.net.toggleNode('web');run(sim,false);assert.equal(sim.status,'failed');
   assert.equal(sim.net.server.files['index.html'],file);assert.equal(sim.net.browser.pageDocument,null);
@@ -144,7 +144,7 @@ test('HTTP and HTTPS deliver a separate copy of the stored library document',()=
   for(const secure of [false,true]){
     const sim=new Simulation(),file=sim.net.server.files['index.html'];
     file.content.description='Text uložený pouze na serveru 🙂';
-    sim.start('web',{address:`${secure?'https':'http'}://knihovna.test/`});
+    sim.start('web',{address:`${secure?'https':'http'}://youtube.test/`});
     until(sim,()=>[...sim.packets.values()].some(p=>p.kind===(secure?'https-response':'http-response')));
     assert.equal(sim.net.browser.pageDocument,null,'The document is not displayed before the response is processed');
     finish(sim);assert.equal(sim.status,'success');
@@ -153,7 +153,7 @@ test('HTTP and HTTPS deliver a separate copy of the stored library document',()=
     assert.notEqual(sim.net.browser.pageDocument,file.content);
     assert.equal(reply.bodyBytes,new TextEncoder().encode(responseBody(reply)).length);
     assert(responseText(reply).includes('Content-Type: text/html; charset=utf-8'));
-    assert(responseBody(reply).includes('<h1>Dnes otevřeno do 16 hodin</h1>'));
+    assert(responseBody(reply).includes('<h1>Videa pro tebe</h1>'));
     assert(responseBody(reply).includes(file.content.description));
     assert(responseBody(reply).includes(`Identifikátor: ${reply.visitor.id} · načtení stránky: ${reply.visitor.loads}`));
     if(secure)assert(!JSON.stringify([...sim.packets.values()]).includes(file.content.description));
@@ -164,7 +164,7 @@ test('HTTP and HTTPS deliver a separate copy of the stored library document',()=
 test('A document response snapshots the server file and later server changes cannot alter the received copy',()=>{
   for(const secure of [false,true]){
     const sim=new Simulation(),file=sim.net.server.files['index.html'];
-    sim.start('web',{address:`${secure?'https':'http'}://knihovna.test/`});
+    sim.start('web',{address:`${secure?'https':'http'}://youtube.test/`});
     until(sim,()=>[...sim.packets.values()].some(p=>p.kind===(secure?'https-response':'http-response')));
     const reply=secure?sim.webReply:[...sim.packets.values()].find(p=>p.kind==='http-response').payload;
     const sent=structuredClone(reply.document);
@@ -176,11 +176,11 @@ test('A document response snapshots the server file and later server changes can
 
 test('Library HTML escapes stored text and submitted messages without changing their delivered values',()=>{
   const sim=new Simulation(),file=sim.net.server.files['index.html'];
-  file.content.title='<img src=x onerror=alert(1)>';file.content.description='Knihovna & čtenáři';
+  file.content.title='<img src=x onerror=alert(1)>';file.content.description='YouTube & čtenáři';
   run(sim,false,{method:'POST',message:'<script>ukázka</script>'});assert.equal(sim.status,'success');
   const html=responseBody([...sim.packets.values()].find(p=>p.kind==='http-response').payload);
   assert(!html.includes('<img'));assert(!html.includes('<script>'));
-  assert(html.includes('&lt;img'));assert(html.includes('Knihovna &amp; čtenáři'));
+  assert(html.includes('&lt;img'));assert(html.includes('YouTube &amp; čtenáři'));
   assert.equal(sim.net.browser.content,file.content.title);
   assert.equal(sim.net.browser.receipt,'<script>ukázka</script>');
 });

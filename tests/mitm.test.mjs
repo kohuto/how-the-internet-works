@@ -2,7 +2,7 @@ import '../js/network.js';import '../js/cloud.js';import '../js/media.js';import
 import test from 'node:test';import assert from 'node:assert/strict';
 const {Simulation,MITM_TITLE,DEMO_LOGIN}=globalThis.InternetLab;
 function finish(s){const events=[];for(let i=0;i<6000&&s.status==='running';i++){s.advanceFrame();events.push(...structuredClone(s.frame));}assert.notEqual(s.status,'running');return events;}
-function web(s,scheme='http',extra={}){assert(s.start('web',{device:'cafe',address:`${scheme}://knihovna.test`,...extra}));return finish(s);}
+function web(s,scheme='http',extra={}){assert(s.start('web',{device:'cafe',address:`${scheme}://youtube.test`,...extra}));return finish(s);}
 function attack(mode='observe'){const s=new Simulation();s.mitm.configure(true,mode);s.net.setCafeHotspot('rogue');return s;}
 function until(s,condition){for(let i=0;i<6000&&s.status==='running'&&!condition();i++)s.advance();assert(condition());}
 
@@ -25,7 +25,7 @@ test('An evil-twin connection carries both directions through the attacker witho
 });
 
 test('HTTP response is changed only at the attacker; server stays original and client waits for delivery',()=>{
- const s=attack('http');assert(s.start('web',{device:'cafe',address:'http://knihovna.test'}));until(s,()=>s.net.mitm.logs.some(r=>r.kind==='http-response'));
+ const s=attack('http');assert(s.start('web',{device:'cafe',address:'http://youtube.test'}));until(s,()=>s.net.mitm.logs.some(r=>r.kind==='http-response'));
  assert.equal(s.net.browserFor('cafe').content,null);assert.notEqual(s.net.server.title,MITM_TITLE);const row=s.net.mitm.logs.find(r=>r.kind==='http-response');assert(row.changed);assert(row.before.includes(s.net.server.title));assert(row.after.includes(MITM_TITLE));finish(s);assert.equal(s.net.browserFor('cafe').content,MITM_TITLE);
 });
 
@@ -37,7 +37,7 @@ test('Plain HTTP exposes the delivered form and library cookie at the on-path at
 test('Valid HTTPS protects form, cookie and response from HTTP replacement mode',()=>{
  const s=attack('http');web(s,'https');const original=s.net.browserFor('cafe').content;web(s,'https',{method:'POST',message:'TAJNY-VZKAZ-Z-KAVARNY'});
  assert.equal(s.status,'success');assert(s.net.browserFor('cafe').certificateVerified);assert.equal(s.net.browserFor('cafe').content,original);assert.equal(s.net.server.lastRequest.message,'TAJNY-VZKAZ-Z-KAVARNY');
- assert(!JSON.stringify(s.net.mitm.logs).includes('TAJNY-VZKAZ-Z-KAVARNY'));assert(!JSON.stringify(s.net.mitm.logs).includes('navstevnik=v1'));assert(s.net.mitm.logs.some(r=>r.kind==='tls-client-hello'&&r.before.includes('knihovna.test')));assert(s.net.mitm.logs.filter(r=>r.protection==='TLS').every(r=>!r.changed));
+ assert(!JSON.stringify(s.net.mitm.logs).includes('TAJNY-VZKAZ-Z-KAVARNY'));assert(!JSON.stringify(s.net.mitm.logs).includes('navstevnik=v1'));assert(s.net.mitm.logs.some(r=>r.kind==='tls-client-hello'&&r.before.includes('youtube.test')));assert(s.net.mitm.logs.filter(r=>r.protection==='TLS').every(r=>!r.changed));
 });
 
 test('A fraudulent certificate is rejected before sending HTTP data and preserves the old client page',()=>{
@@ -53,7 +53,7 @@ test('Changing ciphertext is detected by TLS and never becomes a silently edited
 test('VPN hides inner HTTP, DNS and TLS from every cafe attack mode without a direct fallback',()=>{
  for(const mode of ['observe','http','certificate','tls']){
   const s=attack(mode);s.net.setVPN('cafe',true);web(s,'http',{method:'POST',message:'SKRYTO-VE-VPN'});assert.equal(s.status,'success',mode);assert.equal(s.net.browserFor('cafe').content,s.net.server.title);assert.equal(s.net.server.lastRequest.sourceIp,s.net.nodes.vpn.ip);
-  assert(s.net.mitm.logs.length);assert(s.net.mitm.logs.every(r=>r.protection==='VPN'&&!r.before&&!r.changed));assert(!JSON.stringify(s.net.mitm.logs).includes('SKRYTO-VE-VPN'));assert(!JSON.stringify(s.net.mitm.logs).includes('knihovna.test'));
+  assert(s.net.mitm.logs.length);assert(s.net.mitm.logs.every(r=>r.protection==='VPN'&&!r.before&&!r.changed));assert(!JSON.stringify(s.net.mitm.logs).includes('SKRYTO-VE-VPN'));assert(!JSON.stringify(s.net.mitm.logs).includes('youtube.test'));
   s.net.toggleNode('vpn');web(s);assert.equal(s.status,'failed');assert(![...s.packets.values()].some(p=>p.kind==='http-request'&&p.location==='cafe-attacker'));
  }
 });
@@ -64,16 +64,16 @@ test('A dead rogue hotspot never silently falls back; trusted Wi-Fi restores ser
 });
 
 test('Other households are unaffected and the cafe sees no traffic that took another path',()=>{
- const s=attack('http');assert(s.start('web',{device:'laptop',address:'http://knihovna.test'}));finish(s);assert.equal(s.status,'success');assert.equal(s.net.browser.content,s.net.server.title);assert.equal(s.net.mitm.logs.length,0);
- s.net.toggleLink('cafe-uplink');assert(s.start('web',{device:'phone',address:'https://knihovna.test'}));finish(s);assert.equal(s.status,'success');assert.equal(s.net.mitm.logs.length,0);
+ const s=attack('http');assert(s.start('web',{device:'laptop',address:'http://youtube.test'}));finish(s);assert.equal(s.status,'success');assert.equal(s.net.browser.content,s.net.server.title);assert.equal(s.net.mitm.logs.length,0);
+ s.net.toggleLink('cafe-uplink');assert(s.start('web',{device:'phone',address:'https://youtube.test'}));finish(s);assert.equal(s.status,'success');assert.equal(s.net.mitm.logs.length,0);
 });
 
 test('Switching Wi-Fi during a transfer stops it; next transfer keeps cookies but bypasses the attacker',()=>{
- const s=attack();web(s);const cookie=structuredClone(s.net.browserFor('cafe').cookies.items);assert(s.start('web',{device:'cafe',address:'https://knihovna.test'}));until(s,()=>[...s.packets.values()].some(p=>p.state==='transit'));s.net.setCafeHotspot('trusted',s.net.cafeWifi.password);s.connectionChanged('cafe');assert.equal(s.status,'failed');const count=s.net.mitm.logs.length;web(s);assert.equal(s.status,'success');assert.equal(s.net.mitm.logs.length,count);assert.deepEqual(s.net.browserFor('cafe').cookies.items,cookie);
+ const s=attack();web(s);const cookie=structuredClone(s.net.browserFor('cafe').cookies.items);assert(s.start('web',{device:'cafe',address:'https://youtube.test'}));until(s,()=>[...s.packets.values()].some(p=>p.state==='transit'));s.net.setCafeHotspot('trusted',s.net.cafeWifi.password);s.connectionChanged('cafe');assert.equal(s.status,'failed');const count=s.net.mitm.logs.length;web(s);assert.equal(s.status,'success');assert.equal(s.net.mitm.logs.length,count);assert.deepEqual(s.net.browserFor('cafe').cookies.items,cookie);
 });
 
 test('Losing a relay after interception fails rather than inventing client delivery; retry and log bounds work',()=>{
- const s=attack('http');assert(s.start('web',{device:'cafe',address:'http://knihovna.test'}));until(s,()=>s.net.mitm.logs.some(r=>r.kind==='http-response'));s.net.toggleLink('cafe-twin');finish(s);assert.equal(s.status,'failed');assert.equal(s.net.browserFor('cafe').content,null);s.net.toggleLink('cafe-twin');assert(s.repeat());finish(s);assert.equal(s.status,'success');
+ const s=attack('http');assert(s.start('web',{device:'cafe',address:'http://youtube.test'}));until(s,()=>s.net.mitm.logs.some(r=>r.kind==='http-response'));s.net.toggleLink('cafe-twin');finish(s);assert.equal(s.status,'failed');assert.equal(s.net.browserFor('cafe').content,null);s.net.toggleLink('cafe-twin');assert(s.repeat());finish(s);assert.equal(s.status,'success');
  for(let i=0;i<11;i++)web(s);assert.equal(s.net.mitm.logs.length,20);assert.equal(new Set(s.net.mitm.logs.map(r=>r.packetId)).size,20);
 });
 

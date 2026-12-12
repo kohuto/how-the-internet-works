@@ -29,8 +29,8 @@ test('DNS precedes HTTP, response content is delivered and rendered only after r
   assert.equal(sim.status,'success');
   const origins=events.filter(e=>e?.kind==='origin').map(e=>e.packet.kind);
   assert.deepEqual(origins,['dns-query','dns-response','http-request','http-response']);
-  assert.equal(sim.net.browser.content,'Dnes otevřeno do 16 hodin');
-  assert.equal(sim.net.browser.dnsCache['knihovna.test'],'203.0.113.10');
+  assert.equal(sim.net.browser.content,'Videa pro tebe');
+  assert.equal(sim.net.browser.dnsCache['youtube.test'],'203.0.113.10');
   const content=sim.net.browser.content;
   sim.net.server.title='Dnes otevřeno do 18 hodin';sim.net.server.revision++;
   assert.equal(sim.net.browser.content,content,'Server edit must not push content to browser');
@@ -113,7 +113,7 @@ test('Stable routes, alternate route, total failure, restore and repeat preserve
   sim.net.toggleLink('edge-north');sim.repeat();finish(sim);assert.equal(sim.status,'success');assert.equal(sim.net.browser.content,'Změna přetrvá');
   sim.net.toggleLink('dc-access');sim.repeat();finish(sim);assert.equal(sim.status,'failed');
   sim.net.toggleLink('dc-access');sim.repeat();finish(sim);assert.equal(sim.status,'success');
-  const clean=new Network();assert.equal(clean.server.revision,1);assert.equal(clean.server.title,'Dnes otevřeno do 16 hodin');assert(Object.values(clean.links).every(l=>l.on));assert.deepEqual(clean.nodes.switch.macTable,{});
+  const clean=new Network();assert.equal(clean.server.revision,1);assert.equal(clean.server.title,'Videa pro tebe');assert(Object.values(clean.links).every(l=>l.on));assert.deepEqual(clean.nodes.switch.macTable,{});
 });
 
 test('TCP passes only contiguous bytes to the application; a later web action does not corrupt partial-message totals',()=> {
@@ -331,7 +331,7 @@ test('Phone Wi-Fi and cellular paths fail independently, use different IPs, and 
   const sim=new Simulation();sim.net.setAccess('phone','wifi');
   let events=action(sim,'web',{device:'phone'});assert.equal(sim.status,'success');
   assert(branch(events).includes('phone-wifi'));assert(!branch(events).includes('bts-lipova-uplink'));
-  assert.equal(sim.net.nodes.phone.ip,'192.168.10.30');assert(sim.net.phoneBrowser.dnsCache['knihovna.test']);assert.deepEqual(sim.net.browser.dnsCache,{});
+  assert.equal(sim.net.nodes.phone.ip,'192.168.10.30');assert(sim.net.phoneBrowser.dnsCache['youtube.test']);assert.deepEqual(sim.net.browser.dnsCache,{});
   sim.net.toggleLink('uplink');action(sim,'web',{device:'phone'});assert.equal(sim.status,'failed');
   sim.net.setAccess('phone','cellular');events=action(sim,'web',{device:'phone'});assert.equal(sim.status,'success');
   assert.equal(sim.net.nodes.phone.ip,'198.51.100.10');assert(!branch(events).includes('uplink'));
@@ -394,7 +394,7 @@ test('Two Wi-Fi clients share the AP without mixing their web responses or MAC a
   action(sim,'web');assert.equal(sim.status,'success');assert.equal(sim.net.phoneBrowser.content,null);
   sim.net.server.title='Obsah pouze pro nové načtení v telefonu';sim.net.server.revision++;
   const events=action(sim,'web',{device:'phone'});assert.equal(sim.status,'success');
-  assert.equal(sim.net.phoneBrowser.content,sim.net.server.title);assert.equal(sim.net.browser.content,'Dnes otevřeno do 16 hodin');
+  assert.equal(sim.net.phoneBrowser.content,sim.net.server.title);assert.equal(sim.net.browser.content,'Videa pro tebe');
   assert.equal(sim.net.nodes.ap.macTable[sim.net.nodes.laptop.mac],'wifi1');
   assert.equal(sim.net.nodes.ap.macTable[sim.net.nodes.phone.mac],'wifi2');
   assert(events.filter(e=>e.kind==='deliver'&&e.packet.kind==='http-response').every(e=>e.node==='phone'));

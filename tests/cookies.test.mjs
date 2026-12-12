@@ -3,7 +3,7 @@ import '../js/mitm.js';import '../js/mail.js';import '../js/privacy.js';import '
 import test from 'node:test';import assert from 'node:assert/strict';
 const {Simulation,WebCookies,requestText,responseText}=globalThis.InternetLab;
 function finish(s){const events=[];for(let i=0;i<4000&&s.status==='running';i++){s.advanceFrame();events.push(...structuredClone(s.frame));}assert.notEqual(s.status,'running');return events;}
-function run(s,{device='laptop',secure=false,...rest}={}){assert(s.start('web',{device,address:`${secure?'https':'http'}://knihovna.test`,...rest}));return finish(s);}
+function run(s,{device='laptop',secure=false,...rest}={}){assert(s.start('web',{device,address:`${secure?'https':'http'}://youtube.test`,...rest}));return finish(s);}
 function until(s,condition){for(let i=0;i<4000&&s.status==='running'&&!condition();i++)s.advance();assert(condition());}
 const jar=(s,d='laptop')=>s.net.browserFor(d).cookies;
 const visitor=(s,d='laptop')=>s.net.browserFor(d).visitor;
@@ -49,7 +49,7 @@ test('Secure cookies are accepted and sent through HTTPS and neither sent nor ov
 
 test('The Secure switch affects the next received response and never retroactively changes a stored cookie',()=>{
  const s=new Simulation();run(s);const id=visitor(s).id;assert(!jar(s).items[0].secure);s.net.server.cookies.secureOnly=true;assert(!jar(s).items[0].secure);
- assert(s.start('web',{address:'https://knihovna.test'}));until(s,()=>s.current?.kind==='deliver'&&s.current.packet.kind==='https-response');assert(!jar(s).items[0].secure);
+ assert(s.start('web',{address:'https://youtube.test'}));until(s,()=>s.current?.kind==='deliver'&&s.current.packet.kind==='https-response');assert(!jar(s).items[0].secure);
  finish(s);assert(jar(s).items[0].secure);assert.equal(jar(s).items[0].value,id);
 });
 
@@ -76,7 +76,7 @@ test('A lost request creates no visitor and a lost reply does not install its co
 test('TLS authentication/integrity failure cannot install or upgrade a cookie or process a corrupted request',()=>{
  for(const kind of ['https-request','https-response']){
  const s=new Simulation();run(s);const original=structuredClone(jar(s).items),loads=s.net.server.cookies.visitors.get('v1').loads;s.net.server.cookies.secureOnly=true;
- assert(s.start('web',{address:'https://knihovna.test'}));until(s,()=>!!packet(s,kind));packet(s,kind).payload.record.data[0]^=1;finish(s);
+ assert(s.start('web',{address:'https://youtube.test'}));until(s,()=>!!packet(s,kind));packet(s,kind).payload.record.data[0]^=1;finish(s);
  assert.equal(s.status,'failed');assert.deepEqual(jar(s).items,original);assert.equal(visitor(s).loads,1);assert.equal(s.net.server.cookies.visitors.get('v1').loads,loads+(kind==='https-response'?1:0));
  }
  const s=new Simulation();s.net.server.certificate.valid=false;run(s,{secure:true});assert.equal(s.net.server.cookies.visitors.size,0);assert.equal(jar(s).items.length,0);
@@ -91,8 +91,8 @@ test('Cookies travel in readable HTTP headers and remain opaque inside TLS and t
 });
 
 test('The cookie is selected for the destination host/path and never sent in DNS or TLS negotiation',()=>{
- const s=new Simulation();run(s);const j=jar(s);assert.equal(WebCookies.header(j,{host:'cizi.test',secure:true},'/',0),'');assert.equal(WebCookies.header(j,{host:'knihovna.test',secure:true},'/vzkaz',0),'navstevnik=v1; library_session='+j.session.value);
- assert(!WebCookies.receive(j,'navstevnik=v9; Domain=cizi.test; Path=/; Max-Age=3600',{host:'knihovna.test',secure:true},0));assert.equal(j.items[0].value,'v1');
+ const s=new Simulation();run(s);const j=jar(s);assert.equal(WebCookies.header(j,{host:'cizi.test',secure:true},'/',0),'');assert.equal(WebCookies.header(j,{host:'youtube.test',secure:true},'/vzkaz',0),'navstevnik=v1');
+ assert(!WebCookies.receive(j,'navstevnik=v9; Domain=cizi.test; Path=/; Max-Age=3600',{host:'youtube.test',secure:true},0));assert.equal(j.items[0].value,'v1');
  const e=run(s,{secure:true});assert(e.filter(e=>e.packet&&(e.packet.kind.startsWith('dns-')||e.packet.kind.startsWith('tls-'))).every(e=>!JSON.stringify(e.packet).includes('navstevnik')));
 });
 

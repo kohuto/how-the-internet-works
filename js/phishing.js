@@ -4,22 +4,22 @@
   'use strict';
   const CLIENTS=['laptop','friend','phone','cabin','cafe'];
   const MAIL_CLIENTS=[...CLIENTS,'hacker'];
-  const PHISH_HOST='knihovna-podpora.test';
+  const PHISH_HOST='youtube-podpora.test';
   const DEMO_LOGIN=Object.freeze({username:'ctenar1',password:'1234'});
   function phishingHTML(page,response={}) {
     const form=`  <form method="post" action="/overeni">\n    <label>Ukázkové uživatelské jméno\n      <input name="username" value="${DEMO_LOGIN.username}" maxlength="128" required>\n    </label>\n    <label>Ukázkové heslo\n      <input name="password" value="${DEMO_LOGIN.password}" maxlength="256" required>\n    </label>\n    <button type="submit">Odeslat ukázkové přihlášení →</button>\n  </form>`;
     return globalThis.InternetLab.libraryHTML(page,{},response.submitted?'  <p>Ověření bylo přijato.</p>':form);
   }
-  const emailFor=id=>({laptop:'ty@gmail.com',friend:'matej@gmail.com',phone:'telefon@gmail.com',cabin:'chata@gmail.com',cafe:'host@gmail.com',hacker:'podpora@knihovna-podpora.test'})[id];
+  const emailFor=id=>({laptop:'ty@gmail.com',friend:'matej@gmail.com',phone:'telefon@gmail.com',cabin:'chata@gmail.com',cafe:'host@gmail.com',hacker:'podpora@youtube-podpora.test'})[id];
   function mailTemplate(target,id) {
-    return {id,target,to:emailFor(target),fromName:'Podpora knihovny',from:'podpora@knihovna-podpora.test',subject:'Ověření čtenářského účtu',body:'Dobrý den, ověřte prosím svůj čtenářský účet pomocí odkazu níže. Po ověření můžete pokračovat v používání knihovny.',linkLabel:'Ověřit účet knihovny',link:`https://${PHISH_HOST}/overeni?zprava=${id}`};
+    return {id,target,to:emailFor(target),fromName:'Podpora YouTube',from:'podpora@youtube-podpora.test',subject:'Ověření účtu YouTube',body:'Dobrý den, ověřte prosím svůj účet YouTube pomocí odkazu níže. Po ověření můžete pokračovat v používání YouTube.',linkLabel:'Ověřit účet YouTube',link:`https://${PHISH_HOST}/overeni?zprava=${id}`};
   }
   const validLogin=value=>typeof value.username==='string'&&value.username.trim().length>0&&value.username.length<=128&&typeof value.password==='string'&&value.password.length>0&&value.password.length<=256;
   class PhishingScenario {
     constructor(sim) {
       this.sim=sim;this.net=sim.net;this.tls=null;
       this.state=this.net.phishing??={serial:0,submissionSerial:0,messages:new Map(),requests:new Map(),mailboxes:Object.fromEntries(CLIENTS.map(id=>[id,null])),clients:Object.fromEntries(MAIL_CLIENTS.map(id=>[id,{inbox:null,opened:false,reported:[],state:'idle',error:'',lastVisit:null}])),hacker:{state:'idle',notice:'Záznamy se zobrazí až po načtení ze serveru.',results:[],fetched:false,total:0},captures:new Map(),lastWeb:null,certificate:{name:PHISH_HOST,issuer:'Výuková certifikační autorita',valid:true,trusted:true}};
-      this.state.files??={'index.html':{name:'index.html',mediaType:'text/html; charset=utf-8',content:{brand:'knihovna na rohu',kicker:'ČTENÁŘSKÝ ÚČET',title:'Ověření čtenářského účtu',description:'Pro pokračování potvrďte své přihlašovací údaje.'}}};
+      this.state.files??={'index.html':{name:'index.html',mediaType:'text/html; charset=utf-8',content:{brand:'YouTube',kicker:'ÚČET YOUTUBE',title:'Ověření účtu YouTube',description:'Pro pokračování potvrďte své přihlašovací údaje.'}}};
     }
     accepts(type){return type==='phish-results';}
     validate(type,payload){return type==='phish-results'&&payload.device==='hacker';}

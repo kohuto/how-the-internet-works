@@ -27,12 +27,12 @@ test('The base is a usable web network without optional hosts or DNS transfers',
   const net=network([]),sim=new Simulation(net);
   assert.deepEqual(net.visibleNodes().map(n=>n.id).sort(),['laptop','switch','home','edge','north','south','dc','dc-switch','web','hosting-web-2','hosting-web-3','hosting-router','transit-f','transit-v'].sort());
   assert.equal(net.visibleLinks().length,15);
-  assert.deepEqual(net.dnsRecords,{'knihovna.test':'203.0.113.10'});
+  assert.deepEqual(net.dnsRecords,{'youtube.test':'203.0.113.10'});
   assert.equal(net.appAvailable('web','laptop'),true);
   for(const app of ['print','mail','message','cloud','files','chatbot'])assert.equal(net.appAvailable(app,'laptop'),false);
-  sim.start('web',{address:'https://knihovna.test/'});const events=finish(sim);
+  sim.start('web',{address:'https://youtube.test/'});const events=finish(sim);
   assert.equal(net.browser.content,net.server.title);
-  assert.equal(net.browser.address,'http://knihovna.test/');
+  assert.equal(net.browser.address,'http://youtube.test/');
   assert.equal(net.browser.loadedSecure,false);
   assert.deepEqual([...sim.packets.values()].map(p=>p.kind),['http-request','http-response']);
   assert(!events.some(e=>e.packet?.kind.startsWith('dns-')));
@@ -124,16 +124,16 @@ test('One cafe attacker extension supplies both Wi-Fi paths and removes the whol
   assert(net.appAvailable('mitm','cafe-attacker'));assert(!net.accessReady('cafe'));
   assert.equal(net.access.cafe.mode,'offline');assert.equal(net.mitm.active,false);
   sim.mitm.configure(true,'http');assert(net.setCafeHotspot('rogue'));
-  assert(sim.start('web',{device:'cafe',address:'http://knihovna.test/'}));
+  assert(sim.start('web',{device:'cafe',address:'http://youtube.test/'}));
   const events=finish(sim);assert.equal(net.cafeBrowser.content,globalThis.InternetLab.MITM_TITLE);
   for(const link of ['cafe-twin','cafe-relay','cafe-uplink'])assert(events.some(e=>e.kind==='hop'&&e.link===link),link);
-  assert(net.setCafeHotspot('trusted',net.cafeWifi.password));assert(sim.start('web',{device:'cafe',address:'http://knihovna.test/'}));
+  assert(net.setCafeHotspot('trusted',net.cafeWifi.password));assert(sim.start('web',{device:'cafe',address:'http://youtube.test/'}));
   const direct=finish(sim);assert.equal(net.cafeBrowser.content,net.server.title);assert(!direct.some(e=>e.kind==='mitm'));
   const disabled=new Simulation(new Network(new LabSettings({features:['mitm','cloud','mail']}).toggle('mitm',false)));
   for(const id of [...cafe,'transit-s','transit-t','transit-u'])assert(!disabled.net.nodeAvailable(id),id);
   for(const id of ['cloud','cloud-backup','transit-r','mail','friend'])assert(disabled.net.nodeAvailable(id),id);
   assert(!disabled.net.appAvailable('mitm','cafe-attacker'));assert(!disabled.net.setCafeHotspot('rogue'));
-  assert(!disabled.start('web',{device:'cafe',address:'http://knihovna.test/'}));
+  assert(!disabled.start('web',{device:'cafe',address:'http://youtube.test/'}));
   const removed=new Network(new LabSettings({features:['cafe']}));
   for(const id of cafe)assert(!removed.nodeAvailable(id),id);
 });
@@ -155,7 +155,7 @@ test('Phone Wi-Fi and mobile access only offer enabled connections',()=>{
   assert.equal(wifi.setAccess('phone','cellular'),false);
   assert.equal(network([]).setAccess('laptop','wifi'),false);
   const mobile=network(['mobile']);assert.equal(mobile.access.phone.mode,'cellular');assert(mobile.accessReady('phone'));
-  for(const net of [wifi,mobile]){const sim=new Simulation(net);sim.start('web',{device:'phone',address:'https://knihovna.test/'});finish(sim);assert(net.phoneBrowser.content);}
+  for(const net of [wifi,mobile]){const sim=new Simulation(net);sim.start('web',{device:'phone',address:'https://youtube.test/'});finish(sim);assert(net.phoneBrowser.content);}
 });
 test('One household Wi-Fi option gates all three access points without enabling hidden homes',()=>{
   for(const enabled of [false,true]){
@@ -185,7 +185,7 @@ test('Home, Matej and cabin load the web over cable or optional Wi-Fi; the cafe 
   for(const wifi of [false,true])for(const device of ['laptop','friend','cabin','cafe']){
     const net=network(['friend','satellite','mitm',...(wifi?['wifi']:[])]),sim=new Simulation(net);
     if(wifi&&device!=='cafe')net.setAccess(device,'wifi');if(device==='cafe')assert(net.setCafeHotspot('trusted',net.cafeWifi.password));
-    assert(sim.start('web',{device,address:'http://knihovna.test/'}));
+    assert(sim.start('web',{device,address:'http://youtube.test/'}));
     const events=finish(sim),firstHop=events.find(e=>e.kind==='hop'&&e.from===device);
     assert(firstHop);
     assert.equal(net.links[firstHop.link].medium,device==='cafe'||wifi?'wifi':'cable');
@@ -195,7 +195,7 @@ test('Home, Matej and cabin load the web over cable or optional Wi-Fi; the cafe 
 });
 test('Satellite, Instagram, printing and two-provider mail work as individual additions',()=>{
   for(const [features,type,payload] of [
-    [['satellite'],'web',{device:'cabin',address:'https://knihovna.test/'}],
+    [['satellite'],'web',{device:'cabin',address:'https://youtube.test/'}],
     [['instagram'],'message',{device:'laptop',text:'Ahoj!'}],
     [['printer'],'print',{document:'Ukázka.pdf'}],
     [['mail'],'mail-send',{device:'laptop',target:'friend',subject:'Pozdrav',body:'Ahoj!'}]
@@ -237,9 +237,9 @@ test('One advertising scenario enables both websites and their partner, then rem
 });
 test('Showing presentation details changes no forwarding or data delivery',()=>{
   const settings=new LabSettings(),net=new Network(settings),sim=new Simulation(net);
-  sim.start('web',{address:'http://knihovna.test/'});const first=finish(sim).filter(e=>e.kind==='hop').map(e=>[e.from,e.to]);
+  sim.start('web',{address:'http://youtube.test/'});const first=finish(sim).filter(e=>e.kind==='hop').map(e=>[e.from,e.to]);
   settings.details={devices:false,mac:true,frames:true,routes:true,nat:false,ttl:true,headers:true};
-  const same=new Network(settings),second=new Simulation(same);second.start('web',{address:'http://knihovna.test/'});
+  const same=new Network(settings),second=new Simulation(same);second.start('web',{address:'http://youtube.test/'});
   assert.deepEqual(finish(second).filter(e=>e.kind==='hop').map(e=>[e.from,e.to]),first);
   assert.deepEqual(same.nat.home.rows,net.nat.home.rows);
 });
@@ -247,11 +247,11 @@ test('Without DNS, normal domain URLs still deliver HTTP, HTTPS and forms, also 
   for(const features of [[],['vpn']])for(const protocol of ['http','https']){
     const net=network([...features,...(protocol==='https'?['tls']:[])]),sim=new Simulation(net);
     if(features.includes('vpn'))assert(net.setVPN('laptop',true));
-    assert(sim.start('web',{address:`${protocol}://knihovna.test/`,method:'POST',message:'Pozdrav knihovně'}));
+    assert(sim.start('web',{address:`${protocol}://youtube.test/`,method:'POST',message:'Pozdrav YouTube'}));
     assert.notEqual(net.browser.tlsPhase,'dns');
     finish(sim);
     assert.equal(net.browser.content,net.server.title);
-    assert.equal(net.browser.receipt,'Pozdrav knihovně');
+    assert.equal(net.browser.receipt,'Pozdrav YouTube');
     assert.equal(net.browser.loadedSecure,protocol==='https');
     assert(![...sim.packets.values()].some(p=>p.kind.startsWith('dns-')));
     assert(!net.nodeAvailable('dns'));assert(!net.linkAvailable(net.links['dns-switch']));
@@ -261,13 +261,13 @@ test('Without DNS, normal domain URLs still deliver HTTP, HTTPS and forms, also 
 test('Enabling DNS restores cold lookups and learned cache; a powered-off DNS server is not bypassed',()=>{
   const net=network(['dns','tls']),sim=new Simulation(net);
   assert(net.nodeAvailable('dns'));assert.equal(net.visibleLinks().length,16);
-  sim.start('web',{address:'https://knihovna.test/'});finish(sim);
-  assert([...sim.packets.values()].some(p=>p.kind==='dns-query'&&p.payload.name==='knihovna.test'));
-  assert.equal(net.browser.dnsCache['knihovna.test'],net.nodes.web.ip);
-  sim.start('web',{address:'https://knihovna.test/'});finish(sim);
+  sim.start('web',{address:'https://youtube.test/'});finish(sim);
+  assert([...sim.packets.values()].some(p=>p.kind==='dns-query'&&p.payload.name==='youtube.test'));
+  assert.equal(net.browser.dnsCache['youtube.test'],net.nodes.web.ip);
+  sim.start('web',{address:'https://youtube.test/'});finish(sim);
   assert(![...sim.packets.values()].some(p=>p.kind==='dns-query'));
   net.browser.dnsCache={};net.toggleNode('dns');
-  sim.start('web',{address:'https://knihovna.test/'});finish(sim,'failed');
+  sim.start('web',{address:'https://youtube.test/'});finish(sim,'failed');
   assert([...sim.packets.values()].some(p=>p.kind==='dns-query'));
   assert(![...sim.packets.values()].some(p=>p.kind==='https-request'));
 });
@@ -295,14 +295,14 @@ test('The single Gmail option adds Matej and sends within one provider with or w
   }
 });
 test('DNS and TLS are independent steps; the same form is delivered in all four combinations',()=>{
-  const message='Vzkaz knihovně 🙂';
+  const message='Vzkaz YouTube 🙂';
   for(const dns of [false,true])for(const tls of [false,true]){
     const net=network([...(dns?['dns']:[]),...(tls?['tls']:[])]),sim=new Simulation(net);
-    assert(sim.start('web',{address:'https://knihovna.test/',method:'POST',message}));finish(sim);
+    assert(sim.start('web',{address:'https://youtube.test/',method:'POST',message}));finish(sim);
     const packets=[...sim.packets.values()],kinds=packets.map(p=>p.kind);
     assert.deepEqual(kinds,[...(dns?['dns-query','dns-response']:[]),...(tls?['tls-client-hello','tls-server-response','tls-finished','https-request','https-response']:['http-request','http-response'])]);
     assert.equal(net.browser.certificateVerified,tls);assert.equal(net.browser.loadedSecure,tls);
-    assert.equal(net.browser.address,`${tls?'https':'http'}://knihovna.test/`);
+    assert.equal(net.browser.address,`${tls?'https':'http'}://youtube.test/`);
     assert.equal(sim.lastAction.payload.address,net.browser.address);
     assert.equal(net.browser.receipt,message);assert.equal(net.server.lastRequest.message,message);
     const request=packets.find(p=>p.kind===(tls?'https-request':'http-request'));
@@ -315,7 +315,7 @@ test('DNS and TLS are independent steps; the same form is delivered in all four 
 test('Certificate rejection is restored by TLS, while disabled TLS delivers readable HTTP',()=>{
   for(const change of [{valid:false},{trusted:false},{name:'jiny-web.test'}])for(const tls of [false,true]){
     const net=network(tls?['tls']:[]),sim=new Simulation(net);Object.assign(net.server.certificate,change);
-    assert(sim.start('web',{address:'https://knihovna.test/',method:'POST',message:'Pokus s certifikátem'}));finish(sim,tls?'failed':'success');
+    assert(sim.start('web',{address:'https://youtube.test/',method:'POST',message:'Pokus s certifikátem'}));finish(sim,tls?'failed':'success');
     assert.equal(net.browser.certificateVerified,false);
     if(tls){assert.equal(net.server.lastRequest,null);assert(![...sim.packets.values()].some(p=>p.kind==='https-request'));}
     else assert.equal(net.browser.receipt,'Pokus s certifikátem');
@@ -324,7 +324,7 @@ test('Certificate rejection is restored by TLS, while disabled TLS delivers read
 test('Browser history and repeat use the effective protocol for enabled websites and the bundled advertising scenario',()=>{
   for(const features of [['hacker'],['hacker','tls'],['hacker','ads']]){
     const net=network(features),sim=new Simulation(net),nav=new BrowserNavigation(net),tls=net.featureEnabled('tls');
-    const urls=['https://knihovna.test/',...(net.featureEnabled('ads')?['https://obchod.test/?tema=hudba','https://zpravy.test/']:[]),'https://knihovna-podpora.test/overeni?zprava=1'];
+    const urls=['https://youtube.test/',...(net.featureEnabled('ads')?['https://obchod.test/?tema=hudba','https://zpravy.test/']:[]),'https://youtube-podpora.test/overeni?zprava=1'];
     for(const url of urls){
       assert(sim.start('web',{address:url}));nav.sync(sim);finish(sim);nav.sync(sim);
       const effective=tls?url:url.replace('https:','http:');
@@ -346,25 +346,21 @@ test('The cafe HTTP attack works without TLS and gains encrypted web protection 
   for(const tls of [false,true]){
     const net=network(['mitm',...(tls?['tls']:[])]),sim=new Simulation(net);
     sim.mitm.configure(true,'http');net.setCafeHotspot('rogue');
-    assert(sim.start('web',{device:'cafe',address:'https://knihovna.test/',method:'POST',message:'Vzkaz od hosta'}));finish(sim);
+    assert(sim.start('web',{device:'cafe',address:'https://youtube.test/',method:'POST',message:'Vzkaz od hosta'}));finish(sim);
     assert.equal(net.browserFor('cafe').receipt,'Vzkaz od hosta');
     assert.equal(net.browserFor('cafe').content===net.server.title,tls);
     assert.equal(net.mitm.logs.some(row=>row.before.includes('Vzkaz od hosta')),!tls);
   }
 });
-test('Secure account and privacy operations cannot be silently sent in plaintext',()=>{
-  for(const operation of [{authOp:'status'},{privacyOp:'read'}]){
-    const sim=new Simulation(network([]));
-    assert.equal(sim.start('web',{address:'https://knihovna.test/',...operation}),false);
-    assert.equal(sim.packets.size,0);assert.equal(sim.net.server.lastRequest,null);
-  }
+test('Account requests work in base HTTP while privacy still requires cookies and HTTPS',()=>{
+ const s=new Simulation(network([]));assert(s.start('web',{address:'https://youtube.test/',authOp:'status'}));finish(s);assert.equal(s.webReply.status,401);assert([...s.packets.values()].some(p=>p.kind==='http-request'));assert(!s.start('web',{address:'https://youtube.test/',privacyOp:'read'}));
 });
 
 test('Cookies, DNS and TLS are independent; GET and POST work in all eight combinations',()=>{
   for(const cookies of [false,true])for(const dns of [false,true])for(const tls of [false,true]){
     const net=network([...(cookies?['cookies']:[]),...(dns?['dns']:[]),...(tls?['tls']:[])]),sim=new Simulation(net);
     for(const extra of [{},{},{method:'POST',message:'Vzkaz funguje i bez cookies'}]){
-      assert(sim.start('web',{address:'https://knihovna.test/',...extra}));finish(sim);
+      assert(sim.start('web',{address:'https://youtube.test/',...extra}));finish(sim);
       const reply=tls?sim.webReply:[...sim.packets.values()].find(p=>p.kind==='http-response').payload;
       assert.equal(net.browser.loadedSecure,tls);assert.equal(net.browser.content,net.server.files['index.html'].content.title);
       assert.equal(!!reply.setCookie,cookies);assert.equal(!!reply.visitor,cookies);
@@ -382,16 +378,16 @@ test('Cookies, DNS and TLS are independent; GET and POST work in all eight combi
     assert.equal(net.server.cookies.visitors.size,cookies?1:0);
     if(cookies){assert.equal(net.server.cookies.last.returning,true);assert.equal(net.server.cookies.visitors.get('v1').loads,2);assert.equal(net.server.cookies.visitors.get('v1').requests,3);}
     else{assert.equal(net.server.cookies.serial,0);assert.equal(net.server.cookies.last,null);}
-    assert.equal(net.server.auth.sessions.size,cookies&&tls?5:0);
+    assert.equal(net.server.auth.sessions.size,0);
     assert.equal(net.visibleNodes().length,dns?15:14,'Cookies add no network nodes');
   }
 });
 
 test('Disabling the cookie extension omits cookies even if a browser has residual stored values',()=>{
   const net=network(['tls','vpn']),sim=new Simulation(net);net.setVPN('laptop',true);
-  net.browser.cookies.items.push({name:'navstevnik',value:'v99',domain:'knihovna.test',path:'/',secure:false,expiresAt:3600});
-  net.browser.cookies.session={name:'library_session',value:'a'.repeat(64),domain:'knihovna.test',path:'/',secure:true,expiresAt:3600};
-  sim.start('web',{address:'https://knihovna.test/'});finish(sim);
+  net.browser.cookies.items.push({name:'navstevnik',value:'v99',domain:'youtube.test',path:'/',secure:false,expiresAt:3600});
+  net.browser.cookies.session={name:'youtube_session',value:'a'.repeat(64),domain:'youtube.test',path:'/',secure:true,expiresAt:3600};
+  sim.start('web',{address:'https://youtube.test/'});finish(sim);
   assert(!sim.webRequest.cookie);assert(!sim.webReply.setCookie);
   assert.equal(net.server.cookies.visitors.size,0);assert.equal(net.server.auth.sessions.size,0);
   assert.equal(net.browser.visitor,null);assert(!net.browser.cookies.lastSent);assert(!net.browser.cookies.lastReceived);
@@ -399,22 +395,19 @@ test('Disabling the cookie extension omits cookies even if a browser has residua
 
 test('The browser cookie permission remains different from removing the cookie lesson',()=>{
   const net=network(['cookies']),sim=new Simulation(net);net.browser.cookies.allowed=false;
-  for(let i=0;i<2;i++){sim.start('web',{address:'http://knihovna.test/'});finish(sim);}
+  for(let i=0;i<2;i++){sim.start('web',{address:'http://youtube.test/'});finish(sim);}
   assert.equal(net.browser.cookies.items.length,0);assert.equal(net.server.cookies.visitors.size,2);
   assert.equal(net.server.cookies.last.returning,false,'The server still tries to assign an ID when only browser permission is denied');
 });
 
-test('Account and privacy operations require cookies and TLS together',()=>{
-  for(const cookies of [false,true])for(const tls of [false,true]){
-    const net=network([...(cookies?['cookies']:[]),...(tls?['tls']:[])]),sim=new Simulation(net);
-    const available=cookies&&tls;
-    for(const device of ['laptop','phone','friend','cabin','cafe'])assert.equal(!!net.browserFor(device).cookies.session,available);
-    for(const op of [{authOp:'status'},{privacyOp:'read'}]){
-      assert.equal(sim.start('web',{address:'https://knihovna.test/',...op}),available);
-      if(available){finish(sim);assert.equal(sim.webReply.status,200);}
-      else assert.equal(sim.packets.size,0);
-    }
-  }
+test('All devices start signed out; account access and privacy enforce their separate prerequisites',()=>{
+ for(const cookies of [false,true])for(const tls of [false,true]){
+  const net=network([...(cookies?['cookies']:[]),...(tls?['tls']:[])]),sim=new Simulation(net);
+  for(const device of ['laptop','phone','friend','cabin','cafe'])assert(!net.browserFor(device).cookies.session);
+  assert(sim.start('web',{address:'https://youtube.test/',authOp:'status'}));finish(sim);assert.equal(sim.webReply.status,401);
+  const available=cookies&&tls;assert.equal(sim.start('web',{address:'https://youtube.test/',privacyOp:'read'}),available);
+  if(available){finish(sim);assert.equal(sim.webReply.status,401);}
+ }
 });
 
 test('The advertising scenario automatically adds cookies and recognizes its profile across websites',()=>{

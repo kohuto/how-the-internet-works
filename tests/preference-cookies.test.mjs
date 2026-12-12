@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 const {Network,LabSettings,Simulation,BrowserNavigation,LibraryPreferences,WebCookies,browserView,requestText,responseBody,libraryHTML}=globalThis.InternetLab;
 const create=(features=[])=>new Simulation(new Network(new LabSettings({features})));
 function finish(s,nav){for(let i=0;s.status==='running'&&i<10000;i++){s.advance();nav?.sync(s);}assert.equal(s.status,'success',s.current?.description);}
-function visit(s,{device='laptop',secure=false,nav}={}){assert(s.start('web',{device,address:`${secure?'https':'http'}://knihovna.test/`}));nav?.sync(s);finish(s,nav);return s.net.browserFor(device);}
+function visit(s,{device='laptop',secure=false,nav}={}){assert(s.start('web',{device,address:`${secure?'https':'http'}://youtube.test/`}));nav?.sync(s);finish(s,nav);return s.net.browserFor(device);}
 const change=(s,key,value,device='laptop')=>assert(LibraryPreferences.change(s.net,device,key,value));
 const prefs=s=>s.net.browser.preferences;
 const reply=s=>[...s.packets.values()].find(p=>p.kind==='http-response')?.payload||s.webReply;
@@ -27,7 +27,7 @@ test('Page changes write separate client cookies without a transfer; the next re
   assert(jar.items.find(c=>c.name==='navstevnik').httpOnly);
   visit(s);assert.match(requestText(s.webRequest),/Cookie: navstevnik=v1; jazyk=en; vzhled=dark/);
   assert.deepEqual(prefs(s),{language:'en',theme:'dark'});assert.equal(s.net.browser.visitor.id,'v1');assert.equal(s.net.browser.visitor.loads,2);
-  const html=responseBody(reply(s));assert.match(html,/<html lang="en">/);assert.match(html,/data-theme="dark"/);assert.match(html,/<h1>Open today until 4 pm<\/h1>/);
+  const html=responseBody(reply(s));assert.match(html,/<html lang="en">/);assert.match(html,/data-theme="dark"/);assert.match(html,/<h1>Videos for you<\/h1>/);
 });
 
 test('Browser blocking prevents storing and sending preferences; unblocking restores the previously saved cookies',()=>{
@@ -53,7 +53,7 @@ test('Preferences are isolated by device and cookies are sent only to the matchi
   change(s,'theme','dark','phone');visit(s,{device:'phone'});assert.deepEqual(phone.preferences,{language:'cs',theme:'dark'});
   visit(s);assert.deepEqual(prefs(s),{language:'en',theme:'dark'});
   assert.equal(WebCookies.header(s.net.browser.cookies,{host:'cizi.test',secure:false},'/',0),'');
-  assert.match(WebCookies.header(s.net.browser.cookies,{host:'knihovna.test',secure:false},'/katalog',0),/jazyk=en; vzhled=dark/);
+  assert.match(WebCookies.header(s.net.browser.cookies,{host:'youtube.test',secure:false},'/katalog',0),/jazyk=en; vzhled=dark/);
 });
 
 test('New tabs use saved preferences only after loading; switching an existing tab preserves its document',()=>{
@@ -81,12 +81,12 @@ test('HTTPS protects preference cookie headers while the endpoints restore the s
   const s=create(['cookies','https']);visit(s,{secure:true});change(s,'language','en');change(s,'theme','dark');visit(s,{secure:true});
   const request=[...s.packets.values()].find(p=>p.kind==='https-request');assert(request.payload.record);
   assert(!JSON.stringify(request.payload).includes('jazyk=en'));assert.match(s.webRequest.cookie,/jazyk=en; vzhled=dark/);
-  assert.deepEqual(prefs(s),{language:'en',theme:'dark'});assert.match(responseBody(reply(s)),/Open today until 4 pm/);
+  assert.deepEqual(prefs(s),{language:'en',theme:'dark'});assert.match(responseBody(reply(s)),/Videos for you/);
 });
 
 test('A lost response preserves the previously displayed preferences until another response arrives',()=>{
   const s=create(['cookies']);visit(s);change(s,'language','en');change(s,'theme','dark');WebCookies.clear(s.net.browser.cookies);
-  assert(s.start('web',{address:'http://knihovna.test/'}));
+  assert(s.start('web',{address:'http://youtube.test/'}));
   for(let i=0;![...s.packets.values()].some(p=>p.kind==='http-response')&&i<1000;i++)s.advance();assert([...s.packets.values()].some(p=>p.kind==='http-response'));
   s.net.toggleLink('uplink');for(let i=0;s.status==='running'&&i<10000;i++)s.advance();assert.equal(s.status,'failed');
   assert.deepEqual(prefs(s),{language:'en',theme:'dark'});assert.equal(s.net.browser.cookies.items.length,0);
@@ -98,7 +98,7 @@ test('The page always offers both controls; cookie details label their purpose a
     const s=create(enabled?['cookies']:[]),nav=new BrowserNavigation(s.net);visit(s,{nav});
     let html=view(s,nav);assert.match(html,/data-library-preference="language"/);assert.match(html,/data-library-preference="theme"/);
     change(s,'language','en');change(s,'theme','dark');html=view(s,nav);
-    assert.match(html,/the corner library/);assert.match(html,/Open today until 4 pm/);assert.match(html,/data-theme="dark"/);
+    assert.match(html,/YouTube/);assert.match(html,/Videos for you/);assert.match(html,/data-theme="dark"/);
     assert.equal(html.includes('This browser will remember your choices.'),enabled);
     if(enabled){nav.state('laptop').panel='cookies';html=view(s,nav);assert.equal((html.match(/<span>Preferenční cookie<\/span>/g)||[]).length,2);assert.equal((html.match(/HttpOnly · SameSite=/g)||[]).length,1);assert(html.includes('Analytická cookie'));}
   }

@@ -52,7 +52,7 @@ test('Direct return routing works over each home access, both mobile attachments
     }
     else if(mode==='fallback')s.net.toggleNode('bts-lipova');
     else if(s.net.access[device].mode!==mode)assert(s.net.setAccess(device,mode));
-    const ip=s.net.nodes[device].ip,events=run(s,'web',{device,address:'https://knihovna.test/'});
+    const ip=s.net.nodes[device].ip,events=run(s,'web',{device,address:'https://youtube.test/'});
     for(const p of s.packets.values()){
       assert.deepEqual(s.net.packetHeader(p),p.initialHeader,`${device}/${mode}/${p.kind}`);
       assert.equal(p.source===device?p.src:p.dst,ip);
@@ -89,7 +89,7 @@ test('VPN without NAT routes tunnel addresses back through the VPN endpoint with
     if(device==='cafe')s.net.setCafeHotspot('trusted',s.net.cafeWifi.password);
     else if(s.net.access[device].mode!==mode)s.net.setAccess(device,mode);
     assert(s.net.setVPN(device,true));const ip=s.net.nodes[device].ip,c=s.net.vpn.clients[device];
-    const events=run(s,'web',{device,address:'https://knihovna.test/',method:'POST',message:'Tunel bez NAT'});
+    const events=run(s,'web',{device,address:'https://youtube.test/',method:'POST',message:'Tunel bez NAT'});
     assert.equal(s.net.server.lastRequest.sourceIp,c.ip);assert.equal(s.net.browserFor(device).receipt,'Tunel bez NAT');
     assert.equal(c.peer.ip,ip);assert.equal(c.peer.port,c.port);assert(s.net.vpnPeerValid(device));noNat(s);
     const exits=events.filter(e=>e.kind==='origin'&&e.node==='vpn'&&!e.packetKind.startsWith('vpn-'));assert(exits.length);

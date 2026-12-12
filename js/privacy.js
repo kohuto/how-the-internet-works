@@ -9,7 +9,7 @@
         ['ctenar-1',{profile:{name:'Alex Lipovský',email:'alex@gmail.com',genres:'Dobrodružné příběhy, příroda'},hold:true}],
         ['ctenar-2',{profile:{name:'Matěj Dopis',email:'matej@gmail.com',genres:'Komiksy, technika'},hold:false}],
         ['ctenar-3',{profile:{name:'Host Kavárenský',email:'host@gmail.com',genres:'Cestování, historie'},hold:false}]
-      ].map(([id,a])=>[id,{...a,id,visits:[],visitorIds:new Set(),collecting:true,erased:false,revision:0,document:{holder:a.profile.name,label:'Ukázkový účetní doklad o čtenářském poplatku',reason:'Modelová zákonná povinnost uchovat účetní doklad po stanovenou dobu.'}}]))};
+      ].map(([id,a])=>[id,{...a,id,visits:[],visitorIds:new Set(),collecting:true,erased:false,revision:0,document:{holder:a.profile.name,label:'Ukázkový účetní doklad o předplatném',reason:'Modelová zákonná povinnost uchovat účetní doklad po stanovenou dobu.'}}]))};
     }
     owner(device){return owners[device];}
     validate(p){if(!this.net.featureEnabled('cookies')||!this.net.featureEnabled('https'))return false;return !!owners[p.device||'laptop']&&['read','erase'].includes(p.privacyOp)&&globalThis.InternetLab.webAddress(p.address)?.secure&&globalThis.InternetLab.webAddress(p.address)?.server==='web';}

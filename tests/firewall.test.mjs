@@ -24,7 +24,7 @@ function finish(s,status='success') {
   for(let n=0;s.status==='running'&&n<15000;n++){s.advanceFrame();events.push(...s.frame);}
   assert.equal(s.status,status,s.current?.description);return events;
 }
-function web(s,address='http://knihovna.test/',status='success',device='laptop') {
+function web(s,address='http://youtube.test/',status='success',device='laptop') {
   assert(s.start('web',{address,device}));return finish(s,status);
 }
 const outgoing=(extra={})=>({id:'probe',protocol:'TCP',src:'192.168.10.10',sport:51000,dst:'203.0.113.11',dport:443,...extra});
@@ -49,7 +49,7 @@ test('Blocked HTTP stops at the actual router before NAT, server processing or a
 test('HTTP can be blocked while HTTPS and its stateful replies work, with DNS, NAT and detailed TLS independently',()=>{
   for(const nat of [false,true])for(const detail of [false,true]) {
     const s=create(['firewall','dns',detail?'tls':'https'],nat);s.net.firewall.configure('http',true);
-    web(s,'http://knihovna.test/','failed');web(s,'https://knihovna.test/');
+    web(s,'http://youtube.test/','failed');web(s,'https://youtube.test/');
     assert(s.net.browser.loadedSecure);assert(s.net.firewall.logs.some(d=>d.direction==='in'&&d.rule==='established'));
     assert(s.net.firewall.logs.some(d=>d.header.protocol==='UDP'&&d.header.dport===53));
     assert.equal(s.net.firewall.blocked,1);assert.equal(s.net.firewall.last.action,'allow');
@@ -59,9 +59,9 @@ test('HTTP can be blocked while HTTPS and its stateful replies work, with DNS, N
 
 test('Library IP rule blocks both HTTP and HTTPS and leaves another web server reachable',()=>{
   const s=create(['firewall','https','ads']);s.net.firewall.configure('library',true);
-  for(const protocol of ['http','https']){web(s,`${protocol}://knihovna.test/`,'failed');assert.equal(s.net.firewall.last.rule,'library');}
+  for(const protocol of ['http','https']){web(s,`${protocol}://youtube.test/`,'failed');assert.equal(s.net.firewall.last.rule,'library');}
   web(s,'https://obchod.test/');assert.equal(s.net.firewall.last.action,'allow');
-  s.net.firewall.configure('library',false);web(s,'https://knihovna.test/');
+  s.net.firewall.configure('library',false);web(s,'https://youtube.test/');
 });
 
 test('Stateful return matching uses the protocol and both endpoint addresses and ports',()=>{

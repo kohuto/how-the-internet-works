@@ -24,7 +24,7 @@ test('Cancellation stops every application transfer and immediately permits a di
 });
 test('Cancelled web responses preserve an earlier document and already processed server requests',()=>{
   const s=model();s.start('web');finish(s);const content=s.net.browser.content;
-  s.start('web',{address:'https://knihovna.test'});until(s,()=>[...s.packets.values()].some(p=>p.kind==='https-response'));
+  s.start('web',{address:'https://youtube.test'});until(s,()=>[...s.packets.values()].some(p=>p.kind==='https-response'));
   const request=structuredClone(s.net.server.lastRequest);s.cancel();stopped(s);
   assert.equal(s.net.browser.content,content);assert.equal(s.net.browser.state,'cancelled');assert.deepEqual(s.net.server.lastRequest,request);
   s.start('web');finish(s);assert.equal(s.net.browser.state,'ready');
@@ -67,7 +67,7 @@ test('An SMTP message already accepted by the server survives cancellation of it
 });
 test('Cancellation invalidates asynchronous authentication before it can commit or enqueue a late result',async()=>{
   const s=model(),accounts=s.auth.state.accounts.size;
-  assert(s.start('web',{address:'https://knihovna.test',authOp:'register',username:'novy',email:'novy@knihovna.test',password:'ZKUSEBNI-HESLO'}));
+  assert(s.start('web',{address:'https://youtube.test',authOp:'register',username:'novy',email:'novy@youtube.test',password:'ZKUSEBNI-HESLO'}));
   until(s,()=>s.auth.working);const pending=s.auth.pending;
   s.cancel();stopped(s);assert.equal(s.auth.pending,null);await pending.promise;assert.equal(s.auth.state.accounts.size,accounts);assert.deepEqual(s.queue,[]);
   assert(s.start('web'));finish(s);assert.equal(s.auth.state.accounts.size,accounts);

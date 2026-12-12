@@ -72,7 +72,7 @@
       if(sim.action?.type==='web'&&sim.run!==this.lastRun) {
         this.lastRun=sim.run;started=sim.clientId();
         const p=sim.action.payload;
-        this.begin(started,p.address||'knihovna.test',{preserveView:!!(p.authOp||p.privacyOp||p.method==='POST'||p.browserReload)});
+        this.begin(started,p.address||'youtube.test',{preserveView:!!(p.authOp||p.privacyOp||p.method==='POST'||p.browserReload)});
         this.active(started).run=sim.run;
       }
       for(const device of devices) {

@@ -35,7 +35,7 @@ test('Radio propagation uses three continuous portions and leaves the IP packet 
 
 test('HTTPS and VPN work over satellite, with opaque tunnel data and independent exit NAT',()=>{
  for(const vpn of [false,true]){const s=new Simulation();if(vpn)s.net.setVPN('cabin',true);
- const text='HTTPS z chaty 🙂',events=run(s,'web',{address:'https://knihovna.test',method:'POST',message:text});assert.equal(s.status,'success');assert.equal(s.net.cabinBrowser.receipt,text);assert(s.net.cabinBrowser.loadedSecure);
+ const text='HTTPS z chaty 🙂',events=run(s,'web',{address:'https://youtube.test',method:'POST',message:text});assert.equal(s.status,'success');assert.equal(s.net.cabinBrowser.receipt,text);assert(s.net.cabinBrowser.loadedSecure);
  const radio=hops(events).filter(e=>e.link==='sat-uplink');assert(radio.length);if(vpn){assert(radio.every(e=>e.packet.kind.startsWith('vpn-')));assert(radio.every(e=>!JSON.stringify(e.packet).includes(text)));assert.equal(s.net.server.lastRequest.sourceIp,s.net.nodes.vpn.ip);assert.equal(s.net.vpn.clients.cabin.peer.ip,'192.0.2.53');assert(s.net.vpnPeerValid('cabin'));}else assert.equal(s.net.server.lastRequest.sourceIp,'192.0.2.53');}
 });
 

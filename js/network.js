@@ -21,7 +21,7 @@
       hacker:[2870,1100,540,520],phish:[2240,-320,500,410],partners:[1820,-850,1080,420]
     }
   };
-  const browserState=()=>({content:null,pageDocument:null,revision:null,state:'idle',error:'',dnsCache:{},address:'knihovna.test',secure:false,loadedSecure:false,tlsPhase:'idle',certificateVerified:false,receipt:'',visitor:null,greeting:'',cookies:{allowed:true,items:[],lastSent:'',lastReceived:'',sendNote:'Zatím žádný webový požadavek.',receiveNote:'Zatím žádná odpověď s cookie.'}});
+  const browserState=()=>({content:null,pageDocument:null,revision:null,state:'idle',error:'',dnsCache:{},address:'youtube.test',secure:false,loadedSecure:false,tlsPhase:'idle',certificateVerified:false,receipt:'',visitor:null,greeting:'',cookies:{allowed:true,items:[],lastSent:'',lastReceived:'',sendNote:'Zatím žádný webový požadavek.',receiveNote:'Zatím žádná odpověď s cookie.'}});
   const CLIENT_DEVICES=['laptop','friend','phone','cabin','cafe','hacker','cafe-attacker'];
   const CHATBOT_REPLY='Ahoj! Tvůj dotaz dorazil na server. Tady jsem připravil tuto odpověď a poslal ji přes síť zpět do tvého zařízení.';
   const MAC = {laptop:'02:00:00:00:10:10', printer:'02:00:00:00:10:20', home:'02:00:00:00:10:01', dc:'02:00:00:00:20:01', dns:'02:00:00:00:20:53', web:'02:00:00:00:20:10',instagram:'02:00:00:00:20:80',friend:'02:00:00:00:30:10','friend-home':'02:00:00:00:30:01'};
@@ -261,7 +261,7 @@
       const outbound=direction==='out',clientIp=outbound?p.src:p.dst,clientPort=outbound?p.sport:p.dport,remoteIp=outbound?p.dst:p.src,remotePort=outbound?p.dport:p.sport;
       const key=[p.protocol,clientIp,clientPort,remoteIp,remotePort].join('|');
       let action='allow',rule='outgoing',reason='Nové odchozí spojení je povoleno.';
-      if(this.rules.library&&remoteIp===this.net.nodes.web.ip){action='block';rule='library';reason='Server knihovny je blokován.';}
+      if(this.rules.library&&remoteIp===this.net.nodes.web.ip){action='block';rule='library';reason='Server YouTube je blokován.';}
       else if(this.rules.http&&p.protocol==='TCP'&&remotePort===80){action='block';rule='http';reason='HTTP (TCP port 80) je blokováno.';}
       else if(this.connections.has(key)){rule='established';reason=outbound?'Paket patří k povolenému spojení.':'Odpověď patří k povolenému spojení.';}
       else if(!outbound){action='block';rule='incoming';reason='Nové příchozí spojení bez předchozího povoleného požadavku je blokováno.';}
@@ -308,10 +308,10 @@
       }
       this.version=1;
       this.server={
-        files:{'index.html':{name:'index.html',mediaType:'text/html; charset=utf-8',content:{library:true,brand:'knihovna na rohu',kicker:'MĚSTSKÁ KNIHOVNA LIPOV',title:'Dnes otevřeno do 16 hodin',description:'Vítejte v knihovně na rohu. Objevte místo pro čtení a nové příběhy.'}}},
+        files:{'index.html':{name:'index.html',mediaType:'text/html; charset=utf-8',content:{library:true,brand:'YouTube',kicker:'VÝUKOVÁ VERZE',title:'Videa pro tebe',description:'Objev nová videa a ulož si ta, ke kterým se chceš vrátit.'}}},
         get title(){return this.files['index.html'].content.title;},
         set title(value){this.files['index.html'].content.title=value;},
-        revision:1,certificate:{name:'knihovna.test',issuer:'Výuková certifikační autorita',trusted:true,valid:true},lastRequest:null
+        revision:1,certificate:{name:'youtube.test',issuer:'Výuková certifikační autorita',trusted:true,valid:true},lastRequest:null
       };
       this.hostedSites={
         'hosting-web-2':{host:'pekarna.test',files:{'index.html':{name:'index.html',mediaType:'text/html; charset=utf-8',content:{brand:'Pekárna U lípy',kicker:'PEKÁRNA V LIPOVĚ',title:'Každé ráno čerstvý chléb',description:'Chléb, rohlíky a koláče z naší pekárny.'}}}},
@@ -329,7 +329,7 @@
       this.firewall=new RouterFirewall(this);
       this.instagramChannels={};
       this.vpn={clients:Object.fromEntries(['laptop','friend','phone','cabin','hacker','cafe'].map((id,i)=>[id,{enabled:false,ip:`10.8.0.${10+i}`,port:54010+i,epoch:0,peer:null,path:[],sent:0,received:0}])),rows:[],nextPort:55000,sent:0,received:0,last:null};
-      this.dnsRecords={'obchod.test':'192.0.2.226','zpravy.test':'192.0.2.227','reklamy.test':'192.0.2.228','knihovna.test':'203.0.113.10','knihovna-podpora.test':'192.0.2.170'};
+      this.dnsRecords={'obchod.test':'192.0.2.226','zpravy.test':'192.0.2.227','reklamy.test':'192.0.2.228','youtube.test':'203.0.113.10','youtube-podpora.test':'192.0.2.170'};
       if(!this.featureEnabled('mobile'))this.access.phone.mode='wifi';
       if(!this.featureEnabled('wifi'))this.access.cabin.mode='cable';
       this.wifiProfiles={ap:{ssid:'Lipova',password:''},'friend-ap':{ssid:'U Mateje',password:'matej1234'},'cabin-ap':{ssid:'Chata',password:'chata1234'}};
