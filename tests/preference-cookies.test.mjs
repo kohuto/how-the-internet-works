@@ -99,7 +99,7 @@ test('The page always offers both controls; cookie details label their purpose a
     let html=view(s,nav);assert.match(html,/data-library-preference="language"/);assert.match(html,/data-library-preference="theme"/);
     change(s,'language','en');change(s,'theme','dark');html=view(s,nav);
     assert.match(html,/the corner library/);assert.match(html,/Open today until 4 pm/);assert.match(html,/data-theme="dark"/);
-    assert(html.includes(enabled?'This browser will remember your choices.':'Your choices apply until the page is loaded again.'));
+    assert.equal(html.includes('This browser will remember your choices.'),enabled);
     if(enabled){nav.state('laptop').panel='cookies';html=view(s,nav);assert.equal((html.match(/<span>Preferenční cookie<\/span>/g)||[]).length,2);assert.equal((html.match(/HttpOnly · SameSite=/g)||[]).length,1);assert(html.includes('Analytická cookie'));}
   }
 });

@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Odstranění oznámení pod nastavením knihovny · 12. prosince 2026
+
+Ze stránky i HTML zdroje knihovny odstraněna věta „Volby platí do nového načtení stránky.“ a její anglická verze. Ovládání jazyka, vzhledu i fungování cookies zachováno. Prostředky aktualizovány na `v=232`.
+
+Prošlo všech **33 souvisejících testů** preferenčních cookies, webových přenosů a úrovní HTTPS a kontrola syntaxe `js/web.js`. V samostatné kartě prohlížeče ověřena absence oznámení v češtině i angličtině a zachované přepínání jazyka; konzole bez chyb a varování.
+
 ## Preferenční cookies a nastavení knihovny · 12. prosince 2026
 
 Knihovna vždy nabízí češtinu/angličtinu a světlý/tmavý vzhled. Změna se projeví okamžitě jen na webu. Bez rozšíření Cookies nebo při jejich zákazu zůstává volba v otevřeném dokumentu a další načtení vrací výchozí češtinu a světlý vzhled. Zapnuté a povolené cookies umožní stránce přímo uložit dvě samostatné položky `jazyk` a `vzhled` na jednu modelovou hodinu, s kořenovou cestou a SameSite=Lax, bez HttpOnly. Další požadavek je přenese v hlavičce Cookie; server podle nich připraví jazyk a vzhled HTML. Cookies jsou společné pro karty stejného zařízení; existující karta si při přepnutí zachová svůj dokument. Zařízení mají oddělené preference. Smazání či vypršení cookie nemění otevřenou stránku, ale další návštěva se vrátí do výchozího stavu. Analytická cookie a záznamy serveru jsou zachované. Přehled cookies nyní rozlišuje jejich účel a skutečný atribut HttpOnly. Přihlašovací logika beze změny. README aktualizováno; prostředky `v=231`.
