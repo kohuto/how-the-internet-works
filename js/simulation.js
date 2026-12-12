@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const {Network,MESSAGE_MSS,makeMessage,messagePlan,CHATBOT_REPLY,webAddress,requestText,responseText,responseBody,WebCookies,ModelTLS,PrivacyService,AuthService,AdsScenario,VPNTransport,PhishingScenario,MITMScenario,MailScenario}=globalThis.InternetLab;
+  const {Network,MESSAGE_MSS,makeMessage,messagePlan,CHATBOT_REPLY,webAddress,requestText,responseText,responseBody,WebCookies,LibraryPreferences,ModelTLS,PrivacyService,AuthService,AdsScenario,VPNTransport,PhishingScenario,MITMScenario,MailScenario}=globalThis.InternetLab;
   const encoder=new TextEncoder(),decoder=new TextDecoder();
   const MSS=MESSAGE_MSS;
   const DELIVERY_MSS=MESSAGE_MSS;
@@ -390,7 +390,7 @@
       const meta={secure,sourceIp:packet.src,packetId:packet.id};
       const file=server.files['index.html'];
       const cookies=this.net.featureEnabled('cookies')?(this.privacy.shouldRecord(request)?WebCookies.respond(server.cookies,request,meta,this.net.cookieTime):{greeting:'Dobrovolný profil a historie tohoto účtu byly vymazány. Sběr zůstává vypnutý.'}):{};
-      const response={status:200,cacheControl:'no-store',fileName:file.name,document:structuredClone(file.content),title:file.content.title,revision:server.revision,receipt:request.method==='POST'?request.message:'',...cookies};
+      const response={status:200,cacheControl:'no-store',fileName:file.name,document:structuredClone(file.content),title:file.content.title,preferences:LibraryPreferences.fromHeader(this.net.featureEnabled('cookies')?request.cookie:''),revision:server.revision,receipt:request.method==='POST'?request.message:'',...cookies};
       if(this.net.featureEnabled('cookies'))this.privacy.observe(request,response,meta);
       response.bodyBytes=encoder.encode(responseBody(response)).length;return response;
     }
@@ -406,7 +406,7 @@
         this.finish(response.privacy.ok?(response.privacy.op==='erase'?'Potvrzení výmazu dorazilo do zařízení':'Přehled osobních údajů dorazil do zařízení'):'Server žádost odmítl',response.privacy.ok?'Uživatel vidí až přijatou odpověď. Skutečný stav je v okně webového serveru.':response.privacy.message,this.clientId());return;
       }
       const b=this.browser();if(this.net.featureEnabled('cookies'))WebCookies.receive(b.cookies,response.setCookie,webAddress(b.address),this.net.cookieTime);
-      Object.assign(b,{pageType:response.pageType||'library',loadedHost:this.webHost(),loadedMessageId:response.messageId||0,submitted:!!response.submitted,visitor:response.visitor||null,greeting:response.greeting||'',content:response.title,pageDocument:response.document?{...structuredClone(response.document),title:response.title}:null,revision:response.revision,receipt:response.receipt||'',state:'ready',loadedSecure:secure,tlsPhase:'done'});
+      Object.assign(b,{pageType:response.pageType||'library',loadedHost:this.webHost(),loadedMessageId:response.messageId||0,submitted:!!response.submitted,visitor:response.visitor||null,greeting:response.greeting||'',preferences:{...LibraryPreferences.defaults(),...response.preferences},content:response.title,pageDocument:response.document?{...structuredClone(response.document),title:response.title}:null,revision:response.revision,receipt:response.receipt||'',state:'ready',loadedSecure:secure,tlsPhase:'done'});
       if(response.pageType==='phishing'){this.finish(response.submitted?'Ukázkové údaje dorazily na podvodný server':'Podvodná stránka dorazila do prohlížeče',response.submitted?`${secure?'Data se dešifrovala na podvodném serveru.':'Data dorazila čitelným HTTP přenosem na podvodný server.'} Útočník si je může načíst ze svého počítače.`:'Otevření stránky v tomto pokusu neodeslalo přihlašovací údaje. Prohlédni skutečnou doménu.',this.clientId());return;}
       this.finish(this.clientId()==='phone'?'Web se zobrazil na telefonu':'Web se zobrazil na notebooku',`${secure?'Prohlížeč dešifroval odpověď. ':''}Doručený obsah verze ${response.revision}${response.receipt?' včetně potvrzení přijatého vzkazu':''}.${this.net.featureEnabled('cookies')?' '+b.cookies.receiveNote:''}`,this.clientId());
     }

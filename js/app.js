@@ -738,6 +738,11 @@
   for(const root of [$('#monitor-overlay'),$('#device-overlay')]) {
     root.addEventListener('input',handleInput);
     root.addEventListener('change',e=>{
+      if(e.target.dataset.libraryPreference){
+        if(sim.status==='running')return;
+        const key=e.target.dataset.libraryPreference;
+        if(globalThis.InternetLab.LibraryPreferences.change(net,ui.monitorDevice,key,e.target.value)){render();$(`#monitor-content [data-library-preference="${key}"]`)?.focus({preventScroll:true});}return;
+      }
       if(e.target.dataset.firewallControl){
         if(sim.status==='running')return;
         const key=e.target.dataset.firewallControl,value=key==='enabled'?e.target.checked:e.target.value==='block';
