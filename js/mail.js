@@ -189,6 +189,7 @@
         if(!buffer||part.length!==buffer.length)throw new Error('Neplatná část poštovního přenosu.');
         buffer.stream.receive(p.seq,session.tls?p.payload.record.data:p.payload.bytes);buffer.chunks.set(p.seq,new Uint8Array(part.bytes));
         if(!buffer.stream.complete)return;
+        e.stepBoundary=true;
         const bytes=new Uint8Array(buffer.length);let position=0;
         for(const [,data] of [...buffer.chunks].sort((a,b)=>((a[0]-buffer.stream.firstSeq)>>>0)-((b[0]-buffer.stream.firstSeq)>>>0))){bytes.set(data,position);position+=data.length;}
         if(position!==buffer.length)throw new Error('Poštovní přenos nemá souvislé bajty.');

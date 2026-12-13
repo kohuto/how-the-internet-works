@@ -41,7 +41,7 @@
   let browserNavigation=ui.browserNavigation=new globalThis.InternetLab.BrowserNavigation(net);
   for(const device of Object.keys(browserNavigation.devices))ui[addressKey(device)]='';
   const map=new NetworkMap($('#network-map'),net,select);
-  let transferHistory=new globalThis.InternetLab.TransferHistory(sim,{extraRoots:()=>[browserNavigation,ui.cloud,ui.mailComposer]});
+  let transferHistory=new globalThis.InternetLab.TransferHistory(sim,{step:()=>sim.advanceStep(),extraRoots:()=>[browserNavigation,ui.cloud,ui.mailComposer]});
   let journeyAnimation=null,lastTransferView=null;
   const tabKey=device=>device==='laptop'?'tab':device==='cafe-attacker'?'cafeAttackerTab':`${device}Tab`;
   const transferApp=type=>type.startsWith('mail-')||type==='phish-send'?'mail':type==='phish-results'?'attack':type==='message'?'message':type==='whatsapp'?'whatsapp':type==='cloud'||type==='replicate'?'cloud':type==='chatbot'?'chatbot':type==='print'?'print':'web';
@@ -407,7 +407,7 @@
     Object.assign(ui,createUI());
     browserNavigation=ui.browserNavigation=new globalThis.InternetLab.BrowserNavigation(net);
     for(const device of Object.keys(browserNavigation.devices))ui[addressKey(device)]='';
-    transferHistory=new globalThis.InternetLab.TransferHistory(sim,{extraRoots:()=>[browserNavigation,ui.cloud,ui.mailComposer]});lastTransferView=null;
+    transferHistory=new globalThis.InternetLab.TransferHistory(sim,{step:()=>sim.advanceStep(),extraRoots:()=>[browserNavigation,ui.cloud,ui.mailComposer]});lastTransferView=null;
     map.finishAnimations();map.net=net;map.lastEvent=null;map.frame=[];map.packets=sim.packets;
     remaining=0;computerViewKey='';deviceViewKey='';setScene('all');render();
   }

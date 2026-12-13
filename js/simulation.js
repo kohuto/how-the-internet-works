@@ -7,6 +7,8 @@
   const PACKET_GAP=3;
   const CLOUD_MSS=160;
   const DEFAULT_MESSAGE='Čau Matěji! Nechceš zítra po škole vyrazit ven?';
+  // These are bookkeeping/forwarding events, not separate stops in the playback UI.
+  const ROUTINE_STEP_EVENTS=new Set(['prepare','segment','origin','switch','route','radio-relay','satellite-relay','satellite-flight','cloud-prepare','chatbot-prepare','ig-check-prepare','relay','receipt-relay','mail-part','wa-encrypted']);
   class TCPReceiveStream {
     constructor(firstSeq,length) {
       this.firstSeq=firstSeq>>>0;this.length=length;
@@ -302,6 +304,7 @@
       const contiguous=stream.contiguous;
       event.description=`${request?'Server přijímá dotaz':'Zařízení přijímá odpověď'}: ${received} / ${p.payload.totalBytes} B. Aplikace čeká na všechny bajty v pořadí.`;
       if(contiguous!==p.payload.totalBytes)return;
+      event.stepBoundary=true;
       const bytes=stream.bytes;
       const text=decoder.decode(bytes);this.tcpStream=null;
       if(request) {
@@ -323,6 +326,7 @@
       const contiguous=stream.contiguous;
       event.description=`Cloudový ${request?'požadavek':'výsledek'}: přijato ${received} / ${p.payload.totalBytes} B, v pořadí ${contiguous} B. Aplikace čeká na celý přenos.`;
       if(contiguous!==p.payload.totalBytes)return;
+      event.stepBoundary=true;
       const bytes=stream.bytes;
       const value=JSON.parse(decoder.decode(bytes));this.tcpStream=null;
       if(request) {
@@ -344,6 +348,7 @@
       event.description=this.net.cloud.replica.message;
       const contiguous=stream.contiguous;
       if(contiguous!==p.payload.totalBytes)return;
+      event.stepBoundary=true;
       const bytes=stream.bytes;
       this.net.cloud.applyReplica(JSON.parse(decoder.decode(bytes)));this.tcpStream=null;
       if(this.replicaResult){this.completeReplication(true);return;}
@@ -514,11 +519,41 @@
       return this.current;
     }
     finish(title,description,node) {this.status='success';this.queue=[];this.current={kind:'complete',at:this.time,title,description,node,packet:this.current?.packet};return this.current;}
-    advanceFrame() {
+    stepBoundary(event) {
+      if(event.stepBoundary)return true;
+      if(event.kind==='hop')return true;
+      if(ROUTINE_STEP_EVENTS.has(event.kind))return false;
+      if(event.kind==='wa-prepare')return !!this.whatsapp?.state.active?.encrypted;
+      if(event.kind==='mail-prepare')return this.net.featureEnabled('https');
+      if(event.kind==='deliver') {
+        const p=event.packet;
+        // Partial chunks and encrypted envelopes are handed to their dedicated service/crypto event.
+        if(p.kind.startsWith('tls-')||p.kind.startsWith('dns-'))return true;
+        return !p.payload.bytes&&!p.payload.record&&!p.kind.startsWith('vpn-')&&event.node!=='vpn';
+      }
+      // Service work, DNS, authentication, TLS/VPN, explicit waits and errors remain visible.
+      return true;
+    }
+    advanceStep() {
+      const events=[];
+      while(true) {
+        const processed=[],result=this.advanceFrame(e=>processed.push(e));if(!result)break;
+        events.push(...processed);
+        if(this.status!=='running'||this.auth.working||this.whatsapp?.working||processed.some(e=>this.stepBoundary(e)))break;
+      }
+      if(!events.length)return null;
+      // A coalesced satellite hop should animate the entire link, including the hidden flight parts.
+      for(const event of events)if(event.kind==='satellite-flight') {
+        const p=event.packet;
+        if(p.visual?.kind==='hop'&&p.visual.link===event.link)p.visual={...p.visual,startProgress:Math.min(p.visual.startProgress||0,event.startProgress||0)};
+      }
+      this.frame=events;return this.current;
+    }
+    advanceFrame(onEvent=null) {
       this.resumeReplication();
       if(this.status!=='running'||!this.queue.length)return null;
       const at=this.queue[0].at,events=[];
-      do {events.push(this.advance());}while(this.status==='running'&&this.queue[0]?.at===at);
+      do {const event=this.queue[0];events.push(this.advance());onEvent?.(event);}while(this.status==='running'&&this.queue[0]?.at===at);
       this.frame=events;
       if(events.length>1&&this.status==='running'&&!this.replicaResult&&this.action.type==='message') {
         const connecting=this.phase.startsWith('connect-'),checking=this.phase==='check-delivery',kind=checking?'ig-check':connecting?'ig-connect':this.phase==='upload'?'message':this.phase==='delivery'?'ig-delivery':'ig-read';
@@ -780,6 +815,7 @@
           recipient.streamBytes=contiguous;
           e.description=`TCP přijalo ${recipient.receivedBytes} B a v pořadí předalo aplikaci ${contiguous} B. ${p.kind==='message'?'Instagram':this.net.nodes[p.destination].name} čeká na všech ${this.totalBytes} B.`;
           if(stream.complete) {
+            e.stepBoundary=true;
             const bytes=stream.bytes;
             const original=p.kind==='message'?this.net.sender.content:this.net.instagram.content;
             recipient.content={...original,bytes};recipient.text=original.type==='text'?decoder.decode(bytes):original.name;

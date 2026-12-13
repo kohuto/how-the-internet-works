@@ -1,5 +1,14 @@
 # Záznam ověření
 
+## Krokování po zařízeních · 13. prosince 2026
+
+Příprava a běžné předávání na switchích, routerech a rádiových prostřednících se seskupují s následujícím přesunem paketu. Jeden klik tak při běžném předávání dojde na další zařízení, včetně prvního odeslání. DNS, TLS, šifrování/dešifrování, úplné přijetí zprávy službou, výslovné čekání, výpočet na serveru a chyby či zablokování firewallem zůstávají samostatné. Částečné přijetí rozdělené zprávy nepřidává prázdné zastávky. Satelitní let se animuje jako jeden celý úsek. Vnitřní události se dál provedou ve stejném pořadí a modelovém čase. Historie zaznamenává celý viditelný krok a stejně ho vrací i přehrává dopředu. README aktualizováno, prostředky `v=239`.
+
+Prošlo všech **553 testů**, včetně **9 nových testů krokování**. Nové testy porovnávají přesné vnitřní události, čas, počet modelových kroků a výsledné pakety proti původnímu jemnému průchodu u DNS/TLS, Instagramu s videem, cloudu, šifrované pošty, chatbota, VPN, mobilní a satelitní sítě včetně NAT/PAT. Samostatně ověřují hranice šifrování WhatsAppu a úplného doručení, blokování firewallu, čekání a výpočet, celý satelitní úsek a návrat bez opakovaných serverových zápisů. Syntaxe všech 86 JS souborů a kontrola diffu v pořádku; všech 47 odkazů na prostředky používá novou verzi.
+
+V samostatné kartě prohlížeče ověřen skutečný HTTP přenos: první krok dojde na první křižovatku a další kliknutí vždy mění zařízení. Zpět vrátí paket přesně o jeden úsek; pokračování doručí stránku YouTube. Projit DNS dotaz i odpověď, TLS handshake a samostatný krok šifrování; detail HTTPS paketu obsahuje chráněné bajty. Po zablokování HTTP nejprve paket dorazí na domácí router a až dalším kliknutím se samostatně zablokuje bez dalšího přesunu. Konzole bez chyb a varování, testovací karta zavřena a původní uživatelská karta nezměněna.
+
+
 ## Samotné ikony krokování a přehrávání · 13. prosince 2026
 
 Ze tří tlačítek ve spodní liště odstraněny viditelné popisky Zpět, Pokračovat/Pauza a Krok. Zůstaly pouze SVG ikony. Všechny tři ovládací prvky mají shodnou velikost 44 × 44 px na všech displejích, přístupné názvy a title nápovědu. Přehrávání dál přepíná ikonu i přístupný název mezi spuštěním a pauzou. Odstraněna obsluha nepoužívaného textového popisku i jeho nadbytečný styl v průvodci. README aktualizováno, prostředky `v=238`.

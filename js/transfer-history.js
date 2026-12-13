@@ -55,7 +55,7 @@
   }
   class TransferHistory {
     #past=[];#future=[];#base=new Map();#pending=null;#recent=null;#presenting=false;#run=-1;#version=-1;
-    constructor(sim,{extraRoots=()=>[],limit=1024}={}){this.sim=sim;this.extraRoots=extraRoots;this.limit=limit;}
+    constructor(sim,{extraRoots=()=>[],limit=1024,step=()=>sim.advanceFrame()}={}){this.sim=sim;this.extraRoots=extraRoots;this.limit=limit;this.advanceModel=step;}
     get working(){return this.sim.auth.working||this.sim.whatsapp?.working;}
     get canBack(){return this.valid&&!this.working&&!this.#pending&&this.#past.length>0&&this.sim.status!=='cancelled';}
     get inPast(){return this.valid&&this.#future.length>0;}
@@ -88,7 +88,7 @@
       // Editing the model while reviewing starts a new timeline at that edited state.
       if(difference(this.#base,now).size)this.reset();
       if(this.#future.length){const entry=this.#future.pop();restore(entry.changes,'after');this.#past.push(entry);this.#base=capture(this.roots());this.#presenting=true;return this.sim.current;}
-      const before=this.#base,result=this.sim.advanceFrame();
+      const before=this.#base,result=this.advanceModel();
       if(this.working)this.#pending=before;else this.commit(before);
       return result;
     }

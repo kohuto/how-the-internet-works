@@ -103,6 +103,7 @@
         let stream;try{stream=this.#stream?.receive(p.seq,p.payload.bytes);if(!stream)throw new Error('Chybí přijímací proud WhatsApp.');}catch(error){return this.sim.failure(error.message,p,p.destination);}
         if(p.kind==='wa-message')this.state.server.receiving=stream.received;
         if(stream.contiguous!==p.payload.totalBytes)return;
+        e.stepBoundary=true;
         const bytes=stream.bytes.slice();this.#stream=null;
         if(p.kind==='wa-message'){
           const info=a.encrypted?null:{contentType:p.payload.contentType,name:p.payload.name,size:p.payload.size};
