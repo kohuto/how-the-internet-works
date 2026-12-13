@@ -34,9 +34,7 @@
       <div class="drive-toolbar"><div class="files-heading"><h3>${games?'Místní soubory':'Dokumenty'}</h3><small>${phone?'V tomto telefonu':'V tomto počítači'}</small></div><button type="button" class="drive-secondary files-new" data-action="files-new">${icon('plus')}<span>Nový dokument</span></button></div>
       ${rows||games?`<div class="drive-file-list">${rows}${games}</div>`:`<div class="drive-empty"><span class="drive-empty-icon">${icon('folder')}</span><h3>Zatím žádné soubory</h3><p>Vytvoř textový dokument tlačítkem Nový dokument.</p></div>`}
     </section>`;
-    const ransom=lesson&&[...lesson.fileStates.values()].includes('locked')
-      ?'<p class="drive-notice error" role="status">Útočník požaduje výkupné za zpřístupnění zašifrovaných souborů.</p>':'';
-    return `<div class="drive-app files-app"><header class="drive-header"><span class="drive-logo">${icon('folder')}<strong>Soubory</strong></span>${control('data-action="computer-home"','Zavřít Soubory','close')}</header><div class="drive-layout"><main class="drive-main">${ransom}<div class="drive-scroll" data-view-key="files:${editing?'editor':'files'}:${d.editorKey}" tabindex="0" aria-label="Místní soubory a dokumenty">${content}</div></main></div></div>`;
+    return `<div class="drive-app files-app"><header class="drive-header"><span class="drive-logo">${icon('folder')}<strong>Soubory</strong></span>${control('data-action="computer-home"','Zavřít Soubory','close')}</header><div class="drive-layout"><main class="drive-main"><div class="drive-scroll" data-view-key="files:${editing?'editor':'files'}:${d.editorKey}" tabindex="0" aria-label="Místní soubory a dokumenty">${content}</div></main></div></div>`;
   }
   function uploadPicker(net,d,device,busy) {
     if(!d.uploadOpen)return '';

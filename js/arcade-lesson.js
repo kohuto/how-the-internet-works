@@ -4,14 +4,15 @@
   const HOST = 'arkadovy-archiv.test';
   const SERVER = 'hosting-web-3';
   const GAMES = Object.freeze([
-    {id:'blocks', title:'Orbitální bloky', file:'orbitalni-bloky.hra', description:'Otáčej dílky a skládej celé řady.'},
-    {id:'maze', title:'Majáky v mlze', file:'majaky-v-mlze.hra', description:'Posbírej světla v bludišti a vyhni se hlídkám.'},
-    {id:'snake', title:'Had', file:'had.hra', description:'Sbírej potravu a vyhni se vlastnímu ocasu.'}
+    {id:'blocks', title:'Tetris', file:'orbitalni-bloky.hra', controls:'Šipka nahoru otočí dílek. Šipka dolů jej posune níž.'},
+    {id:'maze', title:'Pacman', file:'majaky-v-mlze.hra', controls:'Šipkami měníš směr v bludišti.'},
+    {id:'snake', title:'Had', file:'had.hra', controls:'Šipkami měníš směr hada.'}
   ].map(Object.freeze));
   const PAGE = Object.freeze({brand:'Arkádový archiv', kicker:'HERNÍ KATALOG', title:'Arkádový archiv', description:'Tři malé hry ke stažení.'});
   const CERTIFICATE = Object.freeze({name:HOST, issuer:'Výuková certifikační autorita', valid:true, trusted:true});
   // Fixed exercise data. There is deliberately no field or event that accepts user data here.
   const DEMO_ACCOUNT = Object.freeze({profil:'Hráč z Lipova', udalost:'Ukázkové přihlášení'});
+  const DEMO_LOGIN = Object.freeze({username:'hrac1',password:'1234'});
 
   class ArcadeLesson {
     constructor() {
@@ -29,6 +30,7 @@
       if(!this.downloads.includes(id))return false;
       this.active=id;
       this.run++;
+      if(id==='snake')this.demoStatus='idle';
       // Only presentation flags on the notebook's in-memory document records.
       if(id==='blocks'||id==='maze')for(const file of documents) {
         if(this.fileStates.get(file.id)!=='missing')this.fileStates.set(file.id,id==='blocks'?'locked':'missing');
@@ -52,6 +54,6 @@
   Object.assign(globalThis.InternetLab,{
     ArcadeLesson, arcadeResponse, arcadeHTML, ARCADE_HOST:HOST, ARCADE_SERVER:SERVER,
     ARCADE_GAMES:GAMES, ARCADE_PAGE:PAGE,
-    ARCADE_CERTIFICATE:CERTIFICATE, ARCADE_DEMO_ACCOUNT:DEMO_ACCOUNT
+    ARCADE_CERTIFICATE:CERTIFICATE, ARCADE_DEMO_ACCOUNT:DEMO_ACCOUNT, ARCADE_DEMO_LOGIN:DEMO_LOGIN
   });
 })();

@@ -18,7 +18,6 @@
       this.height=16;
       this.delay=580;
       this.score=0;
-      this.lines=0;
       this.over=false;
       this.grid=empty(this.width,this.height);
       this.serial=0;
@@ -44,7 +43,6 @@
       const rows=this.grid.filter(row=>row.some(cell=>!cell));
       const cleared=this.height-rows.length;
       this.score+=10+cleared*100;
-      this.lines+=cleared;
       this.grid=[...empty(this.width,cleared),...rows];
       this.spawn();
     }

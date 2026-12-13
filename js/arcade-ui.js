@@ -1,9 +1,7 @@
 (() => {
   'use strict';
   const lab=globalThis.InternetLab;
-  const {esc,ARCADE_GAMES,ARCADE_HOST,ARCADE_DEMO_ACCOUNT}=lab;
-  const button=(action,label,disabled=false)=>
-    `<button type="button" class="secondary-button" data-arcade-action="${action}" ${disabled?'disabled':''}>${label}</button>`;
+  const {esc,ARCADE_GAMES,ARCADE_HOST,ARCADE_DEMO_ACCOUNT,ARCADE_DEMO_LOGIN}=lab;
   const tiles=rows=>rows.flat().map(tile=>`<i class="${tile}" aria-hidden="true"></i>`).join('');
   const coverTiles={
     blocks:[
@@ -26,51 +24,46 @@
     ]
   };
 
-  function arcadePage(lesson,browser,busy) {
+  function arcadePage(browser,busy) {
     const protocol=browser.loadedSecure?'https':'http';
     const cards=ARCADE_GAMES.map(game=>`<article class="arcade-card arcade-${game.id}">
       <div class="arcade-art" aria-hidden="true"><div class="arcade-tiles" style="--arcade-cols:9">${tiles(coverTiles[game.id])}</div></div>
-      <div class="arcade-card-content"><h4>${game.title}</h4><p>${game.description}</p>
-      <button type="button" class="primary-button" data-browser-url="${protocol}://${ARCADE_HOST}/stahnout/${game.id}" ${busy?'disabled':''}>Stáhnout ${game.title}</button></div>
+      <div class="arcade-card-content"><h4>${game.title}</h4>
+      <button type="button" class="primary-button" aria-label="Stáhnout ${esc(game.title)}" data-browser-url="${protocol}://${ARCADE_HOST}/stahnout/${game.id}" ${busy?'disabled':''}>Stáhnout</button></div>
     </article>`).join('');
     return `<div class="arcade-site">
-      <header><span>Arkádový archiv</span><h3>Vyber si hru</h3></header>
+      <header><span>Arkádový archiv</span></header>
       <div class="arcade-catalog">${cards}</div>
-      ${lesson.downloads.length?`<footer>${button('files','Otevřít stažené hry')}</footer>`:''}
     </div>`;
   }
 
   function arcadeApp(lesson,busy) {
     const game=ARCADE_GAMES.find(item=>item.id===lesson.active);
-    const status={
-      idle:'',
-      sending:'Hra odesílá ukázkový záznam…',
-      failed:'Ukázkový záznam nedorazil. Zkontroluj připojení a zkus to znovu.',
-      received:'Pevný ukázkový záznam z profilu dorazil na server Arkádového archivu.'
-    }[lesson.demoStatus];
-    const hint=game.id==='blocks'?'Šipka nahoru otočí dílek. Šipka dolů jej posune níž.':'Šipkami měníš směr.';
+    if(game.id==='snake'&&lesson.demoStatus!=='received') {
+      const sending=lesson.demoStatus==='sending',failed=lesson.demoStatus==='failed';
+      const disabled=busy||sending?'disabled':'';
+      return `<div class="arcade-game arcade-snake arcade-sign-in">
+        <form class="arcade-login" data-form="arcade-login" autocomplete="off">
+          <h3>Přihlášení do hry Had</h3>
+          <label>Uživatelské jméno<input data-arcade-username required spellcheck="false" autocapitalize="off" ${disabled}></label>
+          <label>Heslo<input data-arcade-password type="password" required ${disabled}></label>
+          <p>Ukázkové údaje <code>${ARCADE_DEMO_LOGIN.username}</code> / <code>${ARCADE_DEMO_LOGIN.password}</code></p>
+          <p class="arcade-login-error" role="alert" ${failed?'':'hidden'}>${failed?'Přihlášení se nepodařilo. Zkontroluj připojení a zkus to znovu.':''}</p>
+          <button type="submit" class="secondary-button" ${disabled}>${sending?'Přihlašuji…':'Přihlásit se'}</button>
+        </form>
+      </div>`;
+    }
     return `<div class="arcade-game arcade-${game.id}">
-      <section class="arcade-game-info">
-        <header><h3>${game.title}</h3><p>${game.description}</p>${button('files','Soubory')}</header>
-        ${game.id==='snake'? `<section class="arcade-profile">
-          <span>Ukázkový profil</span><strong>${esc(ARCADE_DEMO_ACCOUNT.profil)}</strong>
-          ${lesson.demoStatus!=='received'?button('demo',lesson.demoStatus==='failed'?'Zkusit znovu':'Použít ukázkový profil',busy):''}
-          ${status?`<p role="status">${status}</p>`:''}
-        </section>`:''}
-      </section>
-      <div class="arcade-play-area">
-        <div class="arcade-board arcade-tiles" role="region" aria-label="Herní plocha pro ${game.title}" tabindex="0" data-arcade-board></div>
-        <div class="arcade-play-controls">
-          <div class="arcade-score"><span data-arcade-score>Skóre 0</span><button type="button" class="secondary-button" data-arcade-control="start">Hrát</button></div>
-          ${game.id==='blocks'?`<div class="arcade-blocks-hud">
-            <div><span>Další dílek</span><div class="arcade-next arcade-tiles" aria-hidden="true" data-arcade-next></div></div>
-            <div><span>Řady</span><output data-arcade-lines>0</output></div>
-          </div>`:''}
-          <p class="arcade-muted">${hint}</p>
-          <div class="arcade-directions" aria-label="Ovládání hry">${[
-            ['left','←','Vlevo'],['up','↑',game.id==='blocks'?'Otočit dílek':'Nahoru'],['down','↓','Dolů'],['right','→','Vpravo']
-          ].map(([id,icon,label])=>`<button type="button" class="secondary-button" data-arcade-control="${id}" aria-label="${label}">${icon}</button>`).join('')}</div>
-        </div>
+      <div class="arcade-board arcade-tiles" role="region" aria-label="Herní plocha pro ${game.title}" tabindex="0" data-arcade-board></div>
+      <div class="arcade-play-controls">
+        <header><h3>${game.title}</h3><p>${game.controls}</p></header>
+        <div class="arcade-score"><span data-arcade-score>Skóre 0</span><button type="button" class="secondary-button" data-arcade-control="start">Hrát</button></div>
+        ${game.id==='blocks'?`<div class="arcade-blocks-hud">
+          <span>Další dílek</span><div class="arcade-next arcade-tiles" aria-hidden="true" data-arcade-next></div>
+        </div>`:''}
+        <div class="arcade-directions" role="group" aria-label="Ovládání hry">${[
+          ['left','←','Vlevo'],['up','↑',game.id==='blocks'?'Otočit dílek':'Nahoru'],['down','↓','Dolů'],['right','→','Vpravo']
+        ].map(([id,icon,label])=>`<button type="button" class="secondary-button" data-arcade-control="${id}" aria-label="${label}">${icon}</button>`).join('')}</div>
       </div>
     </div>`;
   }
@@ -100,7 +93,7 @@
         this.game=lab.arcadeGame(this.id);
         this.playing=false;
       }
-      this.panel=board.closest('.arcade-play-area');
+      this.panel=board.closest('.arcade-game');
       this.panel.onclick=event=>{
         const action=event.target.closest('[data-arcade-control]')?.dataset.arcadeControl;
         if(action)this.control(action);
@@ -147,7 +140,6 @@
         const preview=Array.from({length:3},()=>Array(4).fill(''));
         for(const [x,y] of cells)preview[y][x]=tone;
         this.panel.querySelector('[data-arcade-next]').innerHTML=tiles(preview);
-        this.panel.querySelector('[data-arcade-lines]').value=game.lines;
       }
       button.textContent=game.over?'Hrát znovu':this.playing?'Pauza':game.score?'Pokračovat':'Hrát';
     }

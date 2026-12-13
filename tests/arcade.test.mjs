@@ -96,6 +96,12 @@ test('The profile demonstration sends fixed fictional data and the server sees i
   finish(sim);
   assert.equal(lesson.demoStatus,'received');
   assert.equal(lesson.demoReceived,true);
+  assert(!sim.start('arcade-demo',{device:'laptop'}));
+  assert(lesson.launch('snake',sim.net.cloud.local.laptop));
+  assert.equal(lesson.demoStatus,'idle');
+  assert.equal(lesson.demoReceived,true);
+  assert(sim.start('arcade-demo',{device:'laptop'}));finish(sim);
+  assert.equal(lesson.demoStatus,'received');
 });
 
 test('Each original board responds to its own game controls',()=>{

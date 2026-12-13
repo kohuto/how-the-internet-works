@@ -8,18 +8,15 @@
 }
 .arcade-site header {margin-bottom:10px}
 .arcade-site header span {color:#b4abd9;font-size:.9rem;font-weight:650}
-.arcade-site h3 {margin:.1em 0;font-size:clamp(1.4rem,4cqw,1.9rem);letter-spacing:-.035em}
 .arcade-catalog {
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(min(152px,100%),1fr));
   gap:12px;
 }
 .arcade-card {display:flex;flex-direction:column;background:var(--panel);border:1px solid #494768;border-radius:14px;overflow:hidden}
-.arcade-card-content {padding:9px;display:flex;flex:1;flex-direction:column;align-items:flex-start}
+.arcade-card-content {padding:9px;display:flex;flex:1;flex-direction:column;gap:8px}
 .arcade-card h4 {margin:0;font-size:1.04rem}
-.arcade-card p {margin:3px 0 7px;color:#d4ccea;font-size:.86rem}
-.arcade-card button {margin-top:auto;background:#ede7fe;color:#25203c;border-color:#ede7fe;width:100%;text-align:left}
-.arcade-site footer {margin-top:16px}
+.arcade-card .primary-button {margin-top:auto;background:#ede7fe;color:#25203c;border-color:#ede7fe;width:100%}
 /* Small views of the original boards make the games recognizable in the catalog. */
 .arcade-art {
   display:grid;
@@ -42,23 +39,20 @@
   border-radius:4px;
 }
 
-.arcade-directions {display:flex;flex-wrap:wrap;gap:8px}
-.arcade-muted {font-size:.87rem}
-
 /* The three cabinets share layout and controls, with separate visual rules for each board. */
 .arcade-game {
   min-height:100%;
   padding:14px;
   background:#101728;
   color:#f4f3fc;
-  display:flex;
-  flex-wrap:wrap;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:16px;
   align-content:start;
+  align-items:start;
 }
 .arcade-game.arcade-maze {background:#0b1528}
 .arcade-game.arcade-snake {background:#222a24;color:#eef6e6}
-.arcade-game-info {flex:1 1 152px;min-width:0}
 .arcade-game header {display:grid;justify-items:start;gap:6px}
 .arcade-score {
   display:flex;
@@ -66,14 +60,12 @@
   align-items:center;
   justify-content:space-between;
   flex-wrap:wrap;
-  margin-bottom:8px;
   font-variant-numeric:tabular-nums;
 }
 .arcade-game h3,.arcade-game p {margin:0}
-.arcade-game header p,.arcade-game .arcade-muted {color:#ced5e6}
-.arcade-game.arcade-snake header p,.arcade-game.arcade-snake .arcade-muted {color:#cbd9c4}
-.arcade-play-area {flex:2 1 292px;min-width:0;display:flex;flex-wrap:wrap;gap:14px;align-items:start}
-.arcade-play-controls {flex:1 1 124px;min-width:0}
+.arcade-game header p {color:#ced5e6;font-size:.87rem}
+.arcade-game.arcade-snake header p {color:#cbd9c4}
+.arcade-play-controls {display:grid;gap:12px}
 .arcade-tiles {
   display:grid;
   grid-template-columns:repeat(var(--arcade-cols,9),minmax(0,1fr));
@@ -108,9 +100,7 @@
   border-radius:1px;
   box-shadow:inset 1px 1px 0 #fff8,inset -2px -2px 0 #0005;
 }
-.arcade-blocks-hud {display:flex;align-items:flex-start;gap:16px;margin:6px 0 10px}
 .arcade-blocks-hud span {display:block;color:#ced5e6;font-size:.82rem}
-.arcade-blocks-hud output {font-size:1.2rem;font-weight:700}
 .arcade-next {
   --arcade-cols:4;
   width:64px;
@@ -178,9 +168,15 @@
   background:#344328;
   clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%);
 }
-.arcade-directions {margin-top:8px}
+.arcade-directions {display:none}
+@media (pointer:coarse) and (hover:none) and ((max-width:700px) or (max-height:500px)) {
+  .arcade-directions {display:flex;flex-wrap:wrap;gap:8px}
+}
 .arcade-directions button {min-width:44px;min-height:40px;padding:2px 9px;font-size:1.15rem}
 .arcade-game .secondary-button {background:#eee9fc;color:#292442;border-color:#eee9fc}
-.arcade-profile {display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;background:#2c3047;border-radius:8px;margin:12px auto 0;padding:10px;max-width:430px}
-.arcade-snake .arcade-profile {background:#344033}
-.arcade-profile p {flex-basis:100%}
+.arcade-sign-in {grid-template-columns:minmax(0,320px);place-content:center}
+.arcade-login {display:grid;gap:12px;padding:clamp(12px,3vw,20px);background:#344033;border-radius:12px}
+.arcade-login label {display:grid;gap:4px;font-size:.87rem;font-weight:650}
+.arcade-login input {min-width:0;width:100%;padding:8px 10px;border:1px solid #718373;border-radius:6px;background:#222a24;color:inherit;font:inherit;font-size:1rem}
+.arcade-login p {font-size:.87rem;color:#cbd9c4}
+.arcade-login .arcade-login-error {color:#ffd2c6}

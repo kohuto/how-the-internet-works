@@ -121,7 +121,7 @@
       if(!['web','print','message','cloud','replicate','chatbot','whatsapp','arcade-demo'].includes(type)&&!this.phishing.accepts(type)&&!this.mail.accepts(type))return false;
       if(type==='arcade-demo') {
         const lesson=this.net.arcade;
-        if(payload.device!=='laptop'||lesson?.active!=='snake'||lesson.demoReceived)return false;
+        if(payload.device!=='laptop'||lesson?.active!=='snake'||lesson.demoStatus==='received')return false;
         payload={device:'laptop'};
       }
       if(this.mail.accepts(type)&&!this.mail.validate(type,payload))return false;

@@ -583,6 +583,23 @@
       if(net.setConnectionProfile(id,profile)){delete ui.connectionDrafts[id];render();$(`#monitor-content [data-form="connection-profile"] button`).focus({preventScroll:true});}
       return;
     }
+    if(form==='arcade-login'){
+      if(!ui.monitorOpen||ui.monitorDevice!=='laptop'||net.arcade?.active!=='snake'||sim.foregroundRunning)return;
+      const username=e.target.querySelector('[data-arcade-username]');
+      const password=e.target.querySelector('[data-arcade-password]');
+      const demo=globalThis.InternetLab.ARCADE_DEMO_LOGIN;
+      const matches=username.value.trim()===demo.username&&password.value===demo.password;
+      password.value='';
+      if(!matches){
+        const error=e.target.querySelector('.arcade-login-error');
+        error.hidden=false;
+        error.textContent='Zadej ukázkové uživatelské jméno a heslo.';
+        return;
+      }
+      stop();
+      if(sim.start('arcade-demo',{device:'laptop'}))beginTransfer('arcade');
+      return;
+    }
     if(form==='auth'){
       const d=ui.authDraft[ui.monitorDevice],address=net.browserFor(ui.monitorDevice).address,en=net.browserFor(ui.monitorDevice).preferences?.language==='en';
       if(d.mode==='register'&&d.password!==d.confirm){reportFieldError(e.target.querySelector('[data-auth-field="confirm"]'),en?'Passwords do not match.':'Hesla se neshodují.');return;}
@@ -611,25 +628,10 @@
     const webState=ui.monitorOpen?browserNavigation.state(ui.monitorDevice):null;
     if(webState&&['menu','security'].includes(webState.panel)&&!e.target.closest('.browser-chrome')){webState.panel=null;if(!b){render();return;}}
     if(!b||b.disabled)return;
-    if(b.dataset.arcadeLaunch||b.dataset.arcadeAction) {
+    if(b.dataset.arcadeLaunch) {
       const lesson=net.arcade;
-      if(!lesson||!ui.monitorOpen||ui.monitorDevice!=='laptop')return;
-      const action=b.dataset.arcadeAction;
-      if(action==='files') {
-        ui.files.laptop.view='files';
-        openComputerApp('files');
-        return;
-      }
-      if(sim.foregroundRunning)return;
-      if(b.dataset.arcadeLaunch) {
-        if(lesson.launch(b.dataset.arcadeLaunch,net.cloud.local.laptop))openComputerApp('arcade');
-        return;
-      }
-      if(action==='demo') {
-        stop();
-        if(sim.start('arcade-demo',{device:'laptop'}))beginTransfer('arcade');
-        return;
-      }
+      if(!lesson||!ui.monitorOpen||ui.monitorDevice!=='laptop'||sim.foregroundRunning)return;
+      if(lesson.launch(b.dataset.arcadeLaunch,net.cloud.local.laptop))openComputerApp('arcade');
       return;
     }
     if(b.dataset.browserTab||b.dataset.browserClose||b.dataset.browserNav||b.dataset.browserPage||b.dataset.browserUrl) {
