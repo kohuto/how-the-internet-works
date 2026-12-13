@@ -55,7 +55,7 @@ test('Downloaded games affect the notebook’s ordinary Files list offline, incl
   const picker=()=>cloudApp(net,sim,ui,'laptop');
   const source=structuredClone(net.cloud.local.laptop);
   assert(list().includes('Plán výletu.txt'));
-  assert(list().includes('orbitalni-bloky.hra'));
+  assert(list().includes('tetris.hra'));
   assert(list().includes(`data-files-open="${own.id}"`));
   assert(picker().includes(`data-cloud-pick="${own.id}"`));
   assert(!list().includes('Dokumenty pokusu'));
@@ -72,7 +72,7 @@ test('Downloaded games affect the notebook’s ordinary Files list offline, incl
   assert(!list().includes(own.name));
   assert(!list().includes('Plán výletu.txt'));
   assert(!picker().includes(own.name));
-  assert(list().includes('majaky-v-mlze.hra'));
+  assert(list().includes('pacman.hra'));
   assert.equal(sim.status,'success','Launching a downloaded game does not start a network transfer');
   assert.equal(net.localFileState('friend',net.cloud.local.friend[0].id),'ready');
   assert.deepEqual(net.cloud.local.laptop,source,'Document contents are simulated and left intact');

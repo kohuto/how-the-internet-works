@@ -4,8 +4,8 @@
   const HOST = 'hry-ke-stazeni.test';
   const SERVER = 'hosting-web-3';
   const GAMES = Object.freeze([
-    {id:'blocks', title:'Tetris', file:'orbitalni-bloky.hra', controls:'Šipka nahoru otočí dílek. Šipka dolů jej posune níž.'},
-    {id:'maze', title:'Pacman', file:'majaky-v-mlze.hra', controls:'Šipkami měníš směr v bludišti.'},
+    {id:'blocks', title:'Tetris', file:'tetris.hra', controls:'Šipka nahoru otočí dílek. Šipka dolů jej posune níž.'},
+    {id:'maze', title:'Pacman', file:'pacman.hra', controls:'Šipkami měníš směr v bludišti.'},
     {id:'snake', title:'Had', file:'had.hra', controls:'Šipkami měníš směr hada.'}
   ].map(Object.freeze));
   const TITLE = 'Hry ke stažení';
