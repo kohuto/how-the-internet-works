@@ -10,7 +10,7 @@
     {id:'printer',group:'services',label:'Tiskárna',description:'Místní tisk z dokumentu na notebooku.',nodes:['printer']},
     {id:'dns',group:'services',label:'DNS server',description:'Překlad názvů webů na IP adresy. Bez rozšíření se tento krok vynechá.',nodes:['dns']},
     {id:'https',group:'services',label:'HTTPS – šifrovaný přenos',description:'Šifrovaný web, pošta a správa webu. Navázání zabezpečeného spojení se předpokládá hotové.'},
-    {id:'arcade',group:'services',label:'Hra z neoficiálního webu',description:'Stažení tří her a výuková ukázka dopadu na dokumenty a síť.'},
+    {id:'arcade',group:'services',label:'Malware',description:'Stažení tří her a výuková ukázka dopadu na dokumenty a síť.'},
     {id:'firewall',group:'services',label:'Firewall',description:'Filtr v domácím routeru. Pravidla pro HTTP a server YouTube, povolené odpovědi a blokování nevyžádaných příchozích spojení.'},
     {id:'tls',group:'services',label:'Navázání zabezpečeného spojení (TLS)',description:'Zobrazí úvodní komunikaci HTTPS: ClientHello, odpověď serveru s certifikátem, jeho ověření a dokončení spojení.',requires:['https']},
     {id:'cookies',group:'services',label:'Cookies',description:'Pamatuje jazyk a vzhled YouTube, rozpoznává návštěvy a uchovává přihlašovací relace.'},
