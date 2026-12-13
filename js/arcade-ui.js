@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const lab=globalThis.InternetLab;
-  const {esc,ARCADE_GAMES,ARCADE_HOST,ARCADE_DEMO_ACCOUNT}=lab;
+  const {esc,ARCADE_GAMES,ARCADE_HOST,ARCADE_PAGE,ARCADE_DEMO_ACCOUNT}=lab;
   const tiles=rows=>rows.flat().map(tile=>`<i class="${tile}" aria-hidden="true"></i>`).join('');
   const coverTiles={
     blocks:[
@@ -32,7 +32,7 @@
       <button type="button" class="primary-button" aria-label="Stáhnout ${esc(game.title)}" data-browser-url="${protocol}://${ARCADE_HOST}/stahnout/${game.id}" ${busy?'disabled':''}>Stáhnout</button></div>
     </article>`).join('');
     return `<div class="arcade-site">
-      <header><span>Arkádový archiv</span></header>
+      <header><span>${ARCADE_PAGE.title}</span></header>
       <div class="arcade-catalog">${cards}</div>
     </div>`;
   }
@@ -69,12 +69,12 @@
   }
 
   function arcadeServer(lesson) {
-    const {ARCADE_PAGE,arcadeHTML}=lab;
+    const {arcadeHTML}=lab;
     const site={files:{'index.html':{name:'index.html',content:ARCADE_PAGE}}};
     return lab.serverStorage(site,ARCADE_HOST,{
       source:arcadeHTML(ARCADE_PAGE),
       showHeading:false,
-      help:'Arkádový archiv je další samostatný web na stejném hostingu.'
+      help:`Web ${ARCADE_PAGE.title} je uložený na stejném serveru jako web cykloservisu.`
     })+`<section class="arcade-server-record" aria-label="Záznam ze hry">
       <div class="section-label">ZÁZNAM ZE HRY</div>
       ${lesson.demoReceived?`<div class="note-card"><strong>${esc(ARCADE_DEMO_ACCOUNT.profil)}</strong>

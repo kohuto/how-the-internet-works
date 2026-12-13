@@ -1,14 +1,15 @@
 /* A closed teaching model. Downloads are identifiers, and document effects are display states. */
 (() => {
   'use strict';
-  const HOST = 'arkadovy-archiv.test';
+  const HOST = 'hry-ke-stazeni.test';
   const SERVER = 'hosting-web-3';
   const GAMES = Object.freeze([
     {id:'blocks', title:'Tetris', file:'orbitalni-bloky.hra', controls:'Šipka nahoru otočí dílek. Šipka dolů jej posune níž.'},
     {id:'maze', title:'Pacman', file:'majaky-v-mlze.hra', controls:'Šipkami měníš směr v bludišti.'},
     {id:'snake', title:'Had', file:'had.hra', controls:'Šipkami měníš směr hada.'}
   ].map(Object.freeze));
-  const PAGE = Object.freeze({brand:'Arkádový archiv', kicker:'HERNÍ KATALOG', title:'Arkádový archiv', description:'Tři malé hry ke stažení.'});
+  const TITLE = 'Hry ke stažení';
+  const PAGE = Object.freeze({brand:TITLE, kicker:'HERNÍ KATALOG', title:TITLE, description:'Tři malé hry ke stažení.'});
   const CERTIFICATE = Object.freeze({name:HOST, issuer:'Výuková certifikační autorita', valid:true, trusted:true});
   // The simulated packet always uses this record, regardless of the form inputs.
   const DEMO_ACCOUNT = Object.freeze({profil:'Hráč z Lipova', udalost:'Ukázkové přihlášení'});

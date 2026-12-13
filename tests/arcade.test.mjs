@@ -25,11 +25,14 @@ test('Games are optional and browsing their catalog does not download or run a g
   assert(!base.net.arcade);
   open(base,'/');assert.equal(base.status,'failed');
   const sim=model(['arcade','dns','tls']);
-  assert.equal(sim.net.dnsRecords[ARCADE_HOST],sim.net.nodes[ARCADE_SERVER].ip);
+  assert.equal(sim.net.dnsRecords['hry-ke-stazeni.test'],sim.net.nodes[ARCADE_SERVER].ip);
   open(sim,'/',true);
   assert.equal(sim.status,'success');
   assert.equal(sim.browser().pageType,'arcade');
+  assert.equal(sim.browser().loadedHost,'hry-ke-stazeni.test');
+  assert.equal(sim.browser().content,'Hry ke stažení');
   assert(sim.browser().loadedSecure);
+  assert(sim.browser().certificateVerified);
   assert([...sim.packets.values()].some(p=>p.kind==='tls-client-hello'&&p.destination===ARCADE_SERVER));
   assert.deepEqual(sim.net.arcade.downloads,[]);
   assert.equal(sim.net.arcade.launch('blocks'),false);

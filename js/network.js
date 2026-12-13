@@ -388,7 +388,7 @@
     }
     displayName(node) {
       const n=typeof node==='string'?this.nodes[node]:node;
-      if(this.arcade&&n.id===globalThis.InternetLab.ARCADE_SERVER)return 'Server archivu';
+      if(this.arcade&&n.id===globalThis.InternetLab.ARCADE_SERVER)return 'Server s hrami';
       return this.displayType(n)==='junction'?'Chytrá křižovatka':n.name;
     }
     displayIp(node) {

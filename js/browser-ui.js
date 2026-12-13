@@ -1,12 +1,12 @@
 /* Real browser controls around model pages; no external browsing or requests. */
 (() => {
   'use strict';
-  const {esc,webAddress,LibraryPreferences}=globalThis.InternetLab;
+  const {esc,webAddress,LibraryPreferences,ARCADE_HOST,ARCADE_PAGE}=globalThis.InternetLab;
   const shapes={back:'<path d="m14 6-6 6 6 6M8 12h12"/>',forward:'<path d="m10 6 6 6-6 6M16 12H4"/>',reload:'<path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',menu:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',book:'<path d="M12 5q-5-3-10-1v15q5-2 10 1 5-3 10-1V4q-5-2-10 1Zm0 0v15"/>',shop:'<path d="M4 7h16l-1 14H5L4 7Zm4 0V5a4 4 0 0 1 8 0v2"/>',news:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h3v4H8zm6 0h2m-2 4h2M8 18h8"/>',network:'<rect x="8" y="2" width="8" height="6" rx="1"/><path d="M12 8v5M4 16v-3h16v3"/><rect x="1" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="17" y="16" width="6" height="6" rx="1"/>',cookie:'<path d="M21 11a9 9 0 1 1-8-8 4 4 0 0 0 4 4 4 4 0 0 0 4 4Z"/><path d="M7 9h.01M11 15h.01M6 15h.01M15 12h.01"/>',arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/>'};
   shapes.video='<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 6 3-6 3Z"/>';
   const icon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true">${shapes[name]||shapes.globe}</svg>`;
   const sites=[['library','YouTube','https://youtube.test/','video'],['shop','E-shop','https://obchod.test/','shop'],['news','Zprávy','https://zpravy.test/','news']];
-  const title=tab=>{const a=webAddress(tab.url);return !tab.url?'Nová karta':a?.server==='web'?'YouTube':a?.server==='shop'?'E-shop':a?.server==='news'?'Lipovské zprávy':a?.host==='arkadovy-archiv.test'?'Arkádový archiv':tab.document.content||a?.host||tab.url;};
+  const title=tab=>{const a=webAddress(tab.url);return !tab.url?'Nová karta':a?.server==='web'?'YouTube':a?.server==='shop'?'E-shop':a?.server==='news'?'Lipovské zprávy':a&&a.host===ARCADE_HOST?ARCADE_PAGE.title:tab.document.content||a?.host||tab.url;};
   const siteIcon=tab=>({web:'video',shop:'shop',news:'news'}[webAddress(tab.url)?.server]||'globe');
   const browserErrors={
     offline:{title:'Nejsi připojený k síti.',description:'Zkontroluj kabel nebo připojení k Wi-Fi.'},
@@ -35,7 +35,7 @@
   function browserView(net,sim,ui,device='laptop') {
     const nav=ui.browserNavigation,s=nav.state(device),tab=nav.active(device),source=net.browserFor(device),failure=browserErrors[source.errorCode]||{title:'Stránka není dostupná',description:source.error};
     const availableSites=sites.filter(([id])=>id==='library'||net.nodeAvailable(id));
-    if(device==='laptop'&&net.arcade)availableSites.push(['arcade','Hry ke stažení','https://arkadovy-archiv.test/','globe']);
+    if(device==='laptop'&&net.arcade)availableSites.push(['arcade',ARCADE_PAGE.title,`https://${ARCADE_HOST}/`,'globe']);
     const waiting=source.state==='error'&&ui.webFailureWait?.run===sim.run&&ui.webFailureWait.device===device;
     const b={...source,state:waiting?'loading':source.state,error:source.state==='error'?`${failure.title} ${failure.description}`:source.error},busy=sim.status==='running'||waiting,hasContent=b.content!==null,a=webAddress(tab.url),known=!!tab.url;
     const verified=known&&b.secure&&b.certificateVerified&&b.tlsPhase!=='error',pending=busy&&sim.action?.type==='web'&&sim.clientId()===device&&tab.run===sim.run;

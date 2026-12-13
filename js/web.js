@@ -4,10 +4,11 @@
   'use strict';
   const encoder=new TextEncoder();
   function webAddress(value='youtube.test') {
-    const arcade=/^(?:(https?):\/\/)?arkadovy-archiv\.test(?:\/(stahnout\/(?:blocks|maze|snake))?)?$/i.exec(value.trim());
-    if(arcade) {
-      const secure=arcade[1]?.toLowerCase()!=='http',host='arkadovy-archiv.test',path='/'+(arcade[2]?.toLowerCase()||'');
-      return {secure,server:'hosting-web-3',host,path,url:`${secure?'https':'http'}://${host}${path}`};
+    const {ARCADE_HOST,ARCADE_SERVER}=globalThis.InternetLab;
+    const arcade=/^(?:(https?):\/\/)?([a-z0-9-]+\.test)(?:\/(stahnout\/(?:blocks|maze|snake))?)?$/i.exec(value.trim());
+    if(arcade&&arcade[2].toLowerCase()===ARCADE_HOST) {
+      const secure=arcade[1]?.toLowerCase()!=='http',host=ARCADE_HOST,path='/'+(arcade[3]?.toLowerCase()||'');
+      return {secure,server:ARCADE_SERVER,host,path,url:`${secure?'https':'http'}://${host}${path}`};
     }
     const partner=/^(?:(https?):\/\/)?(obchod|zpravy)\.test\/?(?:\?tema=(cyklistika|hudba|cestovani))?$/i.exec(value.trim());
     if(partner){const secure=partner[1]?.toLowerCase()!=='http',server=partner[2].toLowerCase()==='obchod'?'shop':'news',host=partner[2].toLowerCase()+'.test',path=server==='shop'&&partner[3]?'/?tema='+partner[3].toLowerCase():'/';return {secure,server,host,path,url:`${secure?'https':'http'}://${host}${path}`};}
