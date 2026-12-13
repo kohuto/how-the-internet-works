@@ -1,5 +1,14 @@
 # Záznam ověření
 
+## Krok zpět v přenosu · 13. prosince 2026
+
+Do spodní lišty přidáno tlačítko Zpět. Zastaví přehrávání a vrátí celý předchozí krok: modelový čas, frontu událostí, polohu/stav/obsah paketů, přijaté bajty, tabulky NAT/MAC, databáze a stav klientů i serverů. Historie zachovává identity objektů, jejich sdílené vazby, Map, Set, binární buffery a interní stavy TLS, VPN, pošty, MITM a WhatsAppu. Krok či přehrávání dopředu používá již zaznamenané stavy; neopakuje odeslání, zápisy ani výpočty šifrování/otisků. Probíhající asynchronní výpočet se nejdřív dokončí do stabilního kroku. Po dokončení zůstane návrat dostupný a znovu otevře mapu s kartičkou zařízení. Na začátku historie je Zpět neaktivní; při otevřeném detailu paketu jsou oba směry zablokované. Nová akce, změna sestavy/sítě nebo samostatná změna modelu založí novou historii, zrušení ji odstraní. V paměti se uchovává nejvýše 1 024 posledních kroků. Zachován vzhled lišty bez Vysvětlení a bez tlačítka opakování. README aktualizováno, prostředky `v=237`.
+
+Prošlo všech **544 testů**, včetně **15 nových testů historie**. Pokryty jsou přesné vrácení a opětovný průchod všemi kroky DNS/HTTPS/TLS/cookies/NAT, obnova odkazů a privátních stavů, SMTP přijetí bez duplicit, cloudové verze a replikace, historie Instagramu, registrace s PBKDF2, asynchronní čekání, AES-GCM a přílohy WhatsAppu, VPN, MITM a jeho podvržený certifikát. Ověřeno také skutečné pokračování nové větve z obnovených interních přijímacích bufferů, ztráta historie po změně modelu/zrušení a její kapacitní limit. Syntaxe všech JS skriptů a kontrola diffu v pořádku.
+
+V samostatných kartách prohlížeče proveden skutečný webový přenos. Tlačítkem Zpět prošlo devět kroků až na začátek, kde se zneaktivnilo a paket zmizel. Po kroku dopředu se znovu zpřístupnilo. Ověřen automatický průchod na 4×, doručení stránky, následný návrat před poslední doručení a opětovné dokončení. Návrat během přehrávání přepnul ovládání na Pokračovat. Detail vráceného paketu zůstává čitelný; po jeho zavření lze dál krokovat zpět. Projit průvodce přes nastavení k paketu a zpětnému krokování; při šířce 975 px se panel s kartou nepřekrývá. Při 320 × 568 px má lišta šířku 273 px, tlačítka 44 × 44 px a dokument nepřetéká. Návrat funguje i klávesnicí. Zrušení lištu skryje. Konzole bez chyb a varování, testovací karty zavřeny, viewport vrácen a původní uživatelská karta nezměněna.
+
+
 ## Odstranění vysvětlení přenosu · 13. prosince 2026
 
 Ze spodní lišty zcela odstraněno tlačítko Vysvětlení i rozbalovací panel s názvem a popisem aktuálního kroku. Odstraněny jejich obsluhy, aktualizace DOM a související styly včetně nepoužívaného stavového bodu. Průvodce už na vysvětlení neodkazuje. Lišta obsahuje pouze rychlost přehrávání, pauzu/pokračování, krokování a zrušení přenosu. README aktualizováno, prostředky `v=236`.

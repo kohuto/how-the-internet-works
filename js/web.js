@@ -118,6 +118,8 @@
   }
   class ModelTLS {
     #records=new Map();
+    historyState(){return {records:this.#records};}
+    restoreHistory(s){this.#records=s.records;}
     constructor(run,client) {this.id=`tls-${run}`;this.client=client;this.ready=false;this.serial=0;}
     seal(kind,value,to) {
       const text=JSON.stringify(value),length=encoder.encode(kind==='request'?requestText(value):kind==='response'?responseText(value):text).length+16;

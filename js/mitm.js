@@ -9,6 +9,8 @@
     #seen=new Set();
     #forged=new Map();
     constructor(sim){this.sim=sim;this.net=sim.net;}
+    historyState(){return {seen:this.#seen,forged:this.#forged};}
+    restoreHistory(s){this.#seen=s.seen;this.#forged=s.forged;}
     reset(){this.#seen.clear();this.#forged.clear();}
     configure(active,mode=this.net.mitm.mode,ssid=this.net.mitm.ssid){
       if(!this.net.featureEnabled('mitm')||!this.net.nodeAvailable('cafe-attacker')||typeof active!=='boolean'||!Object.hasOwn(MITM_MODES,mode)||typeof ssid!=='string')return false;

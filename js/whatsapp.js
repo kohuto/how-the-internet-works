@@ -33,6 +33,8 @@
       this.sim=sim;this.net=sim.net;
       this.state=this.net.whatsapp={serial:0,replyDevice:'laptop',active:null,accounts:{self:{messages:[]},matej:{messages:[]}},clients:Object.fromEntries(devices.map(d=>[d,{hidden:new Set()}])),server:{messages:[],receiving:0,total:0}};
     }
+    historyState(){return {pending:this.#pending,result:this.#result,content:this.#content,stream:this.#stream};}
+    restoreHistory(s){this.#pending=s.pending;this.#result=s.result;this.#content=s.content;this.#stream=s.stream;}
     get pending(){return this.#pending?{promise:this.#pending.promise}:null;}
     get working(){return !!this.#pending&&!this.#pending.done;}
     messages(device){const account=owner(device);return account?this.state.accounts[account].messages.filter(m=>!this.state.clients[device].hidden.has(m.id)&&(m.direction==='incoming'||m.senderDevice===device||m.accepted)):[];}

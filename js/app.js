@@ -41,9 +41,10 @@
   let browserNavigation=ui.browserNavigation=new globalThis.InternetLab.BrowserNavigation(net);
   for(const device of Object.keys(browserNavigation.devices))ui[addressKey(device)]='';
   const map=new NetworkMap($('#network-map'),net,select);
-  let journeyAnimation=null;
+  let transferHistory=new globalThis.InternetLab.TransferHistory(sim,{extraRoots:()=>[browserNavigation,ui.cloud,ui.mailComposer]});
+  let journeyAnimation=null,lastTransferView=null;
   const tabKey=device=>device==='laptop'?'tab':device==='cafe-attacker'?'cafeAttackerTab':`${device}Tab`;
-  const transferApp=type=>type.startsWith('mail-')||type==='phish-send'?'mail':type==='phish-results'?'attack':type==='message'?'message':type==='cloud'||type==='replicate'?'cloud':type==='chatbot'?'chatbot':type==='print'?'print':'web';
+  const transferApp=type=>type.startsWith('mail-')||type==='phish-send'?'mail':type==='phish-results'?'attack':type==='message'?'message':type==='whatsapp'?'whatsapp':type==='cloud'||type==='replicate'?'cloud':type==='chatbot'?'chatbot':type==='print'?'print':'web';
   const journey=new globalThis.InternetLab.TransferJourney({
     onClear:()=>{journeyAnimation?.cancel();journeyAnimation=null;},
     onMinimize:context=>{
@@ -83,7 +84,7 @@
     const device=sim.clientId();ui.monitorDevice=device;ui[tabKey(device)]=app;ui.selection={kind:'node',id:device};
     ui.monitorOpen=true;ui.deviceOpen=false;ui.linkOpen=false;ui.packetOpen=false;ui.packetResume=false;
     syncReader();remaining=0;render();
-    const monitor=$('#monitor-content');journey.begin(sim,{device,app,caption:globalThis.InternetLab.transferCaption(sim),snapshot:monitor.innerHTML,width:monitor.clientWidth,height:monitor.clientHeight});
+    const monitor=$('#monitor-content'),info={device,app,caption:globalThis.InternetLab.transferCaption(sim),snapshot:monitor.innerHTML,width:monitor.clientWidth,height:monitor.clientHeight};lastTransferView={...info,run:sim.run};journey.begin(sim,info);
     playAutomatically();render();animateMonitor($('.transfer-thumbnail').getBoundingClientRect(),true);tutorial?.afterStart();
   }
   function renderJourney() {
@@ -398,7 +399,7 @@
     if(net.settings.sameNetwork(next)){
       const devicesChanged=net.detailEnabled('devices')!==next.details.devices;net.settings=next;
       if(devicesChanged){sim.deviceModeChanged();map.finishAnimations();}
-      render();return;
+      transferHistory.reset();render();return;
     }
     journey.clear();stop();sim.auth.cancel();sim.whatsapp?.cancelCrypto();sim.onAsyncReady=null;settingsWasPlaying=false;ui.transferOutcome=null;
     net=new Network(next);sim=new Simulation(net);
@@ -406,10 +407,12 @@
     Object.assign(ui,createUI());
     browserNavigation=ui.browserNavigation=new globalThis.InternetLab.BrowserNavigation(net);
     for(const device of Object.keys(browserNavigation.devices))ui[addressKey(device)]='';
+    transferHistory=new globalThis.InternetLab.TransferHistory(sim,{extraRoots:()=>[browserNavigation,ui.cloud,ui.mailComposer]});lastTransferView=null;
     map.finishAnimations();map.net=net;map.lastEvent=null;map.frame=[];map.packets=sim.packets;
     remaining=0;computerViewKey='';deviceViewKey='';setScene('all');render();
   }
   function render(animate=false) {
+    transferHistory.sync();transferHistory.settle();
     const networkDetails=$('#connection-panel .network-details');
     if(networkDetails&&ui.networkPanel===ui.monitorDevice)networkDraft().details=networkDetails.open;
     sim.onAsyncReady=()=>render();
@@ -499,17 +502,18 @@
     if(mailField){const el=$(`[data-mail-field="${mailField}"]`);if(el){el.focus({preventScroll:true});if(typeof start==='number'&&['text','search','textarea'].includes(el.type))el.setSelectionRange(start,end);}}
     if(field) {const el=$(`[data-field="${field}"]`);if(el){el.focus({preventScroll:true});if(typeof start==='number')el.setSelectionRange(start,end);if(cloudTextScroll!==null)el.scrollTop=cloudTextScroll;}}
     const current=sim.current;
-    $('.transport-buttons').hidden=sim.status!=='running';
-    $('.transport').hidden=sim.status!=='running';
+    const showTransport=sim.status==='running'||transferHistory.canBack;
+    $('.transport-buttons').hidden=!showTransport;$('.transport').hidden=!showTransport;
+    $('#step-back').disabled=ui.packetOpen||!transferHistory.canBack;
     $('#play').disabled=ui.packetOpen||sim.status!=='running';$('#play').classList.toggle('is-playing',playing);$('#play .play-label').textContent=playing?'Pauza':'Pokračovat';
     const playbackLabel=playing?'Pozastavit přenos':'Pokračovat v přenosu';$('#play').setAttribute('aria-label',playbackLabel);$('#play').title=playbackLabel;
     $('#step').disabled=ui.packetOpen||sim.status!=='running'||sim.auth.working||sim.whatsapp?.working;
     $('#playback-speed').value=String(playbackRate);$('#cancel-transfer').disabled=sim.status!=='running';
     map.setSignalWavesPlaying((sim.status!=='running'||playing)&&!ui.packetOpen&&!$('#settings-dialog').open);
     map.render(current,ui.selection,ui.selection.kind==='packet'?ui.selection.id:null,animate,ANIMATION_DELAY,sim.packets,sim.frame);
-    tutorial?.sync();
+    tutorial?.sync();transferHistory.presented();
   }
-  function advance() {if(ui.packetOpen)return;map.finishAnimations();remaining=0;sim.advanceFrame();if(sim.status!=='running')stop();render(true);resumeBackground();}
+  function advance() {if(ui.packetOpen)return;map.finishAnimations();remaining=0;transferHistory.advance();if(sim.status!=='running')stop();render(true);resumeBackground();}
   function schedule(delay=ANIMATION_DELAY/playbackRate) {
     timerDue=performance.now()+delay;
     timer=setTimeout(()=> {timer=null;remaining=0;if(!playing||ui.packetOpen)return;advance();if(playing)schedule();},delay);
@@ -795,6 +799,14 @@
   });
   deviceHelp.addEventListener('focusout',e=>{if(!deviceHelp.contains(e.relatedTarget))setDeviceHelpOpen(false);});
   document.addEventListener('pointerdown',e=>{if(!deviceHelp.contains(e.target))setDeviceHelpOpen(false);});
+  $('#step-back').addEventListener('click',()=>{
+    if(ui.packetOpen)return;stop();map.finishAnimations();remaining=0;
+    if(!transferHistory.back()){render();return;}
+    journey.clear();ui.transferOutcome=null;ui.networkPanel=null;ui.monitorDevice=sim.clientId();ui[tabKey(ui.monitorDevice)]=transferApp(sim.action.type);
+    ui.monitorOpen=false;ui.deviceOpen=false;ui.linkOpen=false;ui.packetOpen=false;ui.packetResume=false;ui.selection={kind:'node',id:sim.clientId()};
+    const info=lastTransferView?.run===sim.run?lastTransferView:{device:sim.clientId(),app:transferApp(sim.action.type),caption:globalThis.InternetLab.transferCaption(sim),snapshot:computerView(net,sim,ui),width:760,height:480};
+    journey.begin(sim,info);journey.browse();syncReader();render();$('#step-back').focus({preventScroll:true});
+  });
   $('#step').addEventListener('click',()=>{stop();advance();});
   function expandTransfer() {
     const from=$('.transfer-thumbnail').getBoundingClientRect();

@@ -16,6 +16,8 @@
       for(const c of Object.values(this.net.phishing.clients)){c.items??=[];c.sent??=[];c.checked??=false;c.notice??='';}
       this.entry=null;this.phase='idle';
     }
+    historyState(){return {sessions:this.#sessions,buffers:this.#buffers,transfer:this.#transfer,sessionSerial:this.#sessionSerial};}
+    restoreHistory(s){this.#sessions=s.sessions;this.#buffers=s.buffers;this.#transfer=s.transfer;this.#sessionSerial=s.sessionSerial;}
     accepts(type){return ['mail-send','mail-check','phish-send'].includes(type);}
     validate(type,p){
       if(type==='phish-send')return p.device==='hacker'&&PHISH_CLIENTS.includes(p.target)&&(p.subject===undefined||typeof p.subject==='string'&&p.subject.trim().length>0&&p.subject.length<=100)&&(p.body===undefined||typeof p.body==='string'&&p.body.trim().length>0&&p.body.length<=1200);

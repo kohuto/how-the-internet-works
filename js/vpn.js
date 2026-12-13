@@ -7,6 +7,8 @@
   class VPNTransport {
     #records=new Map();
     constructor(sim){this.sim=sim;this.net=sim.net;}
+    historyState(){return {records:this.#records};}
+    restoreHistory(s){this.#records=s.records;}
     reset(){this.#records.clear();}
     logical(p){return this.#records.get(p.id)?.inner||p;}
     needsWrap(p){return !p.kind.startsWith('vpn-')&&this.net.vpn.clients[p.source]?.enabled&&!['home','friend','cabin','hacker','cafe'].includes(this.net.nodes[p.destination].region);}
