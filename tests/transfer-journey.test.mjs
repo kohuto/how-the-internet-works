@@ -80,7 +80,7 @@ test('Repeat, a new transfer, reset or power-off cancels stale return timers',()
   s.start('web');begin(journey,s);s.run++;journey.observe(s);tick(1000);assert.equal(journey.current,null);
 });
 test('A committed cloud operation can return to its client while server replication continues',()=>{
-  const {journey,tick,events}=setup(),s=model();assert(s.start('cloud',{device:'laptop',request:{op:'upload',name:'Kopie.txt',content:'Data na serveru'}}));begin(journey,s,'cloud');tick(500);
+  const {journey,tick,events}=setup(),s=model();assert(s.start('cloud',{device:'laptop',request:{op:'upload',name:'Kopie.txt',content:'Data na serveru '.repeat(60)}}));begin(journey,s,'cloud');tick(500);
   for(let i=0;s.status==='running'&&!s.replicaResult&&i<12000;i++)s.advanceFrame();assert(s.replicaResult);assert.equal(s.net.cloud.clients.laptop.state,'ready');
   journey.observe(s);tick(700);assert.deepEqual(events.at(-1),['restore','laptop','cloud','success']);assert.equal(s.status,'running');finish(s);assert(s.net.cloud.replicaCurrent());
 });

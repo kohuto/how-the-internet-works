@@ -1,5 +1,14 @@
 # Záznam ověření
 
+## Souběžná cloudová odpověď a záložní kopie · 13. prosince 2026
+
+Automatická kopie do centra B se připraví hned po uložení změny v hlavním centru, souběžně s odpovědí do klientského zařízení. Obě cesty používají společnou frontu a rezervace spojů, ale oddělené TCP přijímací proudy. Dokončení nebo výpadek jedné větve zachová frontu i přijaté části druhé větve. Rychlejší záloha nepředstírá přijetí odpovědi klientem; rychlejší odpověď dál hned odemkne Cloud, zatímco kopie pokračuje. Nová akce po přijetí odpovědi může zálohu odložit, předchozí úplná kopie zůstává zachovaná a synchronizace se znovu připraví. Zrušení ukončí obě větve. README aktualizováno, prostředky `v=242`.
+
+Prošlo všech **563 testů**, včetně **7 nových testů souběhu**. Pokryty přenosy z notebooku, Matějova notebooku, telefonu, chaty se satelitem a přes VPN/NAT/PAT; skutečná současná přítomnost obou proudů před klientským potvrzením; rychlejší záloha i rychlejší odpověď; výpadek zálohy před doručením odpovědi, její obnovení, výpadek klienta při zachování zálohy, zrušení rozpracovaného souběhu i vrácení/obnovení skutečných částečných bufferů obou proudů. Stávající testy nadále ověřují celé snímky včetně práv, novější změnu během kopírování, přednost následné práce s cloudem a absenci opakovaných zápisů. U testů vyžadujících delší zálohu byly zvětšeny zkušební soubory nebo vyčkání na klientské potvrzení, protože kopie nyní může dorazit dříve než odpověď. Syntaxe všech 87 JS souborů a kontrola diffu v pořádku.
+
+V samostatné kartě prohlížeče vytvořen dokument s 840 znaky. V mapě současně viditelné odpovědi Cloud 1/3–3/3 směrem k počítači a kopie A → B 1/7–3/7 po jiné trase. Po přijetí odpovědi se otevřel aktivní seznam, zatímco kopie 4/7–7/7 ještě cestovaly. Po automatickém dokončení na 4× ověřen soubor verze 1 v centru B a nadále aktivní soubor v klientovi. Konzole bez chyb a varování, testovací karta zavřena a původní uživatelská karta nezměněna.
+
+
 ## Cloud dostupný ihned po doručení odpovědi · 13. prosince 2026
 
 Cloudové ovládání rozlišuje rozpracovaný klientský požadavek od automatického kopírování mezi centry. Po úplném přijetí odpovědi se hned zpřístupní soubory, editor, sdílení, stahování i nabídka Přidat, přestože serverová kopie ještě putuje sítí. Nový cloudový požadavek má přednost před nedokončenou replikací; přijatá data v hlavním centru zůstávají zachovaná a po odpovědi se znovu připraví aktuální úplná kopie. Neplatná akce replikaci nepřeruší a nedoručený klientský požadavek dál blokuje souběžnou akci. README aktualizováno, prostředky `v=241`.

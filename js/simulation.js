@@ -35,7 +35,7 @@
       this.net=network;this.queue=[];this.packets=new Map();this.current=null;this.status='idle';this.lastAction=null;this.action=null;this.run=0;this.serial=0;this.steps=0;this.tcpStream=null;this.totalBytes=0;this.packetOrders=new Map();
       this.time=0;this.order=0;this.linkReady=new Map();this.frame=[];this.phase='upload';this.vpn=new VPNTransport(this);this.phishing=new PhishingScenario(this);this.mitm=new MITMScenario(this);this.mail=new MailScenario(this);this.privacy=new PrivacyService(this.net);this.auth=new AuthService(this);this.ads=new AdsScenario(this);this.whatsapp=globalThis.InternetLab.WhatsAppScenario?new globalThis.InternetLab.WhatsAppScenario(this):null;if(this.whatsapp)this.net.whatsappScenario=this.whatsapp;
       this.connectionProfiles=structuredClone(this.net.connectionProfiles);
-      this.replicaResult=null;this.replicaAttempt=null;
+      this.replicaResult=null;this.replicaAttempt=null;this.replicaActive=false;this.replicaStream=null;
       this.net.captureClientDefaults();this.net.onClientPowerOff=id=>this.clientPowerOff(id);
     }
     clientPowerOff(id) {
@@ -135,7 +135,7 @@
         if(this.net.chatbot.server.state==='processing')this.net.chatbot.server.state='interrupted';
       }
       if(this.replicaResult)Object.assign(this.net.cloud.replica,{state:'pending',message:'Přerušená automatická synchronizace se znovu připraví po dokončení požadavku.'});
-      this.replicaResult=null;this.replicaAttempt=null;
+      this.replicaResult=null;this.replicaAttempt=null;this.replicaActive=false;this.replicaStream=null;
       this.auth.cancel();this.ads.reset();this.mitm.reset();this.vpn.reset();for(const c of Object.values(this.net.vpn.clients))c.path=[];
       this.run++;this.serial=0;this.steps=0;this.packets.clear();this.packetOrders.clear();this.queue=[];this.tcpStream=null;this.current=null;this.totalBytes=0;
       this.time=0;this.order=0;this.linkReady.clear();this.frame=[];
@@ -198,28 +198,38 @@
         if(this.net.sender.state==='sending'||this.net.sender.state==='failed')this.net.sender.state=ig.text?'sent':'cancelled';
         if(['sending','sent','failed'].includes(this.instagramEntry()?.status))this.instagramStatus(ig.text?'sent':'cancelled',{error:reason});
       }
-      this.queue=[];this.frame=[];this.tcpStream=null;this.linkReady.clear();this.replicaResult=null;
+      if(this.replicaActive)Object.assign(this.net.cloud.replica,{state:'pending',message:'Automatická synchronizace byla přerušena. Hlavní úložiště zůstává zachované.'});
+      for(const p of this.packets.values())if(p.state==='waiting'||p.state==='transit')p.state='stopped';
+      this.queue=[];this.frame=[];this.tcpStream=null;this.linkReady.clear();this.replicaResult=null;this.replicaActive=false;this.replicaStream=null;
       this.status='cancelled';this.current={kind:'cancelled',at:this.time,node:this.clientId(),title:reason,description:'Můžeš začít jinou akci. Data, která už dorazila na server, zůstávají zachovaná.'};
       return true;
     }
-    resumeReplication() {
+    replicaEvent(event) {return event.kind==='replica-prepare'||event.packet?.kind==='cloud-replica';}
+    resumeReplication({parallel=false}={}) {
       const storage=this.net.cloud;
-      if(this.status==='running'||this.status==='waiting'||this.status==='cancelled'||this.replicaResult||!this.net.featureEnabled('cloud')||storage.replicaCurrent())return false;
+      if(this.replicaActive||this.status==='waiting'||this.status==='cancelled'||this.replicaResult||!this.net.featureEnabled('cloud')||storage.replicaCurrent())return false;
+      if(this.status==='running'&&(!parallel||this.action?.type!=='cloud'))return false;
       if(!this.net.nodeAvailable('cloud')||!this.net.nodeAvailable('cloud-backup'))return false;
       if(!this.net.physicalCanReach('cloud','cloud-backup')) {
         Object.assign(storage.replica,{state:'pending',message:'Automatická synchronizace čeká na obnovení spojení mezi centry.'});return false;
       }
       const attempt=`${storage.revision}:${this.net.version}`;
       if(this.replicaAttempt===attempt)return false;
-      this.replicaAttempt=attempt;this.replicaResult={status:this.status,current:this.current};
+      const concurrent=this.status==='running';
+      this.replicaAttempt=attempt;this.replicaActive=true;this.replicaStream=null;
+      if(!concurrent)this.replicaResult={status:this.status,current:this.current};
       this.action??={type:'replicate',payload:{automatic:true}};
-      this.queue=[];this.tcpStream=null;this.linkReady.clear();this.status='running';
+      if(!concurrent){this.queue=[];this.tcpStream=null;this.linkReady.clear();}this.status='running';
       Object.assign(storage.replica,{state:'sending',message:'Cloud automaticky připravuje kopii souborů a práv pro centrum B.'});
       const event={kind:'replica-prepare',node:'cloud',title:'Cloud automaticky synchronizuje centrum B',description:'Změněné soubory a přístupová práva se přenesou po síti.'};
-      this.current={...event,at:this.time};this.next([event]);return true;
+      if(!concurrent)this.current={...event,at:this.time};this.next([event]);return true;
     }
     completeReplication(success,reason='') {
-      const result=this.replicaResult;this.replicaResult=null;this.tcpStream=null;this.queue=[];
+      const result=this.replicaResult;this.replicaResult=null;this.replicaActive=false;this.replicaStream=null;
+      this.queue=this.queue.filter(e=>!this.replicaEvent(e));
+      for(const p of this.packets.values())if(p.kind==='cloud-replica'&&(p.state==='waiting'||p.state==='transit'))p.state='stopped';
+      if(!success)Object.assign(this.net.cloud.replica,{state:'pending',message:`${reason} Automatická synchronizace se obnoví po opravě spojení.`});
+      if(!result){if(success)this.resumeReplication({parallel:true});return this.current;}
       this.status=result.status==='failed'?'failed':'success';
       this.current=result.status==='failed'?result.current:{kind:'complete',at:this.time,node:'cloud-backup',title:success?'Cloudová data se automaticky zkopírovala do centra B':'Automatická synchronizace čeká na obnovení spojení',description:success?'Celé soubory, verze i přístupová práva dorazily do druhého centra.':`${reason} Uložení v hlavním centru zůstává zachované.`};
       return this.current;
@@ -268,7 +278,8 @@
     cloudPackets(kind,from,to,value,header={}) {
       const bytes=encoder.encode(JSON.stringify(value));
       const total=Math.ceil(bytes.length/CLOUD_MSS),events=[],firstSeq=kind.endsWith('response')||kind==='ig-delivery'?8001:1001;
-      this.tcpStream=new TCPReceiveStream(firstSeq,bytes.length);
+      const stream=new TCPReceiveStream(firstSeq,bytes.length);
+      if(kind==='cloud-replica')this.replicaStream=stream;else this.tcpStream=stream;
       for(let position=0,index=0;position<bytes.length;position+=CLOUD_MSS,index++) {
         const data=bytes.slice(position,position+CLOUD_MSS);
         const p=this.createPacket(kind,from,to,{bytes:data,index,total,totalBytes:bytes.length},{...header,seq:(firstSeq+position)>>>0,packetOrder:index+1});
@@ -290,8 +301,9 @@
     }
     receiveTCPData(p) {
       try {
-        if(!this.tcpStream)throw new Error('TCP spojení nemá připravený přijímací proud.');
-        return this.tcpStream.receive(p.seq,p.payload.bytes);
+        const stream=p.kind==='cloud-replica'?this.replicaStream:this.tcpStream;
+        if(!stream)throw new Error('TCP spojení nemá připravený přijímací proud.');
+        return stream.receive(p.seq,p.payload.bytes);
       }catch(error){this.failure(error.message,p,p.location);return null;}
     }
     receiveChatbot(p,event) {
@@ -332,15 +344,16 @@
       const bytes=stream.bytes;
       const value=JSON.parse(decoder.decode(bytes));this.tcpStream=null;
       if(request) {
+        const revision=this.net.cloud.revision;
         const response=this.net.cloud.handle(this.clientId(),value,p.destination);
         this.net.nodes[p.destination].lastDecision={kind:'cloud',operation:value.op,user:this.net.cloud.user(this.clientId()).name,status:response.status,message:response.message,packetId:p.id};
         client.phase='response';client.message='Čekání na úplnou odpověď cloudového serveru.';client.totalBytes=this.cloudPackets('cloud-response',p.destination,this.clientId(),response,{src:p.dst,sport:p.dport,dst:p.src,dport:p.sport});
+        if(this.net.cloud.revision!==revision)this.resumeReplication({parallel:true});
         event.title=`${this.net.nodes[p.destination].name}: ${response.status} · ${response.status<300?'požadavek přijat':'požadavek zamítnut'}`;
         event.description=`${response.message} Výsledek teď musí dorazit zpět do zařízení.`;
       } else {
         this.net.cloud.receive(this.clientId(),value,this.action.payload.localId,!!this.action.payload.preview);
-        this.finish(value.status<300?(this.action.payload.preview?'Dokument byl otevřen z cloudu':'Cloudový přenos je dokončený'):'Cloudový server požadavek zamítl',this.action.payload.preview&&value.status<300?'Celý obsah dokumentu dorazil do náhledu v zařízení.':`${value.status} · ${value.message}`,this.clientId());
-        if(value.status>=300){this.status='failed';this.current.kind='rejected';}
+        this.finish(value.status<300?(this.action.payload.preview?'Dokument byl otevřen z cloudu':'Cloudový přenos je dokončený'):'Cloudový server požadavek zamítl',this.action.payload.preview&&value.status<300?'Celý obsah dokumentu dorazil do náhledu v zařízení.':`${value.status} · ${value.message}`,this.clientId(),value.status<300?'success':'failed');
       }
     }
     receiveReplica(p,event) {
@@ -352,8 +365,8 @@
       if(contiguous!==p.payload.totalBytes)return;
       event.stepBoundary=true;
       const bytes=stream.bytes;
-      this.net.cloud.applyReplica(JSON.parse(decoder.decode(bytes)));this.tcpStream=null;
-      if(this.replicaResult){this.completeReplication(true);return;}
+      this.net.cloud.applyReplica(JSON.parse(decoder.decode(bytes)));this.replicaStream=null;
+      if(this.replicaActive){this.completeReplication(true);return;}
       this.finish('Kopie dorazila do cloudového centra B','Soubory, verze i přístupová práva jsou zkopírované. Centrum B je může poskytovat ke čtení.','cloud-backup');
     }
     webTarget() {return this.ads.address()?.server||'web';}
@@ -491,12 +504,15 @@
     hop(from,link,packet,frame,copy=false) {return {kind:'hop',from,to:this.net.peer(link,from),link:link.id,packet,copy,frame:{...frame,medium:link.medium},title:`${packet.label} ${link.medium==='wifi'?'putuje přes Wi-Fi':link.medium==='satellite'?'putuje přes satelitní rádio':link.medium==='cellular'?'putuje přes mobilní rádio':'putuje po spoji'}`,description:`${this.net.nodes[from].name} → ${this.net.nodes[this.net.peer(link,from)].name}`};}
     failure(reason,packet,node) {
       if(packet) {packet.state='lost';packet.location=node||packet.location;packet.visual={kind:'failure',node:packet.location};}
-      for(const p of this.packets.values())if(p.state==='waiting'||p.state==='transit')p.state='stopped';
-      if(this.replicaResult) {
-        Object.assign(this.net.cloud.replica,{state:'pending',message:`${reason} Automatická synchronizace se obnoví po opravě spojení.`});
+      if(this.replicaActive&&(packet?.kind==='cloud-replica'||this.replicaResult)) {
+        for(const p of this.packets.values())if(p.kind==='cloud-replica'&&(p.state==='waiting'||p.state==='transit'))p.state='stopped';
+        if(this.current)this.current.stepBoundary=true;
+        this.current={kind:'failure',at:this.time,title:'Záložní kopie se nepodařila doručit',description:reason,packet,node:node||packet?.location};
         return this.completeReplication(false,reason);
       }
-      this.status='failed';this.queue=[];
+      for(const p of this.packets.values())if((!this.replicaActive||p.kind!=='cloud-replica')&&(p.state==='waiting'||p.state==='transit'))p.state='stopped';
+      if(this.replicaActive&&this.current)this.current.stepBoundary=true;
+      this.status='failed';this.queue=this.replicaActive?this.queue.filter(e=>this.replicaEvent(e)):[];
       if(this.mail.accepts(this.action.type)&&this.mail.failure(reason))return this.current;
       if(this.phishing.accepts(this.action.type))this.phishing.failure(reason);
       if(this.action.type==='replicate')Object.assign(this.net.cloud.replica,{state:'error',message:`${reason} Předchozí úplná kopie zůstala zachovaná.`});
@@ -518,9 +534,21 @@
         ig.state='failed';this.net.sender.state='failed';this.instagramStatus('failed',{error:reason});
       }
       this.current={kind:'failure',at:this.time,title:'Přenos se nepodařilo doručit',description:reason,packet,node:node||packet?.location};
+      this.retainReplication({status:'failed',current:this.current});
       return this.current;
     }
-    finish(title,description,node) {this.status='success';this.queue=[];this.current={kind:'complete',at:this.time,title,description,node,packet:this.current?.packet};return this.current;}
+    retainReplication(result) {
+      if(!this.replicaActive)return false;
+      this.replicaResult=result;this.status='running';this.tcpStream=null;
+      this.queue=this.queue.filter(e=>this.replicaEvent(e));
+      for(const p of this.packets.values())if(p.kind!=='cloud-replica'&&(p.state==='waiting'||p.state==='transit'))p.state='stopped';
+      return true;
+    }
+    finish(title,description,node,status='success') {
+      this.status=status;this.current={kind:status==='failed'?'rejected':'complete',at:this.time,title,description,node,packet:this.current?.packet};
+      if(!this.retainReplication({status,current:this.current}))this.queue=[];
+      return this.current;
+    }
     stepBoundary(event) {
       if(event.stepBoundary)return true;
       if(event.kind==='hop')return true;

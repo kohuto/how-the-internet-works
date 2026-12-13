@@ -54,7 +54,7 @@ test('Cancelling cloud operations keeps committed files and leaves uncommitted u
   }
 });
 test('Cancelling automatic replication preserves both the committed client result and the previous backup',()=>{
-  const s=model();s.start('cloud',{device:'laptop',request:{op:'upload',name:'Nový soubor.txt',content:'Hlavní kopie'}});
+  const s=model();s.start('cloud',{device:'laptop',request:{op:'upload',name:'Nový soubor.txt',content:'Hlavní kopie '.repeat(60)}});
   until(s,()=>!!s.replicaResult);const files=structuredClone(s.net.cloud.files),backup=structuredClone(s.net.cloud.replica.files);
   s.cancel();stopped(s);assert.deepEqual(s.net.cloud.files,files);assert.deepEqual(s.net.cloud.replica.files,backup);assert.equal(s.net.cloud.clients.laptop.state,'ready');
   assert(s.start('web'));finish(s);assert(s.net.cloud.replicaCurrent());
