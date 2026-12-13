@@ -1,5 +1,14 @@
 # Záznam ověření
 
+## Cloud dostupný ihned po doručení odpovědi · 13. prosince 2026
+
+Cloudové ovládání rozlišuje rozpracovaný klientský požadavek od automatického kopírování mezi centry. Po úplném přijetí odpovědi se hned zpřístupní soubory, editor, sdílení, stahování i nabídka Přidat, přestože serverová kopie ještě putuje sítí. Nový cloudový požadavek má přednost před nedokončenou replikací; přijatá data v hlavním centru zůstávají zachovaná a po odpovědi se znovu připraví aktuální úplná kopie. Neplatná akce replikaci nepřeruší a nedoručený klientský požadavek dál blokuje souběžnou akci. README aktualizováno, prostředky `v=241`.
+
+Prošlo všech **556 testů**, včetně **3 nových regresních testů** okamžité dostupnosti cloudového rozhraní, otevření souboru při částečně přenesené záloze a dalšího nahrání během zálohování. Ověřeno zachování přijatého obsahu a verzí, nezveřejnění částečné kopie i následné doručení úplného aktuálního snímku. Související cloudové, datacentrové, historické a prezentační testy prošly i samostatně (74 testů). Syntaxe všech 86 JS souborů a kontrola diffu v pořádku.
+
+V samostatné kartě prohlížeče nahrán místní dokument. Ve chvíli, kdy se v mapě stále nacházel paket Kopie A → B, byl vrácený seznam aktivní a soubor šel ihned otevřít. Jeho obsah dorazil do aktivního editoru, zatímco záloha pokračovala; šel rovnou změnit a znovu uložit. Po dokončení skutečného přenosu ověřena verze 2 také na serveru Cloud B. Konzole bez chyb a varování, testovací karta zavřena a původní uživatelská karta nezměněna.
+
+
 ## Ovládání přenosu mezerníkem · 13. prosince 2026
 
 Mezerník pozastaví nebo znovu spustí přenos pomocí stejného ovládání jako tlačítko přehrávání. Obsluha potlačí výchozí posouvání stránky i dvojí aktivaci při zaměřeném tlačítku přehrávání a ignoruje opakované keydown při podržení. Zachová psaní, IME, kombinace s modifikátory a běžné ovládání formulářů, ostatních tlačítek, odkazů, mapových prvků i médií. V nastavení, modálním průvodci, detailu paketu a mimo běžící přenos se zkratka neuplatní. Nápověda tlačítka uvádí mezerník a atribut `aria-keyshortcuts` zpřístupňuje zkratku asistivním technologiím. README aktualizováno, prostředky `v=240`.

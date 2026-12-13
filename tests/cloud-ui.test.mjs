@@ -8,6 +8,17 @@ function sharedFile(s){
   const file=storage.files.get(response.saved.id);storage.handle('friend',{op:'permissions',fileId:file.id,userId:'ty',permission:'read',aclVersion:file.aclVersion});storage.applyReplica(storage.snapshot());return file;
 }
 
+test('A received upload reply unlocks Cloud immediately while the server backup is still running',()=>{
+  const s=new Simulation(),ui=state();
+  assert(s.start('cloud',{device:'laptop',request:{op:'upload',name:'Připravený soubor.txt',content:'Doručený obsah 🙂 '.repeat(30)}}));
+  assert(s.foregroundRunning);assert(cloudApp(s.net,s,ui,'laptop').includes('class="drive-add" data-detail-key="cloud-add" inert'));
+  assert(!s.start('cloud',{device:'laptop',request:{op:'list'}}),'An unfinished client request still blocks a second transfer');
+  for(let i=0;s.status==='running'&&!s.replicaResult&&i<2000;i++)s.advanceFrame();
+  assert(s.replicaResult);assert.equal(s.status,'running');assert.equal(s.net.cloud.clients.laptop.state,'ready');assert(!s.net.cloud.replicaCurrent());assert(!s.foregroundRunning);
+  const file=s.net.cloud.clients.laptop.catalog[0],html=cloudApp(s.net,s,ui,'laptop');
+  assert(file);assert(html.includes(`data-cloud-open="${file.id}"`));assert(!/\bdisabled\b|\binert\b/.test(html),'Received files, sharing, download and Add must all be usable before replication finishes');
+});
+
 test('The file browser and preview show only received data, not the omniscient server storage',()=>{
   const s=new Simulation(),ui=state(),file=sharedFile(s);
   assert(!cloudApp(s.net,s,ui,'laptop').includes(file.name));

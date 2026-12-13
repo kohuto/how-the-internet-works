@@ -47,6 +47,7 @@
       if(packet||ownAction||pendingMessage||pendingWhatsApp)this.failure(`${this.net.nodes[id].name} je vypnutý. Jeho rozpracovaný přenos je ukončen.`,packet,id);
     }
     clientId() {return this.action?.payload.device||'laptop';}
+    get foregroundRunning() {return this.status==='running'&&!this.replicaResult;}
     clientName() {return this.net.nodes[this.clientId()].name;}
     instagramName(device) {return device==='friend'?'Matěj':'Ty';}
     deviceModeChanged() {
@@ -106,7 +107,8 @@
       return {kind:'receipt-relay',node:'instagram',title:`Instagram připravuje potvrzení pro ${this.net.nodes[this.net.instagram.senderDevice].name}`,description:'Odpověď použije spojení otevřené zařízením směrem ven.'};
     }
     start(type,payload={}) {
-      if(this.status==='running')return false;
+      // Completed client work must not wait for automatic server-to-server replication.
+      if(this.foregroundRunning)return false;
       if(type==='web'&&!this.net.featureEnabled('https')){
         const address=this.net.webAddress(payload.address||'youtube.test');
         if(address)payload={...payload,address:address.url};

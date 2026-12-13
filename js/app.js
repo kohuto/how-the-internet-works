@@ -168,7 +168,7 @@
     if(ui.monitorDevice==='cafe-attacker'){if(!['desktop','mitm'].includes(app))return;ui.cafeAttackerTab=app;}else if(ui.monitorDevice==='cafe'){if(!['desktop','web','network','vpn','mail'].includes(app))return;ui.cafeTab=app;}else if(ui.monitorDevice==='hacker'){if(!['desktop','mail','attack','network','vpn'].includes(app))return;ui.hackerTab=app;}else if(ui.monitorDevice==='cabin'){if(app==='print')return;ui.cabinTab=app;}else if(ui.monitorDevice==='friend'){if(!['desktop','web','message','whatsapp','cloud','files','chatbot','network','vpn','mail'].includes(app))return;ui.friendTab=app;}else if(ui.monitorDevice==='phone'){if(app==='print')return;ui.phoneTab=app;}else ui.tab=app;syncReader();render();
     const input=['cloud','files'].includes(app)?$('.drive-scroll'):app==='vpn'?$('#monitor-content [data-action="vpn-toggle"]'):$('#monitor-content [data-field]');
     (input||$('#monitor-content')).focus({preventScroll:true});
-    if(app==='cloud'&&!net.cloud.clients[ui.monitorDevice].listed&&net.cloud.clients[ui.monitorDevice].state==='idle'&&sim.status!=='running')startCloud({op:'list'});
+    if(app==='cloud'&&!net.cloud.clients[ui.monitorDevice].listed&&net.cloud.clients[ui.monitorDevice].state==='idle'&&!sim.foregroundRunning)startCloud({op:'list'});
   }
   function clearMailComposer() {
     const composer=ui.mailComposer[ui.monitorDevice];
@@ -192,7 +192,7 @@
     draft.localId=file.id;return file;
   }
   function startCloud(request,localId,preview=false) {
-    const device=ui.monitorDevice;if(ui.packetOpen||sim.status==='running'||!ui.cloud[device])return;
+    const device=ui.monitorDevice;if(ui.packetOpen||sim.foregroundRunning||!ui.cloud[device])return;
     stop();if(!sim.start('cloud',{device,server:'cloud',request,localId,preview}))return;
     if(preview)Object.assign(ui.cloud[device],{view:'preview',remoteId:request.fileId,remoteVersion:null,cloudName:'',cloudContent:''});
     ui.selection={kind:'node',id:device};ui.monitorOpen=true;ui.deviceOpen=false;ui.linkOpen=false;
@@ -703,7 +703,7 @@
     if(b.dataset.action==='files-list'){const d=ui.files[ui.monitorDevice];if(d.view==='editor'&&!saveLocal())return;d.view='files';render();return;}
     if(b.dataset.cloudOpen){startCloud({op:'download',fileId:b.dataset.cloudOpen},undefined,true);return;}
     if(b.dataset.cloudShare){
-      if(sim.status==='running')return;
+      if(sim.foregroundRunning)return;
       const file=net.cloud.clients[ui.monitorDevice].catalog.find(f=>f.id===b.dataset.cloudShare&&f.access==='owner');if(!file)return;
       const d=ui.cloud[ui.monitorDevice];Object.assign(d,{shareId:file.id,shareUser:net.cloud.other(ui.monitorDevice).id,uploadOpen:false});
       if($('.drive-add'))$('.drive-add').open=false;render();$('#cloud-share-user').focus({preventScroll:true});return;
@@ -711,21 +711,21 @@
     if(b.dataset.action==='cloud-share-close'){closeCloudShare();return;}
     if(b.dataset.cloudDownload){startCloud({op:'download',fileId:b.dataset.cloudDownload});return;}
     if(b.dataset.action==='cloud-refresh'){startCloud({op:'list'});return;}
-    if(b.dataset.action==='cloud-list'){if(sim.status==='running'&&ui.cloud[ui.monitorDevice].view==='editor')return;ui.cloud[ui.monitorDevice].view='files';render();return;}
+    if(b.dataset.action==='cloud-list'){if(sim.foregroundRunning&&ui.cloud[ui.monitorDevice].view==='editor')return;ui.cloud[ui.monitorDevice].view='files';render();return;}
     if(b.dataset.action==='cloud-new'){
-      if(sim.status==='running')return;
+      if(sim.foregroundRunning)return;
       const d=ui.cloud[ui.monitorDevice];if($('.drive-add'))$('.drive-add').open=false;
       Object.assign(d,{cloudName:'Nový dokument.txt',cloudContent:'',remoteId:null,remoteVersion:null,view:'editor',editorKey:d.editorKey+1,downloadNotice:null});render();$('#cloud-name').focus({preventScroll:true});$('#cloud-name').select();return;
     }
     if(b.dataset.action==='cloud-picker-open'){
-      if(sim.status==='running')return;
+      if(sim.foregroundRunning)return;
       if($('.drive-add'))$('.drive-add').open=false;
       Object.assign(ui.cloud[ui.monitorDevice],{uploadOpen:true,uploadId:null});render();($('.drive-picker-file')||$('.drive-picker [data-action="cloud-open-files"]')||$('.drive-picker button'))?.focus({preventScroll:true});return;
     }
     if(b.dataset.action==='cloud-picker-cancel'){closeCloudPicker();return;}
     if(b.dataset.cloudPick){ui.cloud[ui.monitorDevice].uploadId=b.dataset.cloudPick;render();$(`[data-cloud-pick="${b.dataset.cloudPick}"]`)?.focus({preventScroll:true});return;}
     if(b.dataset.action==='cloud-picker-upload'){
-      if(sim.status==='running')return;
+      if(sim.foregroundRunning)return;
       const d=ui.cloud[ui.monitorDevice],f=net.cloud.local[ui.monitorDevice].find(f=>f.id===d.uploadId);if(!f)return;
       Object.assign(d,{uploadOpen:false,view:'files',downloadNotice:null});startCloud({op:'upload',name:f.name,content:f.content},f.id);return;
     }

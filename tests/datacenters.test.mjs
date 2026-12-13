@@ -171,3 +171,26 @@ test('Repeating during automatic replication restarts the original request and n
   assert.equal(sim.status,'success');assert.equal(storage.revision,revision);assert.equal(storage.files.size,count);
   assert.equal(storage.clients.laptop.state,'ready');assert(storage.replicaCurrent());assert.deepEqual(storage.replica.files,storage.files);
 });
+
+test('Opening a newly uploaded file takes priority over an unfinished backup and replication resumes afterwards',()=>{
+  const sim=new Simulation(),storage=sim.net.cloud,before=structuredClone(storage.replica.files),content='Hned otevřít 🙂 '.repeat(40);
+  assert(sim.start('cloud',{device:'laptop',request:{op:'upload',name:'Připraveno.txt',content}}));
+  until(sim,()=>[...sim.packets.values()].some(p=>p.kind==='cloud-replica'&&p.state==='delivered'));
+  const file=[...storage.files.values()][0],run=sim.run,version=file.version;
+  assert(sim.replicaResult);assert.equal(storage.clients.laptop.state,'ready');assert(!sim.foregroundRunning);assert.deepEqual(storage.replica.files,before);
+  assert(!sim.start('unknown-action'));assert.equal(sim.run,run);assert(sim.replicaResult,'An invalid action must not interrupt the backup');
+  assert(sim.start('cloud',{device:'laptop',request:{op:'download',fileId:file.id},preview:true}));
+  assert.equal(sim.run,run+1);assert(sim.foregroundRunning);assert.equal(storage.replica.state,'pending');assert.deepEqual(storage.replica.files,before);
+  until(sim,()=>!!storage.clients.laptop.preview);
+  assert.equal(storage.clients.laptop.preview.content,content);assert.equal(file.version,version);assert.equal(storage.files.size,1);
+  assert(!sim.foregroundRunning);finish(sim);assert(storage.replicaCurrent());assert.deepEqual(storage.replica.files,storage.files);
+});
+
+test('A second cloud write during backup preserves both committed files and publishes the latest complete snapshot',()=>{
+  const sim=new Simulation(),storage=sim.net.cloud;
+  assert(sim.start('cloud',{device:'laptop',request:{op:'upload',name:'První.txt',content:'První obsah '.repeat(40)}}));
+  until(sim,()=>[...sim.packets.values()].some(p=>p.kind==='cloud-replica'&&p.state==='delivered'));
+  assert(sim.replicaResult);assert(sim.start('cloud',{device:'laptop',request:{op:'upload',name:'Druhý.txt',content:'Druhý obsah'}}));finish(sim);
+  assert.equal(sim.status,'success');assert.equal(storage.files.size,2);assert(storage.replicaCurrent());assert.deepEqual(storage.replica.files,storage.files);
+  assert([...storage.files.values()].every(f=>f.version===1),'Resuming replication must not replay a completed upload');
+});
