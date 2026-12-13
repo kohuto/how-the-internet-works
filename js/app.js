@@ -191,8 +191,10 @@
     draft.localId=file.id;return file;
   }
   function startCloud(request,localId,preview=false) {
-    const device=ui.monitorDevice;if(ui.packetOpen||sim.foregroundRunning||!ui.cloud[device])return;
-    stop();if(!sim.start('cloud',{device,server:'cloud',request,localId,preview}))return;
+    const device=ui.monitorDevice,draft=ui.cloud[device];
+    if(ui.packetOpen||sim.foregroundRunning||!draft)return;
+    const uploadKey=request.op==='upload'?(localId?`local:${localId}`:`editor:${draft.editorKey}`):undefined;
+    stop();if(!sim.start('cloud',{device,server:'cloud',request,localId,preview,uploadKey}))return;
     if(preview)Object.assign(ui.cloud[device],{view:'preview',remoteId:request.fileId,remoteVersion:null,cloudName:'',cloudContent:''});
     ui.selection={kind:'node',id:device};ui.monitorOpen=true;ui.deviceOpen=false;ui.linkOpen=false;
     if(ui.scene==='home')setScene('all');

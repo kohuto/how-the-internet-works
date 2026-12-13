@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Opakování uložení na cloud · 13. prosince 2026
+
+Po ztrátě potvrzení používá opakované uložení stejného dokumentu nebo nahrání stejného místního souboru původní číslo požadavku. Cloud vrátí původní výsledek uložení s aktuálním seznamem souborů. Přijetí odpovědi pokus uzavře. Prostředky používají `v=245`.
+
+Prošlo všech **573 testů** včetně dvou nových kontrol opakování po ztrátě potvrzení, mezioperačního načtení seznamu a zachování kontroly verzí. V prohlížeči byl kabel odpojen po uložení na serveru a před přijetím potvrzení. Po obnovení spojení byl nový dokument v seznamu jednou a opakovaná úprava skončila jednou změnou z verze 1 na verzi 2. Konzole bez chyb a varování.
+
 ## Chyby prohlížeče a zmizení ztraceného paketu · 13. prosince 2026
 
 Webové selhání rozlišuje odpojeného klienta, vypršení časového limitu, neúspěšné zjištění adresy DNS a neověřené zabezpečené spojení. Prohlížeč zobrazuje srozumitelnou odpovídající hlášku bez názvu konkrétního vypnutého zařízení nebo pravidla firewallu; původní příčina zůstává v modelu. Ztracený paket na 600 ms zčervená, potom se jeho značka odstraní. Po dalších 700 ms se zpřístupní chyba a může proběhnout běžný automatický návrat monitoru. Odmítnutí již doručeného certifikátu nebo chráněného záznamu nezobrazuje falešnou ztrátu paketu. Časování je prezentační, nemění modelový čas, frontu ani historii a nesimuluje retransmise. Detail paketu a nastavení časovač pozastaví; nový pokus, krok zpět, zrušení nebo výměna modelu starý časovač zneplatní. Dříve doručený dokument při neúspěšném obnovení zůstává zachovaný. README aktualizováno, prostředky `v=244`.

@@ -9,7 +9,7 @@
       this.files=new Map();
       this.revision=1;this.replica={revision:1,files:structuredClone(this.files),state:'ready',message:'Záložní úložiště je připravené.'};
       this.local=Object.fromEntries(Object.keys(CLOUD_USERS).map(id=>[id,[]]));this.clients={};
-      for(const device of Object.keys(CLOUD_USERS))this.clients[device]={state:'idle',message:'',catalog:[],listed:false,sentBytes:0,receivedBytes:0,totalBytes:0,server:'cloud',downloadSerial:0,lastDownload:null,resultSerial:0,preview:null};
+      for(const device of Object.keys(CLOUD_USERS))this.clients[device]={state:'idle',message:'',catalog:[],listed:false,sentBytes:0,receivedBytes:0,totalBytes:0,server:'cloud',downloadSerial:0,lastDownload:null,resultSerial:0,preview:null,pendingUploads:new Map()};
       this.saveLocal('laptop',{name:'Poznámky k projektu.txt',content:'Jak funguje internet\n\nData putují přes domácí síť, routery poskytovatele a datové centrum. Cloudový soubor je uložený na vzdáleném serveru.\nSdílení určuje, kdo si jej smí stáhnout nebo změnit.'});
       this.saveLocal('cabin',{name:'Deník z chaty.txt',content:'Dnes posílám soubor přes satelit. Data pokračují přes pozemní stanici do cloudového centra.'});
       this.saveLocal('friend',{name:'Nápady na výlet.txt',content:'Můžeme vyrazit k rybníku nebo na rozhlednu.\nDomluvíme se podle počasí.'});
@@ -29,6 +29,19 @@
       Object.assign(this.replica,{revision:snapshot.revision,state:'ready',message:'Celá kopie včetně přístupových práv dorazila do centra B.'});
     }
     catalog(device,files=this.files) {return [...files.values()].filter(f=>this.access(f,device)!=='none').map(f=>this.metadata(f,device));}
+    prepareRequest(device,request={},uploadKey) {
+      if(request.requestId)return {...request};
+      if(request.op!=='upload'||uploadKey===undefined)return {...request,requestId:`request-${++this.requestSerial}`};
+
+      const pending=this.clients[device].pendingUploads;
+      const signature=JSON.stringify([request.fileId,request.version,request.name,request.content]);
+      const attempt=pending.get(uploadKey);
+      if(attempt?.signature===signature)return {...request,requestId:attempt.requestId};
+
+      const requestId=`request-${++this.requestSerial}`;
+      pending.set(uploadKey,{signature,requestId});
+      return {...request,requestId};
+    }
     saveLocal(device,{id,name,content,cloudId=null,cloudVersion=null}) {
       if(!this.local[device]||typeof name!=='string'||!name.trim()||name.trim().length>70||typeof content!=='string'||content.length>1200)return null;
       let file=this.local[device].find(f=>f.id===id);
@@ -44,7 +57,9 @@
       }
       const files=server==='cloud-backup'?this.replica.files:this.files;
       const mutating=['upload','permissions'].includes(request.op),key=`${this.user(device).id}:${request.requestId}`;
-      if(mutating&&request.requestId&&this.completed.has(key))return structuredClone(this.completed.get(key));
+      if(mutating&&request.requestId&&this.completed.has(key)) {
+        return {...structuredClone(this.completed.get(key)),catalog:this.catalog(device,files)};
+      }
       const file=files.get(request.fileId),access=file?this.access(file,device):'none',recipient=request.userId??this.other(device).id;
       let result;
       if(request.op==='list')result={status:200,message:'Seznam souborů byl načten ze serveru.'};
@@ -78,8 +93,11 @@
       if(mutating&&request.requestId&&result.status<300)this.completed.set(key,structuredClone(result));
       return result;
     }
-    receive(device,response,localId,preview=false) {
+    receive(device,response,localId,preview=false,{uploadKey,requestId}={}) {
       const client=this.clients[device];
+      if(uploadKey!==undefined&&client.pendingUploads.get(uploadKey)?.requestId===requestId) {
+        client.pendingUploads.delete(uploadKey);
+      }
       client.resultSerial++;
       client.state=response.status<300?'ready':'error';client.message=`${response.status} · ${response.message}`;
       if(response.catalog){client.catalog=response.catalog;client.listed=true;}

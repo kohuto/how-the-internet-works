@@ -126,7 +126,8 @@
       if(type==='chatbot'&&(!this.net.chatbot.clients[payload.device||'laptop']||typeof payload.prompt!=='string'||!payload.prompt.trim()))return false;
       if(type==='cloud') {
         if(!this.net.cloud.user(payload.device))return false;
-        payload={...payload,server:payload.server==='cloud-backup'?'cloud-backup':'cloud',request:{...payload.request,requestId:payload.request?.requestId||`request-${++this.net.cloud.requestSerial}`}};
+        const request=this.net.cloud.prepareRequest(payload.device,payload.request??{},payload.uploadKey);
+        payload={...payload,server:payload.server==='cloud-backup'?'cloud-backup':'cloud',request};
       }
       if(type==='message'&&(!['laptop','friend','phone','cabin'].includes(payload.device||'laptop')||(payload.device==='friend'&&payload.targetDevice&&!['laptop','phone','cabin'].includes(payload.targetDevice))||['queued','delivering'].includes(this.net.instagram.state)))return false;
       // Repeating an unfinished experiment must not leave a pending conversation behind.
@@ -352,7 +353,8 @@
         event.title=`${this.net.nodes[p.destination].name}: ${response.status} · ${response.status<300?'požadavek přijat':'požadavek zamítnut'}`;
         event.description=`${response.message} Výsledek teď musí dorazit zpět do zařízení.`;
       } else {
-        this.net.cloud.receive(this.clientId(),value,this.action.payload.localId,!!this.action.payload.preview);
+        const {localId,preview,uploadKey,request}=this.action.payload;
+        this.net.cloud.receive(this.clientId(),value,localId,!!preview,{uploadKey,requestId:request.requestId});
         this.finish(value.status<300?(this.action.payload.preview?'Dokument byl otevřen z cloudu':'Cloudový přenos je dokončený'):'Cloudový server požadavek zamítl',this.action.payload.preview&&value.status<300?'Celý obsah dokumentu dorazil do náhledu v zařízení.':`${value.status} · ${value.message}`,this.clientId(),value.status<300?'success':'failed');
       }
     }

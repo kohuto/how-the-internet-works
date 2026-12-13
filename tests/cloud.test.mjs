@@ -137,6 +137,62 @@ test('A broken upload leaves existing files untouched; retry after a lost reply 
   assert.equal(file.content,'Nový text '.repeat(100));
 });
 
+test('Submitting an unconfirmed save again through the normal upload path creates only one file',()=> {
+  for(const fromPicker of [false,true]) {
+    const sim=new Simulation(),storage=sim.net.cloud;
+    const local=fromPicker?storage.local.laptop[0]:null;
+    const request={op:'upload',name:local?.name??'Koncept.txt',content:local?.content??'Rozepsaný text'};
+    const submit=()=>sim.start('cloud',{device:'laptop',uploadKey:local?`local:${local.id}`:'editor:1',localId:local?.id,request});
+
+    assert(submit());
+    until(sim,()=>storage.files.size===1);
+    const [saved]=storage.files.values(),revision=storage.revision;
+    sim.net.toggleLink('laptop-switch');finish(sim);
+    assert.equal(sim.status,'failed');
+    assert.equal(storage.clients.laptop.catalog.length,0);
+
+    sim.net.toggleLink('laptop-switch');
+    run(sim,'laptop',{op:'list'}); // Reading the list can happen before the user resubmits.
+    assert(submit());finish(sim);
+    assert.equal(sim.status,'success');
+    assert.equal(storage.files.size,1);
+    assert.equal(storage.revision,revision);
+    assert.equal(storage.clients.laptop.catalog[0].id,saved.id);
+    if(local)assert.equal(local.cloudId,saved.id);
+
+    assert(sim.start('cloud',{device:'laptop',uploadKey:'editor:2',request}));finish(sim);
+    assert.equal(storage.files.size,2,'A separate draft may intentionally contain the same name and text');
+    assert(submit());finish(sim);
+    assert.equal(storage.files.size,3,'A confirmed upload no longer counts as a pending retry');
+  }
+});
+
+test('Resubmitting an unconfirmed edit confirms the original write and returns the current catalog',()=> {
+  const sim=new Simulation(),storage=sim.net.cloud,file=upload(sim);
+  const edit={op:'upload',fileId:file.id,version:file.version,name:file.name,content:'Upravený text'};
+  const submit=()=>sim.start('cloud',{device:'laptop',uploadKey:'editor:1',request:edit});
+
+  assert(submit());until(sim,()=>file.version===2);
+  sim.net.toggleLink('laptop-switch');finish(sim);
+  assert.equal(sim.status,'failed');
+  assert.equal(storage.clients.laptop.catalog[0].version,1);
+
+  sim.net.toggleLink('laptop-switch');
+  run(sim,'laptop',{op:'upload',name:'Soubor přidaný mezitím.txt',content:'Další text'});
+  const revision=storage.revision;
+  assert(submit());finish(sim);
+  assert.equal(sim.status,'success');
+  assert.equal(file.content,edit.content);
+  assert.equal(file.version,2);
+  assert.equal(storage.revision,revision);
+  assert.deepEqual(storage.clients.laptop.catalog,storage.catalog('laptop'));
+
+  run(sim,'laptop',{...edit,content:'Jiný text se zastaralou verzí'});
+  assert.equal(sim.status,'failed');
+  assert.match(storage.clients.laptop.message,/409/);
+  assert.equal(file.content,edit.content);
+});
+
 test('Local files are independent of connectivity; server and access outages preserve downloaded copies',()=> {
   const sim=new Simulation(),cloud=sim.net.cloud,file=upload(sim);share(sim,file,'read');
   sim.net.setAccess('friend','offline');
