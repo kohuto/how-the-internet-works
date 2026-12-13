@@ -1,5 +1,13 @@
 # Záznam ověření
 
+## Hra z neoficiálního webu · 13. prosince 2026
+
+Přidán Arkádový archiv na samostatné modelové doméně v hostingu. Tři vlastní minihry se zobrazí ve Stažených hrách až po doručení odpovědi. Spuštění prvních dvou změní stav připravených dokumentů, které lze obnovit z výukové zálohy. Had na orbitě ukazuje samostatný přenos pevného fiktivního záznamu k serveru. Ovládání klávesnicí zpracovává pouze šipky na herní ploše. Prostředky používají `v=247`.
+
+V prohlížeči ověřeno zapnutí volby, načtení katalogu, stažení a samostatné spuštění všech tří her, pohyb na deskách, obnovení zašifrovaného a chybějícího dokumentu, obsah paketu i přijetí záznamu v detailu serveru. Na monitoru 1280 × 720 px jsou tlačítka stažení viditelná současně a u hry se vedle plochy vejde ovládání. Konzole bez chyb a varování.
+
+Prošlo všech **577 testů** včetně čtyř nových. Pokrývají vypnutou volbu, DNS a TLS, přerušené stažení, spuštění bez sítě, nedoručení pevného záznamu při výpadku a základní pohyby jednotlivých her. Ověřena syntaxe JS a všech 51 místních prostředků.
+
 ## Opakování uložení na cloud · 13. prosince 2026
 
 Po ztrátě potvrzení používá opakované uložení stejného dokumentu nebo nahrání stejného místního souboru původní číslo požadavku. Cloud vrátí původní výsledek uložení s aktuálním seznamem souborů. Přijetí odpovědi pokus uzavře. Prostředky používají `v=245`.

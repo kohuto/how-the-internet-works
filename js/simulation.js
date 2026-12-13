@@ -81,6 +81,7 @@
       if(kind.startsWith('cloud-'))Object.assign(p,{sport:response?443:51003,dport:response?51003:443,connection:'cloud',label:`Cloud · ${response?'odpověď':'požadavek'} ${payload.index+1}/${payload.total}`});
       if(kind.startsWith('chatbot-'))Object.assign(p,{sport:response?443:51004,dport:response?51004:443,connection:'chatbot',label:`Chatbot · ${response?'odpověď':'dotaz'} ${payload.index+1}/${payload.total}`});
       if(kind==='cloud-replica')Object.assign(p,{sport:52004,dport:443,connection:'replica',direction:'replication',label:`Kopie A → B · ${payload.index+1}/${payload.total}`});
+      if(kind==='arcade-demo')Object.assign(p,{sport:51006,dport:80,connection:'arcade-demo',label:'Hra · ukázkový záznam'});
       if(kind==='ig-connect')Object.assign(p,{sport:src==='friend'?52002:51002,dport:443,connection:src==='friend'?'instagram-matej':'ty-instagram',label:`Připojení · ${this.net.nodes[src].name} → Instagram`});
       if(kind==='ig-check')Object.assign(p,{sport:src==='friend'?52002:51002,dport:443,connection:src==='friend'?'instagram-matej':'ty-instagram',label:'Kontrola nových zpráv'});
       if(kind.startsWith('http-')){p.connection='http';if(payload.cookie)p.label='HTTP · Cookie';else if(payload.setCookie)p.label='HTTP · Set-Cookie';}
@@ -117,7 +118,12 @@
       if(!this.net.nodeAvailable(payload.device||'laptop')||feature&&!this.net.featureEnabled(feature))return false;
       if(this.mail.accepts(type)&&!this.net.featureEnabled('mail'))return false;
       if(['mail-send','phish-send'].includes(type)&&(!this.net.nodeAvailable(payload.target)||!this.net.nodeAvailable(globalThis.InternetLab.mailServerFor(payload.target))))return false;
-      if(!['web','print','message','cloud','replicate','chatbot','whatsapp'].includes(type)&&!this.phishing.accepts(type)&&!this.mail.accepts(type))return false;
+      if(!['web','print','message','cloud','replicate','chatbot','whatsapp','arcade-demo'].includes(type)&&!this.phishing.accepts(type)&&!this.mail.accepts(type))return false;
+      if(type==='arcade-demo') {
+        const lesson=this.net.arcade;
+        if(payload.device!=='laptop'||lesson?.active!=='snake'||lesson.demoReceived)return false;
+        payload={device:'laptop'};
+      }
       if(this.mail.accepts(type)&&!this.mail.validate(type,payload))return false;
       if(this.phishing.accepts(type)&&!this.phishing.validate(type,payload))return false;
       if(type==='web'&&payload.authOp&&!this.auth.validate(payload))return false;
@@ -155,6 +161,9 @@
       } else if(type==='replicate') {
         Object.assign(this.net.cloud.replica,{state:'sending',message:'Připravuje se přenos kopie z centra A do centra B.'});
         this.next([{kind:'replica-prepare',node:'cloud',title:'Cloud A připravuje kopii pro centrum B',description:'Soubory a přístupová práva se přenesou po síti.'}]);
+      } else if(type==='arcade-demo') {
+        this.net.arcade.demoStatus='sending';
+        this.next([{kind:'arcade-demo-prepare',node:'laptop',title:'Hra připravuje ukázkový záznam'}]);
       } else if(type==='web') {
         if(payload.authOp)this.auth.begin(this.clientId());
         if(payload.privacyOp){this.privacy.begin(this.action.payload);this.lastAction.payload={...this.action.payload};}
@@ -374,7 +383,10 @@
     webTarget() {return this.ads.address()?.server||'web';}
     webHost() {return this.ads.address()?.host||'youtube.test';}
     webSecure() {return !!this.ads.address()?.secure;}
-    webCertificate(target=this.webTarget()) {return this.ads.certificate(target)||(target==='phish-web'?this.net.phishing.certificate:this.net.server.certificate);}
+    webCertificate(target=this.webTarget()) {
+      if(this.webHost()===globalThis.InternetLab.ARCADE_HOST)return globalThis.InternetLab.ARCADE_CERTIFICATE;
+      return this.ads.certificate(target)||(target==='phish-web'?this.net.phishing.certificate:this.net.server.certificate);
+    }
     verifyWebCertificate(cert,packet=null) {
       if(cert.name!==this.webHost()||!cert.valid||!cert.trusted) {
         this.failure(`HTTPS nelze navázat: certifikát serveru není platný, důvěryhodný nebo nepatří doméně ${this.webHost()}. Požadavek s formulářem nebyl odeslán.`,packet,this.clientId(),'tls');return false;
@@ -408,6 +420,7 @@
       }
     }
     webResponse(request,secure,packet) {
+      if(this.net.arcade&&request.host===globalThis.InternetLab.ARCADE_HOST)return globalThis.InternetLab.arcadeResponse(request.path);
       if(packet.destination==='phish-web')return this.phishing.respondWeb(request,secure,packet);
       if(['shop','news'].includes(packet.destination))return this.ads.page(request,packet);
       const server=this.net.server;
@@ -436,6 +449,15 @@
       const b=this.browser();if(this.net.featureEnabled('cookies'))WebCookies.receive(b.cookies,response.setCookie,webAddress(b.address),this.net.cookieTime);
       if(this.webHost()==='youtube.test')this.auth.receivePage(this.clientId(),response.viewer);
       Object.assign(b,{pageType:response.pageType||'library',loadedHost:this.webHost(),loadedMessageId:response.messageId||0,submitted:!!response.submitted,visitor:response.visitor||null,greeting:response.greeting||'',preferences:{...LibraryPreferences.defaults(),...response.preferences},content:response.title,pageDocument:response.document?{...structuredClone(response.document),title:response.title}:null,revision:response.revision,receipt:response.receipt||'',state:'ready',loadedSecure:secure,tlsPhase:'done'});
+      if(response.pageType==='arcade') {
+        if(response.arcadeFile)this.net.arcade.download(response.arcadeFile);
+        this.finish(
+          response.arcadeFile?'Hra byla stažena':'Herní katalog dorazil',
+          response.arcadeFile?'Stažená hra je dostupná v aplikaci Soubory.':'Prohlížeč zobrazil doručenou stránku.',
+          this.clientId()
+        );
+        return;
+      }
       if(response.pageType==='phishing'){this.finish(response.submitted?'Ukázkové údaje dorazily na podvodný server':'Podvodná stránka dorazila do prohlížeče',response.submitted?`${secure?'Data se dešifrovala na podvodném serveru.':'Data dorazila čitelným HTTP přenosem na podvodný server.'} Útočník si je může načíst ze svého počítače.`:'Otevření stránky v tomto pokusu neodeslalo přihlašovací údaje. Prohlédni skutečnou doménu.',this.clientId());return;}
       this.finish(this.clientId()==='phone'?'Web se zobrazil na telefonu':'Web se zobrazil na notebooku',`${secure?'Prohlížeč dešifroval odpověď. ':''}Doručený obsah verze ${response.revision}${response.receipt?' včetně potvrzení přijatého vzkazu':''}.${this.net.featureEnabled('cookies')?' '+b.cookies.receiveNote:''}`,this.clientId());
     }
@@ -529,6 +551,7 @@
       if(this.action.type==='whatsapp'){const result=this.whatsapp.failure(reason);if(result)return result;}
       if(this.action.type==='print')this.net.printer.state='error';
       if(this.action.type==='cloud')Object.assign(this.net.cloud.clients[this.clientId()],{state:'error',message:`${reason} Pokud už server požadavek převzal, změna na něm zůstala. Obnov seznam nebo opakuj akci.`});
+      if(this.action.type==='arcade-demo')this.net.arcade.demoStatus='failed';
       if(this.action.type==='chatbot') {
         Object.assign(this.chatTurn(),{state:'error',error:reason});
         if(['receiving','processing'].includes(this.net.chatbot.server.state))this.net.chatbot.server.state='interrupted';
@@ -646,6 +669,11 @@
         client.message='Odesílání požadavku do cloudu…';
         client.requestBytes=this.cloudPackets('cloud-request',device,this.action.payload.server,this.action.payload.request);
         e.description=`${client.requestBytes} B požadavku se rozdělí na části do ${CLOUD_MSS} B. Další část vyrazí dříve, než předchozí dorazí do cloudu.`;
+      } else if(e.kind==='arcade-demo-prepare') {
+        if(!this.net.accessReady('laptop'))return this.failure('Notebook je odpojený. Záznam zůstal v simulaci na notebooku.',null,'laptop');
+        const {ARCADE_SERVER,ARCADE_DEMO_ACCOUNT}=globalThis.InternetLab;
+        const packet=this.createPacket('arcade-demo','laptop',ARCADE_SERVER,{...ARCADE_DEMO_ACCOUNT});
+        this.next([this.originate(packet)]);
       } else if(e.kind==='prepare') {
         const client=this.clientId();
         if(!this.net.nodes[client].on)return this.failure(`${this.clientName()} je vypnutý.`,null,client);
@@ -653,6 +681,9 @@
         if(this.action.type==='web') {
           const address=webAddress(this.browser().address);
           if(!address)return this.failure('V modelu otevři youtube.test, obchod.test nebo zpravy.test, přes HTTP či HTTPS.',null,client);
+          if(address.host===globalThis.InternetLab.ARCADE_HOST&&(!this.net.arcade||client!=='laptop'||this.action.payload.method==='POST')) {
+            return this.failure('Herní katalog je dostupný na notebooku po zapnutí ukázky v nastavení.',null,client);
+          }
           if(['shop','news'].includes(address.server)&&this.action.payload.method==='POST')return this.failure('Ukázkové partnerské weby podporují načtení stránky.',null,client);
           const method=this.action.payload.method==='POST'?'POST':'GET';let message=this.action.payload.message||'';
           if(address.server==='phish-web'&&method==='POST'){if(!this.action.payload.phishLogin)return this.failure('Použij formulář s ukázkovým přihlášením.',null,client);message=this.phishing.prepareLogin(address);if(!message)return this.failure(this.phishing.blocked(client,address.messageId)?'Zpráva byla označena jako phishing. Přihlašovací údaje se neodešlou.':'Vyplň jméno do 128 znaků a heslo do 256 znaků.',null,client);}
@@ -805,7 +836,11 @@
           this.next([this.receiptRelay()]);
         } else if(p.kind.startsWith('wa-'))this.whatsapp.receive(p,e);
         else if(p.kind.startsWith('chatbot-'))this.receiveChatbot(p,e);
-        else if(p.kind==='cloud-replica')this.receiveReplica(p,e);
+        else if(p.kind==='arcade-demo') {
+          this.net.arcade.demoReceived=true;
+          this.net.arcade.demoStatus='received';
+          this.finish('Server přijal ukázkový záznam','Připravený záznam je vidět v detailu serveru.',this.clientId());
+        } else if(p.kind==='cloud-replica')this.receiveReplica(p,e);
         else if(p.kind.startsWith('cloud-'))this.receiveCloud(p,e);
         else if(p.kind==='dns-query') {
           this.next([this.originate(this.replyPacket('dns-response',p,{name:p.payload.name,answer:this.net.dnsRecords[p.payload.name],type:'A'}))]);

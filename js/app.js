@@ -37,6 +37,7 @@
     if(browserNavigation.reset(device))ui[addressKey(device)]='';
   }
   const ui=createUI();
+  const arcadeControls=new globalThis.InternetLab.ArcadeControls();
   const failureFeedback=new globalThis.InternetLab.TransferFailureFeedback({onChange:()=>render()});
   let browserNavigation=ui.browserNavigation=new globalThis.InternetLab.BrowserNavigation(net);
   for(const device of Object.keys(browserNavigation.devices))ui[addressKey(device)]='';
@@ -44,7 +45,7 @@
   let transferHistory=new globalThis.InternetLab.TransferHistory(sim,{step:()=>sim.advanceStep(),extraRoots:()=>[browserNavigation,ui.cloud,ui.mailComposer]});
   let journeyAnimation=null,lastTransferView=null;
   const tabKey=device=>device==='laptop'?'tab':device==='cafe-attacker'?'cafeAttackerTab':`${device}Tab`;
-  const transferApp=type=>type.startsWith('mail-')||type==='phish-send'?'mail':type==='phish-results'?'attack':type==='message'?'message':type==='whatsapp'?'whatsapp':type==='cloud'||type==='replicate'?'cloud':type==='chatbot'?'chatbot':type==='print'?'print':'web';
+  const transferApp=type=>type.startsWith('mail-')||type==='phish-send'?'mail':type==='phish-results'?'attack':type==='message'?'message':type==='whatsapp'?'whatsapp':type==='cloud'||type==='replicate'?'cloud':type==='arcade-demo'?'arcade':type==='chatbot'?'chatbot':type==='print'?'print':'web';
   const journey=new globalThis.InternetLab.TransferJourney({
     onClear:()=>{journeyAnimation?.cancel();journeyAnimation=null;},
     onMinimize:context=>{
@@ -161,7 +162,7 @@
     ui.networkPanel=null;
     if(app!=='cloud'&&ui.cloud[ui.monitorDevice])Object.assign(ui.cloud[ui.monitorDevice],{uploadOpen:false,shareId:null});
     if(!net.appAvailable(app,ui.monitorDevice))return;
-    if(!['desktop','web','print','message','whatsapp','cloud','files','chatbot','network','vpn','mail','attack','mitm'].includes(app))return;
+    if(!['desktop','web','print','message','whatsapp','cloud','files','arcade','chatbot','network','vpn','mail','attack','mitm'].includes(app))return;
     if(journey.current)journey.browse();
     if(app!=='mail')clearMailComposer();
     if(ui.monitorDevice==='cafe-attacker'){if(!['desktop','mitm'].includes(app))return;ui.cafeAttackerTab=app;}else if(ui.monitorDevice==='cafe'){if(!['desktop','web','network','vpn','mail'].includes(app))return;ui.cafeTab=app;}else if(ui.monitorDevice==='hacker'){if(!['desktop','mail','attack','network','vpn'].includes(app))return;ui.hackerTab=app;}else if(ui.monitorDevice==='cabin'){if(app==='print')return;ui.cabinTab=app;}else if(ui.monitorDevice==='friend'){if(!['desktop','web','message','whatsapp','cloud','files','chatbot','network','vpn','mail'].includes(app))return;ui.friendTab=app;}else if(ui.monitorDevice==='phone'){if(app==='print')return;ui.phoneTab=app;}else ui.tab=app;syncReader();render();
@@ -345,6 +346,7 @@
     } else if(net.hostedSites[n.id]) {
       const site=net.hostedSites[n.id];
       html+=serverStorage(site,site.host);
+      if(net.arcade&&n.id===globalThis.InternetLab.ARCADE_SERVER)html+=globalThis.InternetLab.arcadeServer(net.arcade);
     } else if(n.id==='web') {
       html+=serverStorage(net.server,'youtube.test');
       html+=serverServices(net.featureEnabled('https')?'HTTP · TCP/80 a HTTPS · TLS nad TCP/443':'HTTP · TCP/80');
@@ -460,6 +462,9 @@
     $('#monitor-content').classList.toggle('phone-window',ui.monitorDevice==='phone');
     $('#monitor-content').innerHTML=ui.monitorOpen?computerView(net,sim,ui):'';
     renderJourney();
+    const arcadeBoard=ui.packetOpen||$('#settings-dialog').open||ui.networkPanel||sim.foregroundRunning
+      ?null:$('#monitor-content [data-arcade-board]');
+    arcadeControls.bind(arcadeBoard,net.arcade);
     if($('#connection-panel .network-panel-scroll'))$('#connection-panel .network-panel-scroll').scrollTop=networkScroll;
     if(networkFocus)$(`[data-network-focus="${networkFocus}"]`)?.focus({preventScroll:true});
     if(networkPassword){const input=$('#wifi-password');if(input){input.focus({preventScroll:true});if(typeof start==='number')input.setSelectionRange(start,end);}}
@@ -603,6 +608,31 @@
     const webState=ui.monitorOpen?browserNavigation.state(ui.monitorDevice):null;
     if(webState&&['menu','security'].includes(webState.panel)&&!e.target.closest('.browser-chrome')){webState.panel=null;if(!b){render();return;}}
     if(!b||b.disabled)return;
+    if(b.dataset.arcadeLaunch||b.dataset.arcadeAction) {
+      const lesson=net.arcade;
+      if(!lesson||!ui.monitorOpen||ui.monitorDevice!=='laptop')return;
+      const action=b.dataset.arcadeAction;
+      if(action==='files') {
+        ui.files.laptop.view='files';
+        openComputerApp('files');
+        return;
+      }
+      if(sim.foregroundRunning)return;
+      if(b.dataset.arcadeLaunch) {
+        if(lesson.launch(b.dataset.arcadeLaunch))openComputerApp('arcade');
+        return;
+      }
+      if(action==='demo') {
+        stop();
+        if(sim.start('arcade-demo',{device:'laptop'}))beginTransfer('arcade');
+        return;
+      }
+      if(action==='backup')lesson.backup();
+      if(action==='restore')lesson.restore();
+      if(action==='reset')lesson.reset();
+      render();
+      return;
+    }
     if(b.dataset.browserTab||b.dataset.browserClose||b.dataset.browserNav||b.dataset.browserPage||b.dataset.browserUrl) {
       const device=ui.monitorDevice,state=browserNavigation.state(device),tab=browserNavigation.active(device),busy=sim.status==='running',previousPanel=state?.panel;
       if(!state)return;

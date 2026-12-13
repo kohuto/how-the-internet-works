@@ -41,6 +41,9 @@
       content=preview(JSON.stringify({purpose:pl.purpose}));
     } else if(p.kind==='ig-read') {
       content=preview(JSON.stringify({messageId:pl.messageId}));
+    } else if(p.kind==='arcade-demo') {
+      label='UKÁZKOVÝ ZÁZNAM';
+      content=preview(`${pl.profil}\n${pl.udalost}`);
     } else if(p.kind==='print') {
       content=preview(pl.document);
     }

@@ -74,6 +74,8 @@
   }
   function transferCaption(sim) {
     const a=sim.action||{},p=a.payload||{};
+    if(a.type==='arcade-demo')return 'Hra odesílá ukázkový záznam';
+    if(a.type==='web'&&p.address?.includes('/stahnout/'))return 'Stahuji hru';
     if(a.type==='web')return p.authOp?'Ověřuji přihlášení':p.privacyOp?'Načítám údaje ze serveru':p.method==='POST'?'Odesílám formulář':sim.webHost?.()==='youtube.test'?'Načítám YouTube':'Načítám webovou stránku';
     if(a.type==='cloud')return ({upload:'Nahrávám soubor',download:'Stahuji soubor',permissions:'Ukládám sdílení',list:'Načítám soubory z cloudu'})[p.request?.op]||'Pracuji s cloudem';
     if(a.type==='whatsapp')return p.messageType==='image'?'WhatsApp · posílám obrázek':p.messageType==='video'?'WhatsApp · posílám video':'WhatsApp · posílám zprávu';

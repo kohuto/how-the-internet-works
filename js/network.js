@@ -327,11 +327,14 @@
       this.printer={count:0,document:'',state:'idle'};
       this.chatbot={serial:0,clients:Object.fromEntries(['laptop','friend','phone','cabin'].map(id=>[id,{turns:[]}])),server:{state:'idle',step:0,processed:0,prompt:'',answer:'',client:null,receivedBytes:0,totalBytes:0}};
       this.cloud=new globalThis.InternetLab.CloudStorage();
+      this.arcade=this.featureEnabled('arcade')&&globalThis.InternetLab.ArcadeLesson
+        ?new globalThis.InternetLab.ArcadeLesson():null;
       this.nat={'cafe-router':{lan:CAFE,lanLink:'cafe-lan',wanLink:'cafe-uplink',rows:[],nextPort:40000},'hacker-router':{lan:HACKER,lanLink:'hacker-lan',wanLink:'hacker-uplink',rows:[],nextPort:40000},'cabin-router':{lan:CABIN,lanLink:'cabin-lan',wanLink:'cabin-wan',rows:[],nextPort:40000},home:{lan:HOME,lanLink:'switch-home',wanLink:'uplink',rows:[],nextPort:40000},'friend-home':{lan:FRIEND,lanLink:'friend-switch-home',wanLink:'friend-uplink',rows:[],nextPort:40000}};
       this.firewall=new RouterFirewall(this);
       this.instagramChannels={};
       this.vpn={clients:Object.fromEntries(['laptop','friend','phone','cabin','hacker','cafe'].map((id,i)=>[id,{enabled:false,ip:`10.8.0.${10+i}`,port:54010+i,epoch:0,peer:null,path:[],sent:0,received:0}])),rows:[],nextPort:55000,sent:0,received:0,last:null};
       this.dnsRecords={'obchod.test':'192.0.2.226','zpravy.test':'192.0.2.227','reklamy.test':'192.0.2.228','youtube.test':'203.0.113.10','youtube-podpora.test':'192.0.2.170'};
+      if(this.arcade)this.dnsRecords[globalThis.InternetLab.ARCADE_HOST]=this.nodes[globalThis.InternetLab.ARCADE_SERVER].ip;
       if(!this.featureEnabled('mobile'))this.access.phone.mode='wifi';
       if(!this.featureEnabled('wifi'))this.access.cabin.mode='cable';
       this.wifiProfiles={ap:{ssid:'Lipova',password:''},'friend-ap':{ssid:'U Mateje',password:'matej1234'},'cabin-ap':{ssid:'Chata',password:'chata1234'}};
@@ -385,6 +388,7 @@
     }
     displayName(node) {
       const n=typeof node==='string'?this.nodes[node]:node;
+      if(this.arcade&&n.id===globalThis.InternetLab.ARCADE_SERVER)return 'Server archivu';
       return this.displayType(n)==='junction'?'Chytrá křižovatka':n.name;
     }
     displayIp(node) {
@@ -419,6 +423,8 @@
       return text.replace(/další router/g,'další zařízení').replace(/rozhodnutí routeru/g,'rozhodnutí zařízení');
     }
     appAvailable(app,device) {
+      if(device==='laptop'&&this.arcade&&(app==='files'||app==='arcade'&&this.arcade.active))return this.nodeAvailable(device);
+      if(app==='arcade')return false;
       const feature={mail:'mail',print:'printer',message:'instagram',whatsapp:'whatsapp',cloud:'cloud',files:'cloud',chatbot:'chatbot',vpn:'vpn',attack:'hacker',mitm:'mitm'}[app];
       return (app!=='files'||!!this.cloud?.user(device))&&this.nodeAvailable(device)&&(!feature||this.featureEnabled(feature))&&(app!=='vpn'||!!this.vpn.clients[device])&&(app!=='mail'||this.nodeAvailable(globalThis.InternetLab.mailServerFor(device)));
     }

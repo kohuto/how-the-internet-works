@@ -4,6 +4,11 @@
   'use strict';
   const encoder=new TextEncoder();
   function webAddress(value='youtube.test') {
+    const arcade=/^(?:(https?):\/\/)?arkadovy-archiv\.test(?:\/(stahnout\/(?:blocks|maze|snake))?)?$/i.exec(value.trim());
+    if(arcade) {
+      const secure=arcade[1]?.toLowerCase()!=='http',host='arkadovy-archiv.test',path='/'+(arcade[2]?.toLowerCase()||'');
+      return {secure,server:'hosting-web-3',host,path,url:`${secure?'https':'http'}://${host}${path}`};
+    }
     const partner=/^(?:(https?):\/\/)?(obchod|zpravy)\.test\/?(?:\?tema=(cyklistika|hudba|cestovani))?$/i.exec(value.trim());
     if(partner){const secure=partner[1]?.toLowerCase()!=='http',server=partner[2].toLowerCase()==='obchod'?'shop':'news',host=partner[2].toLowerCase()+'.test',path=server==='shop'&&partner[3]?'/?tema='+partner[3].toLowerCase():'/';return {secure,server,host,path,url:`${secure?'https':'http'}://${host}${path}`};}
     const fake=/^(?:(https?):\/\/)?youtube-podpora\.test(?:\/(?:overeni)?)?(?:\?zprava=([1-9][0-9]*))?$/i.exec(value.trim());
@@ -100,6 +105,8 @@
     return `${p.method} ${p.path} HTTP/1.1\nHost: ${p.host||'youtube.test'}${p.cookie?`\nCookie: ${p.cookie}`:''}${p.authorization?`\nAuthorization: ${p.authorization}`:''}${p.method==='POST'?`\nContent-Type: ${p.contentType||'text/plain; charset=utf-8'}\nContent-Length: ${encoder.encode(p.message).length}\n\n${p.message}`:'\n'}`;
   }
   function responseBody(p) {
+    if(p.arcadeFile)return `Výukový balíček · ${p.fileName}`;
+    if(p.pageType==='arcade')return globalThis.InternetLab.arcadeHTML(p.document);
     if(p.advertising)return JSON.stringify(p.advertising);
     if(p.partnerPage)return globalThis.InternetLab.partnerHTML({...p.document,title:p.title},p.partnerPage.kind);
     if(p.auth)return JSON.stringify(p.auth);
@@ -114,6 +121,9 @@
     return `<!doctype html>\n<html lang="${library?preferences.language:'cs'}">\n<head>\n  <meta charset="utf-8">\n  <title>${esc(page.brand)}</title>\n</head>\n<body${library?` data-theme="${preferences.theme}"`:''}>\n<header>${esc(page.brand)}</header>${library?'\n'+LibraryPreferences.controls(preferences,{remember:!!response.setCookie}):''}\n<main>\n  <p>${esc(page.kicker)}</p>\n  <h1>${esc(page.title)}</h1>\n  <p>${esc(page.description)}</p>${markup?'\n'+markup:''}${library?'\n'+youtubeCards(YOUTUBE_VIDEOS,{en:preferences.language==='en',saved:response.viewer?.watchLater||[]}):''}\n</main>${response.greeting?`\n<p>${esc(response.greeting)}</p>`:''}${response.visitor?`\n<p>Identifikátor: ${esc(response.visitor.id)} · načtení stránky: ${esc(response.visitor.loads)}</p>`:''}${response.receipt?`\n<p>Přijatý vzkaz: ${esc(response.receipt)}</p>`:''}\n</body>\n</html>`;
   }
   function responseText(p) {
+    if(p.arcadeFile) {
+      return `HTTP/1.1 200 OK\nContent-Type: application/octet-stream\nContent-Disposition: attachment; filename="${p.fileName}"\n\n${responseBody(p)}`;
+    }
     return `HTTP/1.1 ${p.status} ${{200:'OK',201:'Created',400:'Bad Request',401:'Unauthorized',403:'Forbidden',409:'Conflict',503:'Service Unavailable'}[p.status]||'Response'}\nCache-Control: no-store\nContent-Type: ${p.document?'text/html':'text/plain'}; charset=utf-8${p.setCookie?`\nSet-Cookie: ${p.setCookie}`:''}\n\n${responseBody(p)}`;
   }
   class ModelTLS {
