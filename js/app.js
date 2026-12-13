@@ -499,11 +499,7 @@
     if(mailField){const el=$(`[data-mail-field="${mailField}"]`);if(el){el.focus({preventScroll:true});if(typeof start==='number'&&['text','search','textarea'].includes(el.type))el.setSelectionRange(start,end);}}
     if(field) {const el=$(`[data-field="${field}"]`);if(el){el.focus({preventScroll:true});if(typeof start==='number')el.setSelectionRange(start,end);if(cloudTextScroll!==null)el.scrollTop=cloudTextScroll;}}
     const current=sim.current;
-    $('#event-title').textContent=net.displayText(current?.title||'')||'Síť čeká na tvůj první přenos';$('#event-description').textContent=net.displayText(current?.description||'')||(ui.monitorOpen?(ui.monitorDevice==='cafe-attacker'?'Otevři MITM a nastav hotspot.':ui.monitorDevice==='cafe'?(net.accessReady('cafe')?'Otevři Prohlížeč a načti web.':'V Připojení nejprve vyber Wi-Fi.'):ui.monitorDevice==='hacker'?'Otevři Správu webu nebo Gmail.':ui.monitorDevice==='cabin'?'Otevři některou z dostupných aplikací na chatě.':ui.monitorDevice==='friend'?'Otevři některou z dostupných aplikací u Matěje.':ui.monitorDevice==='phone'?'Otevři některou z dostupných aplikací v telefonu.':'Na ploše otevři některou z dostupných aplikací.'):'Klikni na notebook v mapě a otevři jeho plochu.');
-    $('#run-dot').className=`status-dot ${sim.status}`;
     $('.transport-buttons').hidden=sim.status!=='running';
-    $('#toggle-explanation').hidden=sim.status!=='running';
-    if(sim.status!=='running')setExplanationOpen(false);
     $('.transport').hidden=sim.status!=='running';
     $('#play').disabled=ui.packetOpen||sim.status!=='running';$('#play').classList.toggle('is-playing',playing);$('#play .play-label').textContent=playing?'Pauza':'Pokračovat';
     const playbackLabel=playing?'Pozastavit přenos':'Pokračovat v přenosu';$('#play').setAttribute('aria-label',playbackLabel);$('#play').title=playbackLabel;
@@ -799,14 +795,6 @@
   });
   deviceHelp.addEventListener('focusout',e=>{if(!deviceHelp.contains(e.relatedTarget))setDeviceHelpOpen(false);});
   document.addEventListener('pointerdown',e=>{if(!deviceHelp.contains(e.target))setDeviceHelpOpen(false);});
-  function setExplanationOpen(show) {
-    const button=$('#toggle-explanation');
-    $('#transmission-explanation').hidden=!show;
-    $('.transport').classList.toggle('explanation-hidden',!show);
-    button.setAttribute('aria-expanded',String(show));
-    button.setAttribute('aria-label',show?'Skrýt vysvětlení':'Zobrazit vysvětlení');button.title=button.getAttribute('aria-label');
-  }
-  $('#toggle-explanation').addEventListener('click',e=>setExplanationOpen(e.currentTarget.getAttribute('aria-expanded')!=='true'));
   $('#step').addEventListener('click',()=>{stop();advance();});
   function expandTransfer() {
     const from=$('.transfer-thumbnail').getBoundingClientRect();

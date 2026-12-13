@@ -33,7 +33,7 @@
     laptop:{title:'Otevři svůj počítač',text:'Klikni na zvýrazněný notebook. Zobrazí se jeho obrazovka s aplikacemi.',target:'#nodes-layer [data-id="laptop"]'},
     browser:{title:'Spusť Prohlížeč',text:'Na ploše počítače klikni na Prohlížeč.',target:'#monitor-content [data-computer-app="web"]'},
     library:{title:'Načti stránku YouTube',text:'Klikni na záložku YouTube.',target:'#monitor-content .browser-bookmarks [data-browser-url*="youtube.test"]'},
-    controls:{title:'Ovládání přenosu',text:'Přenos je pozastavený a počítač najdeš v kartičce vlevo dole. Klikni na Krok; tlačítko Vysvětlení zobrazí podrobnosti aktuálního kroku.',target:'#step'},
+    controls:{title:'Ovládání přenosu',text:'Přenos je pozastavený a počítač najdeš v kartičce vlevo dole. Klikni na Krok.',target:'#step'},
     packet:{title:'Otevři paket',text:'Kliknutím na zvýrazněný paket otevři jeho detail.',target:'#packet-layer [data-map-kind="packet"]'},
     'packet-detail':{title:'Detail paketu',text:'Až si prohlédneš detail paketu, zavři okno křížkem.',target:'#device-content [data-action="close-device"]'},
     'finish-transfer':{title:'Dokonči přenos',text:'Klikni na Pokračovat a nech přenos doběhnout.',target:'#play'},

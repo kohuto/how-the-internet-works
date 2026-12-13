@@ -1,5 +1,12 @@
 # Záznam ověření
 
+## Odstranění vysvětlení přenosu · 13. prosince 2026
+
+Ze spodní lišty zcela odstraněno tlačítko Vysvětlení i rozbalovací panel s názvem a popisem aktuálního kroku. Odstraněny jejich obsluhy, aktualizace DOM a související styly včetně nepoužívaného stavového bodu. Průvodce už na vysvětlení neodkazuje. Lišta obsahuje pouze rychlost přehrávání, pauzu/pokračování, krokování a zrušení přenosu. README aktualizováno, prostředky `v=236`.
+
+Prošlo všech **31 souvisejících testů** zrušení přenosu, návratu zařízení a průvodce; syntaxe app.js a tutorial.js i kontrola diffu v pořádku. V samostatné kartě prohlížeče ověřeno spuštění webového přenosu, krokování, pauza/pokračování a zrušení. Tlačítko i panel vysvětlení v DOM chybějí. Při výchozím zobrazení a 320 × 568 px lišta správně zarovnaná; mobilní šířka panelu 225 px, dokument bez vodorovného přetékání. Po zrušení se lišta skryje. Konzole bez chyb a varování, testovací karta zavřena, viewport vrácen a původní uživatelská karta nezměněna.
+
+
 ## Nová spodní lišta přenosu · 13. prosince 2026
 
 Odstraněno tlačítko Opakovat stejnou akci z HTML i jeho obsluha v aplikaci. Modelové opakování a opakování pokusu v průvodci zůstávají zachované. Ovládání sjednoceno do jednoho kompaktního panelu s konzistentními SVG ikonami, hlavním zeleným přehráváním, přilehlým krokováním, rychlostí a odděleným zrušením přenosu. Větší displeje používají ikony s krátkými popisky; do 640 px se popisky skryjí. Dotyková tlačítka mají 44 × 44 px, přístupné názvy, viditelné zaměření a title nápovědu. Pauza/pokračování přepíná ikonu i přístupný název bez změny šířky. Vysvětlení se otevře nad ovládáním, v klidu a po zrušení se lišta zcela skryje. Odstraněna původní překrývající se CSS pravidla lišty; ostatní pravidla stylů zachována. Průvodce rezervuje místo vedle karty, do 900 px nad ní. Prostředky aktualizovány na `v=235`.
