@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const lab=globalThis.InternetLab;
-  const {esc,ARCADE_GAMES,ARCADE_HOST,ARCADE_DEMO_ACCOUNT,ARCADE_DEMO_LOGIN}=lab;
+  const {esc,ARCADE_GAMES,ARCADE_HOST,ARCADE_DEMO_ACCOUNT}=lab;
   const tiles=rows=>rows.flat().map(tile=>`<i class="${tile}" aria-hidden="true"></i>`).join('');
   const coverTiles={
     blocks:[
@@ -45,10 +45,10 @@
       return `<div class="arcade-game arcade-snake arcade-sign-in">
         <form class="arcade-login" data-form="arcade-login" autocomplete="off">
           <h3>Přihlášení do hry Had</h3>
-          <label>Uživatelské jméno<input data-arcade-username required spellcheck="false" autocapitalize="off" ${disabled}></label>
-          <label>Heslo<input data-arcade-password type="password" required ${disabled}></label>
-          <p>Ukázkové údaje <code>${ARCADE_DEMO_LOGIN.username}</code> / <code>${ARCADE_DEMO_LOGIN.password}</code></p>
-          <p class="arcade-login-error" role="alert" ${failed?'':'hidden'}>${failed?'Přihlášení se nepodařilo. Zkontroluj připojení a zkus to znovu.':''}</p>
+          <label>Uživatelské jméno<input required spellcheck="false" autocapitalize="off" ${disabled}></label>
+          <label>Heslo<input type="password" required ${disabled}></label>
+          <p>Zadej libovolné ukázkové údaje.</p>
+          ${failed?'<p class="arcade-login-error" role="alert">Přihlášení se nepodařilo. Zkontroluj připojení a zkus to znovu.</p>':''}
           <button type="submit" class="secondary-button" ${disabled}>${sending?'Přihlašuji…':'Přihlásit se'}</button>
         </form>
       </div>`;

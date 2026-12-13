@@ -585,17 +585,7 @@
     }
     if(form==='arcade-login'){
       if(!ui.monitorOpen||ui.monitorDevice!=='laptop'||net.arcade?.active!=='snake'||sim.foregroundRunning)return;
-      const username=e.target.querySelector('[data-arcade-username]');
-      const password=e.target.querySelector('[data-arcade-password]');
-      const demo=globalThis.InternetLab.ARCADE_DEMO_LOGIN;
-      const matches=username.value.trim()===demo.username&&password.value===demo.password;
-      password.value='';
-      if(!matches){
-        const error=e.target.querySelector('.arcade-login-error');
-        error.hidden=false;
-        error.textContent='Zadej ukázkové uživatelské jméno a heslo.';
-        return;
-      }
+      e.target.reset();
       stop();
       if(sim.start('arcade-demo',{device:'laptop'}))beginTransfer('arcade');
       return;

@@ -10,9 +10,8 @@
   ].map(Object.freeze));
   const PAGE = Object.freeze({brand:'Arkádový archiv', kicker:'HERNÍ KATALOG', title:'Arkádový archiv', description:'Tři malé hry ke stažení.'});
   const CERTIFICATE = Object.freeze({name:HOST, issuer:'Výuková certifikační autorita', valid:true, trusted:true});
-  // Fixed exercise data. There is deliberately no field or event that accepts user data here.
+  // The simulated packet always uses this record, regardless of the form inputs.
   const DEMO_ACCOUNT = Object.freeze({profil:'Hráč z Lipova', udalost:'Ukázkové přihlášení'});
-  const DEMO_LOGIN = Object.freeze({username:'hrac1',password:'1234'});
 
   class ArcadeLesson {
     constructor() {
@@ -54,6 +53,6 @@
   Object.assign(globalThis.InternetLab,{
     ArcadeLesson, arcadeResponse, arcadeHTML, ARCADE_HOST:HOST, ARCADE_SERVER:SERVER,
     ARCADE_GAMES:GAMES, ARCADE_PAGE:PAGE,
-    ARCADE_CERTIFICATE:CERTIFICATE, ARCADE_DEMO_ACCOUNT:DEMO_ACCOUNT, ARCADE_DEMO_LOGIN:DEMO_LOGIN
+    ARCADE_CERTIFICATE:CERTIFICATE, ARCADE_DEMO_ACCOUNT:DEMO_ACCOUNT
   });
 })();
