@@ -35,7 +35,7 @@
   function browserView(net,sim,ui,device='laptop') {
     const nav=ui.browserNavigation,s=nav.state(device),tab=nav.active(device),source=net.browserFor(device),failure=browserErrors[source.errorCode]||{title:'Stránka není dostupná',description:source.error};
     const availableSites=sites.filter(([id])=>id==='library'||net.nodeAvailable(id));
-    if(device==='laptop'&&net.arcade)availableSites.push(['arcade','Arkádový archiv','https://arkadovy-archiv.test/','globe']);
+    if(device==='laptop'&&net.arcade)availableSites.push(['arcade','Hry ke stažení','https://arkadovy-archiv.test/','globe']);
     const waiting=source.state==='error'&&ui.webFailureWait?.run===sim.run&&ui.webFailureWait.device===device;
     const b={...source,state:waiting?'loading':source.state,error:source.state==='error'?`${failure.title} ${failure.description}`:source.error},busy=sim.status==='running'||waiting,hasContent=b.content!==null,a=webAddress(tab.url),known=!!tab.url;
     const verified=known&&b.secure&&b.certificateVerified&&b.tlsPhase!=='error',pending=busy&&sim.action?.type==='web'&&sim.clientId()===device&&tab.run===sim.run;
