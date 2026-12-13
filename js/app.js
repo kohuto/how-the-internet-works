@@ -505,7 +505,7 @@
     const showTransport=sim.status==='running'||transferHistory.canBack;
     $('.transport-buttons').hidden=!showTransport;$('.transport').hidden=!showTransport;
     $('#step-back').disabled=ui.packetOpen||!transferHistory.canBack;
-    $('#play').disabled=ui.packetOpen||sim.status!=='running';$('#play').classList.toggle('is-playing',playing);$('#play .play-label').textContent=playing?'Pauza':'Pokračovat';
+    $('#play').disabled=ui.packetOpen||sim.status!=='running';$('#play').classList.toggle('is-playing',playing);
     const playbackLabel=playing?'Pozastavit přenos':'Pokračovat v přenosu';$('#play').setAttribute('aria-label',playbackLabel);$('#play').title=playbackLabel;
     $('#step').disabled=ui.packetOpen||sim.status!=='running'||sim.auth.working||sim.whatsapp?.working;
     $('#playback-speed').value=String(playbackRate);$('#cancel-transfer').disabled=sim.status!=='running';

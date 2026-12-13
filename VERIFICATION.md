@@ -1,5 +1,12 @@
 # Záznam ověření
 
+## Samotné ikony krokování a přehrávání · 13. prosince 2026
+
+Ze tří tlačítek ve spodní liště odstraněny viditelné popisky Zpět, Pokračovat/Pauza a Krok. Zůstaly pouze SVG ikony. Všechny tři ovládací prvky mají shodnou velikost 44 × 44 px na všech displejích, přístupné názvy a title nápovědu. Přehrávání dál přepíná ikonu i přístupný název mezi spuštěním a pauzou. Odstraněna obsluha nepoužívaného textového popisku i jeho nadbytečný styl v průvodci. README aktualizováno, prostředky `v=238`.
+
+Prošlo všech **26 souvisejících testů** historie a návratu zařízení; syntaxe app.js i kontrola diffu v pořádku. V samostatné kartě prohlížeče ověřeno spuštění webu, krokování, návrat, pauza i zrušení. Všechna tři tlačítka mají prázdný textový obsah a zachované přístupné názvy, včetně stavu Pozastavit přenos. Při výchozím zobrazení i 320 × 568 px bez vodorovného přetékání. Konzole bez chyb a varování, testovací karta zavřena, viewport vrácen a původní uživatelská karta nezměněna.
+
+
 ## Krok zpět v přenosu · 13. prosince 2026
 
 Do spodní lišty přidáno tlačítko Zpět. Zastaví přehrávání a vrátí celý předchozí krok: modelový čas, frontu událostí, polohu/stav/obsah paketů, přijaté bajty, tabulky NAT/MAC, databáze a stav klientů i serverů. Historie zachovává identity objektů, jejich sdílené vazby, Map, Set, binární buffery a interní stavy TLS, VPN, pošty, MITM a WhatsAppu. Krok či přehrávání dopředu používá již zaznamenané stavy; neopakuje odeslání, zápisy ani výpočty šifrování/otisků. Probíhající asynchronní výpočet se nejdřív dokončí do stabilního kroku. Po dokončení zůstane návrat dostupný a znovu otevře mapu s kartičkou zařízení. Na začátku historie je Zpět neaktivní; při otevřeném detailu paketu jsou oba směry zablokované. Nová akce, změna sestavy/sítě nebo samostatná změna modelu založí novou historii, zrušení ji odstraní. V paměti se uchovává nejvýše 1 024 posledních kroků. Zachován vzhled lišty bez Vysvětlení a bez tlačítka opakování. README aktualizováno, prostředky `v=237`.
