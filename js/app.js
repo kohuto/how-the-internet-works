@@ -182,11 +182,14 @@
   }
   function resumeMessage(showJourney=false) {if(sim.resumePending()||sim.whatsapp?.resumePending()||sim.resumeReplication()){stop();if(showJourney&&net.nodes[sim.clientId()]?.on)beginTransfer(sim.action.type==='whatsapp'?'whatsapp':'message');else{playAutomatically();render();}return true;}return false;}
   function loadLocal(device,id) {
+    if(net.localFileState(device,id)!=='ready')return false;
     const file=net.cloud.local[device].find(f=>f.id===id);if(!file)return;
     Object.assign(ui.files[device],{localId:id,name:file.name,content:file.content,view:'editor',editorKey:(ui.files[device].editorKey||0)+1});
+    return true;
   }
   function saveLocal() {
     const device=ui.monitorDevice,draft=ui.files[device];if(!draft)return null;
+    if(net.localFileState(device,draft.localId)!=='ready')return null;
     const file=net.cloud.saveLocal(device,{id:draft.localId,name:draft.name,content:draft.content});
     if(!file){reportFieldError($(draft.name.trim()&&draft.name.trim().length<=70?'#files-text':'#files-name'),'Vyplň název souboru do 70 znaků a text do 1200 znaků.');return null;}
     draft.localId=file.id;return file;
@@ -619,7 +622,7 @@
       }
       if(sim.foregroundRunning)return;
       if(b.dataset.arcadeLaunch) {
-        if(lesson.launch(b.dataset.arcadeLaunch))openComputerApp('arcade');
+        if(lesson.launch(b.dataset.arcadeLaunch,net.cloud.local.laptop))openComputerApp('arcade');
         return;
       }
       if(action==='demo') {
@@ -627,10 +630,6 @@
         if(sim.start('arcade-demo',{device:'laptop'}))beginTransfer('arcade');
         return;
       }
-      if(action==='backup')lesson.backup();
-      if(action==='restore')lesson.restore();
-      if(action==='reset')lesson.reset();
-      render();
       return;
     }
     if(b.dataset.browserTab||b.dataset.browserClose||b.dataset.browserNav||b.dataset.browserPage||b.dataset.browserUrl) {
@@ -723,7 +722,7 @@
     if(b.dataset.action==='satellite-view'){net.setSatelliteView(!net.satellite.clearView);if(!resumeMessage())render();return;}
     if(b.dataset.action==='close-device'){closeDevice();return;}
     if(b.dataset.action==='clear-nat'){net.clearNat(b.dataset.id);render();$('#device-content').focus({preventScroll:true});return;}
-    if(b.dataset.filesOpen){loadLocal(ui.monitorDevice,b.dataset.filesOpen);render();$('#files-name').focus({preventScroll:true});return;}
+    if(b.dataset.filesOpen){if(loadLocal(ui.monitorDevice,b.dataset.filesOpen)){render();$('#files-name')?.focus({preventScroll:true});}return;}
     if(b.dataset.action==='files-new'){
       const d=ui.files[ui.monitorDevice];if(d.view==='editor'&&!saveLocal())return;
       Object.assign(d,{localId:null,name:'Nový dokument.txt',content:'',view:'editor',editorKey:d.editorKey+1});render();$('#files-name').focus({preventScroll:true});$('#files-name').select();return;
@@ -755,6 +754,7 @@
     if(b.dataset.action==='cloud-picker-upload'){
       if(sim.foregroundRunning)return;
       const d=ui.cloud[ui.monitorDevice],f=net.cloud.local[ui.monitorDevice].find(f=>f.id===d.uploadId);if(!f)return;
+      if(net.localFileState(ui.monitorDevice,f.id)!=='ready')return;
       Object.assign(d,{uploadOpen:false,view:'files',downloadNotice:null});startCloud({op:'upload',name:f.name,content:f.content},f.id);return;
     }
     if(b.dataset.action==='cloud-open-files'){ui.cloud[ui.monitorDevice].uploadOpen=false;openComputerApp('files');return;}

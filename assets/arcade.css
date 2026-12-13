@@ -42,17 +42,7 @@
   border-radius:4px;
 }
 
-.arcade-files {padding:14px 14px 18px;border-bottom:1px solid #cfdbd3}
-.arcade-files h3 {margin:.3em 0 .45em}
-.arcade-files p {margin:8px 0}
-.arcade-file-list {list-style:none;padding:0;margin:0 0 14px}
-.arcade-file-list li {border-bottom:1px solid #d5e0d8;padding:8px 0;display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
-.arcade-file-list li small {display:block;color:#546a5e}
-.arcade-file-list details {width:100%}
-.arcade-file-list summary {cursor:pointer}
-.arcade-buttons,.arcade-directions {display:flex;flex-wrap:wrap;gap:8px}
-.arcade-alert {background:#fff0e3;color:#763326;padding:9px 12px;border-radius:8px}
-.arcade-locked {color:#763326}
+.arcade-directions {display:flex;flex-wrap:wrap;gap:8px}
 .arcade-muted {font-size:.87rem}
 
 /* The three cabinets share layout and controls, with separate visual rules for each board. */

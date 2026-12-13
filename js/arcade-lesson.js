@@ -8,11 +8,6 @@
     {id:'maze', title:'Majáky v mlze', file:'majaky-v-mlze.hra', description:'Posbírej světla v bludišti a vyhni se hlídkám.'},
     {id:'snake', title:'Had', file:'had.hra', description:'Sbírej potravu a vyhni se vlastnímu ocasu.'}
   ].map(Object.freeze));
-  const DOCUMENTS = Object.freeze([
-    {id:'plan', title:'Plán výletu.txt', text:'V sobotu se sejdeme v devět u nádraží. Na cestu si vezmeme mapu.'},
-    {id:'notes', title:'Zápis z tréninku.txt', text:'Příští trénink začne v úterý v šestnáct hodin.'},
-    {id:'list', title:'Seznam pomůcek.txt', text:'Papír, fixy, pravítko a tři kabely.'}
-  ].map(Object.freeze));
   const PAGE = Object.freeze({brand:'Arkádový archiv', kicker:'HERNÍ KATALOG', title:'Arkádový archiv', description:'Tři malé hry ke stažení.'});
   const CERTIFICATE = Object.freeze({name:HOST, issuer:'Výuková certifikační autorita', valid:true, trusted:true});
   // Fixed exercise data. There is deliberately no field or event that accepts user data here.
@@ -21,36 +16,24 @@
   class ArcadeLesson {
     constructor() {
       this.run = 0;
-      this.reset();
-    }
-    reset() {
-      this.run++;
       this.downloads = [];
-      this.played = [];
       this.active = null;
-      this.documents = Object.fromEntries(DOCUMENTS.map(({id})=>[id,'ready']));
-      this.savedBackup = null;
+      this.fileStates = new Map();
       this.demoStatus = 'idle';
       this.demoReceived = false;
     }
     download(id) {
       if(GAMES.some(game=>game.id===id)&&!this.downloads.includes(id))this.downloads.push(id);
     }
-    launch(id) {
+    launch(id,documents) {
       if(!this.downloads.includes(id))return false;
       this.active=id;
       this.run++;
-      if(this.played.includes(id))return true;
-      this.played.push(id);
-      if(id==='blocks')this.documents.plan='locked';
-      if(id==='maze')this.documents.notes='missing';
+      // Only presentation flags on the notebook's in-memory document records.
+      if(id==='blocks'||id==='maze')for(const file of documents) {
+        if(this.fileStates.get(file.id)!=='missing')this.fileStates.set(file.id,id==='blocks'?'locked':'missing');
+      }
       return true;
-    }
-    backup() {
-      if(Object.values(this.documents).every(state=>state==='ready'))this.savedBackup={...this.documents};
-    }
-    restore() {
-      if(this.savedBackup)this.documents={...this.savedBackup};
     }
   }
 
@@ -68,7 +51,7 @@
 
   Object.assign(globalThis.InternetLab,{
     ArcadeLesson, arcadeResponse, arcadeHTML, ARCADE_HOST:HOST, ARCADE_SERVER:SERVER,
-    ARCADE_GAMES:GAMES, ARCADE_DOCUMENTS:DOCUMENTS, ARCADE_PAGE:PAGE,
+    ARCADE_GAMES:GAMES, ARCADE_PAGE:PAGE,
     ARCADE_CERTIFICATE:CERTIFICATE, ARCADE_DEMO_ACCOUNT:DEMO_ACCOUNT
   });
 })();

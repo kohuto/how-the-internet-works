@@ -88,3 +88,6 @@
 @media(max-width:440px){.drive-share-fields{padding:12px}.drive-share form>footer{padding:10px}.drive-share-remove{flex-basis:100%;text-align:left}}
 .phone-window .drive-share-remove{flex-basis:100%;text-align:left}
 .drive-share-fields>.drive-share-error{padding:9px;border:1px solid #f0dbd4;border-radius:7px;background:#fdf2ee;color:#a16e60}
+
+.drive-file-locked .drive-file-icon {background:#fcece6;color:#894235}
+.drive-file-locked .drive-file-open small {color:#894235}

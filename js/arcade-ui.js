@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const lab=globalThis.InternetLab;
-  const {esc,ARCADE_GAMES,ARCADE_HOST,ARCADE_DOCUMENTS,ARCADE_DEMO_ACCOUNT}=lab;
+  const {esc,ARCADE_GAMES,ARCADE_HOST,ARCADE_DEMO_ACCOUNT}=lab;
   const button=(action,label,disabled=false)=>
     `<button type="button" class="secondary-button" data-arcade-action="${action}" ${disabled?'disabled':''}>${label}</button>`;
   const tiles=rows=>rows.flat().map(tile=>`<i class="${tile}" aria-hidden="true"></i>`).join('');
@@ -38,32 +38,6 @@
       <div class="arcade-catalog">${cards}</div>
       ${lesson.downloads.length?`<footer>${button('files','Otevřít stažené hry')}</footer>`:''}
     </div>`;
-  }
-
-  function arcadeFiles(lesson,busy) {
-    const downloads=ARCADE_GAMES.filter(game=>lesson.downloads.includes(game.id)).map(game=>`<li>
-      <span><strong>${game.title}</strong><small>${game.file}</small></span>
-      <button type="button" class="secondary-button" data-arcade-launch="${game.id}" ${busy?'disabled':''}>Spustit ${game.title}</button>
-    </li>`).join('');
-    const documents=ARCADE_DOCUMENTS.filter(doc=>lesson.documents[doc.id]!=='missing').map(doc=>{
-      if(lesson.documents[doc.id]==='locked')return `<li class="arcade-locked"><strong>${doc.title}</strong><span>🔒 Zašifrováno</span></li>`;
-      return `<li><details data-detail-key="arcade-${doc.id}"><summary>${doc.title}</summary><p>${doc.text}</p></details></li>`;
-    }).join('');
-    const lost=Object.values(lesson.documents).includes('missing');
-    const locked=Object.values(lesson.documents).includes('locked');
-    return `<section class="arcade-files" aria-label="Soubory výukového pokusu">
-      <h3>Stažené hry</h3>
-      ${downloads?`<ul class="arcade-file-list">${downloads}</ul>`:'<p>Stažené hry se objeví po doručení z Arkádového archivu.</p>'}
-      <h3>Dokumenty pokusu</h3>
-      ${locked?'<p class="arcade-alert" role="status">Jeden dokument je zašifrovaný. Útočník požaduje výkupné.</p>':''}
-      ${lost?'<p class="arcade-alert" role="status">Jeden ukázkový dokument zmizel.</p>':''}
-      <ul class="arcade-file-list">${documents}</ul>
-      <div class="arcade-buttons">
-        ${lesson.savedBackup?button('restore','Obnovit ze zálohy',busy||!lost&&!locked):button('backup','Vytvořit zálohu',busy||lost||locked)}
-        ${lesson.downloads.length?button('reset','Začít pokus znovu',busy):''}
-      </div>
-      ${lesson.savedBackup&&!lost&&!locked?'<p class="arcade-muted" role="status">Záloha je připravená. Všechny dokumenty jsou dostupné.</p>':''}
-    </section>`;
   }
 
   function arcadeApp(lesson,busy) {
@@ -179,5 +153,5 @@
     }
   }
 
-  Object.assign(lab,{arcadePage,arcadeFiles,arcadeApp,arcadeServer,ArcadeControls});
+  Object.assign(lab,{arcadePage,arcadeApp,arcadeServer,ArcadeControls});
 })();

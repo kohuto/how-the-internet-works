@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Dopad her v běžných Souborech notebooku · 13. prosince 2026
+
+Stažené hry a místní dokumenty mají jeden společný seznam. Ukázka mění dostupnost dokumentů v simulaci, včetně těch, které vznikly ručně. Uzamčené dokumenty zůstávají v seznamu bez možnosti otevření. Odstraněné dokumenty se nezobrazí. Výběr pro nahrání na Cloud nabízí pouze dostupné dokumenty. Výchozí stav se obnoví po novém načtení celé aplikace. Prostředky používají `v=249`.
+
+V prohlížeči ověřen společný seznam, uzamčení ručně vytvořeného dokumentu, zablokované nahrání a zmizení dokumentů při vypojeném kabelu. Po novém načtení byly tři výchozí dokumenty znovu dostupné. Konzole bez chyb a varování. Prošlo všech **577 testů**.
+
 ## Vzhled her v Arkádovém archivu · 13. prosince 2026
 
 Orbitální bloky mají vyšší tmavou mřížku, barevné dílky a náhled dalšího dílku. Majáky v mlze používají vlastní neonové bludiště se sbíratelnými tečkami. Had má jednobarevný zelený displej s hranatým tělem. Nové motivy jsou také v náhledech katalogu.

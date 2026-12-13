@@ -428,6 +428,9 @@
       const feature={mail:'mail',print:'printer',message:'instagram',whatsapp:'whatsapp',cloud:'cloud',files:'cloud',chatbot:'chatbot',vpn:'vpn',attack:'hacker',mitm:'mitm'}[app];
       return (app!=='files'||!!this.cloud?.user(device))&&this.nodeAvailable(device)&&(!feature||this.featureEnabled(feature))&&(app!=='vpn'||!!this.vpn.clients[device])&&(app!=='mail'||this.nodeAvailable(globalThis.InternetLab.mailServerFor(device)));
     }
+    localFileState(device,id) {
+      return device==='laptop'?(this.arcade?.fileStates.get(id)||'ready'):'ready';
+    }
     nodeAvailable(id) {return !!this.nodes[id]&&(!this.settings||this.settings.nodeEnabled(this.nodes[id]));}
     linkAvailable(link) {return !!link&&this.nodeAvailable(link.a)&&this.nodeAvailable(link.b);}
     visibleNodes() {return Object.values(this.nodes).filter(n=>this.nodeAvailable(n.id));}

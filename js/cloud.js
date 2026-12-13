@@ -11,6 +11,8 @@
       this.local=Object.fromEntries(Object.keys(CLOUD_USERS).map(id=>[id,[]]));this.clients={};
       for(const device of Object.keys(CLOUD_USERS))this.clients[device]={state:'idle',message:'',catalog:[],listed:false,sentBytes:0,receivedBytes:0,totalBytes:0,server:'cloud',downloadSerial:0,lastDownload:null,resultSerial:0,preview:null,pendingUploads:new Map()};
       this.saveLocal('laptop',{name:'Poznámky k projektu.txt',content:'Jak funguje internet\n\nData putují přes domácí síť, routery poskytovatele a datové centrum. Cloudový soubor je uložený na vzdáleném serveru.\nSdílení určuje, kdo si jej smí stáhnout nebo změnit.'});
+      this.saveLocal('laptop',{name:'Plán výletu.txt',content:'V sobotu se sejdeme v devět u nádraží. Na cestu si vezmeme mapu.'});
+      this.saveLocal('laptop',{name:'Seznam pomůcek.txt',content:'Papír, fixy, pravítko a tři kabely.'});
       this.saveLocal('cabin',{name:'Deník z chaty.txt',content:'Dnes posílám soubor přes satelit. Data pokračují přes pozemní stanici do cloudového centra.'});
       this.saveLocal('friend',{name:'Nápady na výlet.txt',content:'Můžeme vyrazit k rybníku nebo na rozhlednu.\nDomluvíme se podle počasí.'});
     }
