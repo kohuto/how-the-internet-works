@@ -158,7 +158,7 @@
         if(payload.authOp)this.auth.begin(this.clientId());
         if(payload.privacyOp){this.privacy.begin(this.action.payload);this.lastAction.payload={...this.action.payload};}
         const secure=!!webAddress(payload.address||'youtube.test')?.secure;
-        Object.assign(this.browser(),{state:'loading',error:'',address:payload.address||'youtube.test',secure,tlsPhase:this.net.featureEnabled('dns')?'dns':secure&&this.net.featureEnabled('tls')?'handshake':'request',certificateVerified:false});
+        Object.assign(this.browser(),{state:'loading',error:'',errorCode:null,address:payload.address||'youtube.test',secure,tlsPhase:this.net.featureEnabled('dns')?'dns':secure&&this.net.featureEnabled('tls')?'handshake':'request',certificateVerified:false});
         this.next([{kind:'prepare',title:`${this.clientName()} připravuje otevření webu`,description:this.net.featureEnabled('dns')?'Nejprve potřebuje IP adresu serveru.':secure?(this.net.featureEnabled('tls')?'Naváže zabezpečené spojení a požádá server o stránku.':'Použije připravené zabezpečené spojení a požádá server o stránku.'):'Požádá server o stránku.',node:this.clientId()}]);
       } else if(type==='print') {
         this.net.printer.state='sending';
@@ -375,7 +375,7 @@
     webCertificate(target=this.webTarget()) {return this.ads.certificate(target)||(target==='phish-web'?this.net.phishing.certificate:this.net.server.certificate);}
     verifyWebCertificate(cert,packet=null) {
       if(cert.name!==this.webHost()||!cert.valid||!cert.trusted) {
-        this.failure(`HTTPS nelze navázat: certifikát serveru není platný, důvěryhodný nebo nepatří doméně ${this.webHost()}. Požadavek s formulářem nebyl odeslán.`,packet,this.clientId());return false;
+        this.failure(`HTTPS nelze navázat: certifikát serveru není platný, důvěryhodný nebo nepatří doméně ${this.webHost()}. Požadavek s formulářem nebyl odeslán.`,packet,this.clientId(),'tls');return false;
       }
       this.browser().certificateVerified=true;return true;
     }
@@ -466,7 +466,7 @@
           b.tlsPhase='response';
           this.next([this.originate(this.replyPacket('https-response',p,{record:this.tls.seal('response',this.webReply,client)}))]);
         } else if(e.kind==='web-decrypt-response')this.showWeb(this.tls.open(p.payload.record,client,'response'),true);
-      } catch(error){return this.failure(error.message,p,e.node);}
+      } catch(error){return this.failure(error.message,p,e.node,'tls');}
       return this.current;
     }
     packetGap(from,to) {
@@ -502,8 +502,15 @@
     }
     originate(packet,node) {if(!node&&this.vpn.needsWrap(packet))return this.vpn.event(packet);node??=packet.source;return {kind:'origin',packet,node,title:`${this.net.nodes[node].name} odesílá: ${packet.label}`,description:`IP ${packet.src} → ${packet.dst}`};}
     hop(from,link,packet,frame,copy=false) {return {kind:'hop',from,to:this.net.peer(link,from),link:link.id,packet,copy,frame:{...frame,medium:link.medium},title:`${packet.label} ${link.medium==='wifi'?'putuje přes Wi-Fi':link.medium==='satellite'?'putuje přes satelitní rádio':link.medium==='cellular'?'putuje přes mobilní rádio':'putuje po spoji'}`,description:`${this.net.nodes[from].name} → ${this.net.nodes[this.net.peer(link,from)].name}`};}
-    failure(reason,packet,node) {
-      if(packet) {packet.state='lost';packet.location=node||packet.location;packet.visual={kind:'failure',node:packet.location};}
+    browserErrorCode(packet) {
+      if(!this.net.accessReady(this.clientId()))return 'offline';
+      if(this.browser().tlsPhase==='dns'||packet&&this.vpn.logical(packet)?.kind.startsWith('dns-'))return 'dns';
+      return 'timeout';
+    }
+    failure(reason,packet,node,webErrorCode=null) {
+      const errorCode=this.action?.type==='web'?(webErrorCode||this.browserErrorCode(packet)):null;
+      // Certificate validation rejects a delivered handshake; it is not a lost network packet.
+      if(packet&&errorCode!=='tls') {packet.state='lost';packet.location=node||packet.location;packet.visual={kind:'failure',node:packet.location};}
       if(this.replicaActive&&(packet?.kind==='cloud-replica'||this.replicaResult)) {
         for(const p of this.packets.values())if(p.kind==='cloud-replica'&&(p.state==='waiting'||p.state==='transit'))p.state='stopped';
         if(this.current)this.current.stepBoundary=true;
@@ -516,7 +523,7 @@
       if(this.mail.accepts(this.action.type)&&this.mail.failure(reason))return this.current;
       if(this.phishing.accepts(this.action.type))this.phishing.failure(reason);
       if(this.action.type==='replicate')Object.assign(this.net.cloud.replica,{state:'error',message:`${reason} Předchozí úplná kopie zůstala zachovaná.`});
-      if(this.action.type==='web') {this.browser().state='error';this.browser().error=reason;this.browser().tlsPhase='error';if(this.action.payload.privacyOp)this.privacy.failure(this.clientId());if(this.action.payload.authOp)this.auth.failure(this.clientId());this.ads.failure();}
+      if(this.action.type==='web') {this.browser().state='error';this.browser().error=reason;this.browser().errorCode=errorCode;this.browser().tlsPhase='error';if(this.action.payload.privacyOp)this.privacy.failure(this.clientId());if(this.action.payload.authOp)this.auth.failure(this.clientId());this.ads.failure();}
       if(this.action.type==='whatsapp'){const result=this.whatsapp.failure(reason);if(result)return result;}
       if(this.action.type==='print')this.net.printer.state='error';
       if(this.action.type==='cloud')Object.assign(this.net.cloud.clients[this.clientId()],{state:'error',message:`${reason} Pokud už server požadavek převzal, změna na něm zůstala. Obnov seznam nebo opakuj akci.`});
@@ -813,7 +820,7 @@
           this.browser().tlsPhase='certificate';
           this.next([{kind:'tls-verify',node:p.destination,packet:p,title:'Prohlížeč ověřuje certifikát serveru',description:'Ověří název domény, platnost a důvěryhodnost certifikátu.'}]);
         } else if(p.kind==='tls-finished') {
-          try{this.tls.open(p.payload.record,p.destination,'finished');}catch(error){return this.failure(error.message,p,p.destination);}
+          try{this.tls.open(p.payload.record,p.destination,'finished');}catch(error){return this.failure(error.message,p,p.destination,'tls');}
           this.tls.ready=true;this.browser().tlsPhase='established';
           this.next([{kind:'web-encrypt-request',node:p.source,title:'Prohlížeč šifruje HTTP požadavek',description:'TLS je ověřené. Nyní lze bezpečně odeslat aplikační data.'}]);
           e.title='Zabezpečené spojení TLS je navázané';e.description='Prohlížeč i server mohou chránit obsah. Routery nepotřebují znát šifrovací klíče.';

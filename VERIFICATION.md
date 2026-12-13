@@ -1,5 +1,14 @@
 # Záznam ověření
 
+## Chyby prohlížeče a zmizení ztraceného paketu · 13. prosince 2026
+
+Webové selhání rozlišuje odpojeného klienta, vypršení časového limitu, neúspěšné zjištění adresy DNS a neověřené zabezpečené spojení. Prohlížeč zobrazuje srozumitelnou odpovídající hlášku bez názvu konkrétního vypnutého zařízení nebo pravidla firewallu; původní příčina zůstává v modelu. Ztracený paket na 600 ms zčervená, potom se jeho značka odstraní. Po dalších 700 ms se zpřístupní chyba a může proběhnout běžný automatický návrat monitoru. Odmítnutí již doručeného certifikátu nebo chráněného záznamu nezobrazuje falešnou ztrátu paketu. Časování je prezentační, nemění modelový čas, frontu ani historii a nesimuluje retransmise. Detail paketu a nastavení časovač pozastaví; nový pokus, krok zpět, zrušení nebo výměna modelu starý časovač zneplatní. Dříve doručený dokument při neúspěšném obnovení zůstává zachovaný. README aktualizováno, prostředky `v=244`.
+
+Prošlo všech **571 testů**, včetně **8 nových testů** příčin, časování, inspekce, obnovy pokusu, vrácení/obnovení historie a zachování dokumentu. Ověřen DNS uvnitř VPN i vynechání již uloženého DNS překladu. Syntaxe všech 88 JS souborů a kontrola diffu v pořádku; všech 47 odkazů na prostředky používá novou verzi.
+
+V samostatné kartě prohlížeče vyvolána ztráta HTTP paketu vypnutím domácí křižovatky během přenosu. Nejprve viditelná červená značka, poté žádný ztracený paket a stále skrytý monitor; až následně se otevřel prohlížeč s časovým limitem. Samostatně ověřena odpojená přípojka notebooku, vypnutý DNS server, prošlý certifikát a blokování HTTP firewallem. Všechny čtyři hlášky odpovídaly příčině, kontrola certifikátu nevytvořila ztracený paket. Konzole bez chyb a varování, testovací karta zavřena a původní uživatelská karta nezměněna.
+
+
 ## Odstranění stavových hlášek nad monitorem · 13. prosince 2026
 
 Odstraněn společný oznamovací pruh vkládaný mezi tlačítko Zpět k mapě a rám monitoru. Zmizely všechny jeho varianty pro chybu, čekání a výsledek tisku. Odstraněn také nepoužívaný stav `transferOutcome`, jeho nastavování a mazání i styly pruhu pro běžné a mobilní zobrazení. Informace zůstávají přímo v příslušných aplikacích. README aktualizováno, prostředky `v=243`.

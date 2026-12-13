@@ -175,3 +175,8 @@
 .cancel-transfer:hover:not(:disabled){background:#faeee8;color:#963f33}
 @media(max-width:700px){.transport{order:3;z-index:5;padding:0 12px 12px;gap:8px}.transport-actions{gap:6px}.transport-buttons,.transport-playback{gap:5px}}
 @media(max-width:640px){.transport-actions{padding:6px;min-height:58px;border-radius:16px;gap:5px}.transport-label{display:none}.transport-button,.transport-primary{width:44px;min-width:44px;min-height:44px;padding:0}.transport-button svg{width:20px;height:20px}.transport-buttons,.transport-playback{gap:4px}.playback-speed{min-height:44px;padding:0 2px 0 5px;gap:3px}.playback-speed select{min-height:44px;font-size:12px;max-width:48px}.playback-speed svg{width:16px;height:16px}.transport-divider{margin:0 1px;height:23px}}
+
+/* A lost packet briefly uses the same clear red treatment across all transports. */
+.packet.lost>rect,.packet.vpn.lost .vpn-shell,.packet.vpn.lost .vpn-inner,.packet.lost .packet-label rect{fill:#fbe2df;stroke:#b94336}
+.packet.lost>text,.packet.lost .packet-label text{fill:#a52f25}
+.packet.vpn.lost .vpn-lock{stroke:#a52f25}

@@ -37,6 +37,7 @@
     if(browserNavigation.reset(device))ui[addressKey(device)]='';
   }
   const ui=createUI();
+  const failureFeedback=new globalThis.InternetLab.TransferFailureFeedback({onChange:()=>render()});
   let browserNavigation=ui.browserNavigation=new globalThis.InternetLab.BrowserNavigation(net);
   for(const device of Object.keys(browserNavigation.devices))ui[addressKey(device)]='';
   const map=new NetworkMap($('#network-map'),net,select);
@@ -411,10 +412,11 @@
   }
   function render(animate=false) {
     transferHistory.sync();transferHistory.settle();
+    failureFeedback.observe(sim,{blocked:ui.packetOpen||$('#settings-dialog').open});ui.webFailureWait=failureFeedback.browserWait;
     const networkDetails=$('#connection-panel .network-details');
     if(networkDetails&&ui.networkPanel===ui.monitorDevice)networkDraft().details=networkDetails.open;
     sim.onAsyncReady=()=>render();
-    journey.observe(sim,{blocked:ui.packetOpen||$('#settings-dialog').open,sourceOn:!journey.current||net.nodes[journey.current.device]?.on});
+    journey.observe(sim,{blocked:ui.packetOpen||$('#settings-dialog').open||!!ui.webFailureWait,sourceOn:!journey.current||net.nodes[journey.current.device]?.on});
     for(const [device,draft] of Object.entries(ui.mailComposer))if(draft.sendingId&&net.phishing.clients[device].sent.some(m=>m.id===draft.sendingId))Object.assign(draft,{sendingId:null,subject:'',body:'',phishBody:null,phishSubject:null,composeOpen:false});
     const webStarted=browserNavigation.sync(sim);
     if(webStarted)ui[addressKey(webStarted)]=browserNavigation.active(webStarted).draft;
@@ -504,7 +506,7 @@
     $('#step').disabled=ui.packetOpen||sim.status!=='running'||sim.auth.working||sim.whatsapp?.working;
     $('#playback-speed').value=String(playbackRate);$('#cancel-transfer').disabled=sim.status!=='running';
     map.setSignalWavesPlaying((sim.status!=='running'||playing)&&!ui.packetOpen&&!$('#settings-dialog').open);
-    map.render(current,ui.selection,ui.selection.kind==='packet'?ui.selection.id:null,animate,ANIMATION_DELAY,sim.packets,sim.frame);
+    map.render(failureFeedback.mapEvent(current),ui.selection,ui.selection.kind==='packet'?ui.selection.id:null,animate,ANIMATION_DELAY,sim.packets,sim.frame);
     tutorial?.sync();transferHistory.presented();
   }
   function advance() {if(ui.packetOpen)return;map.finishAnimations();remaining=0;transferHistory.advance();if(sim.status!=='running')stop();render(true);resumeBackground();}
