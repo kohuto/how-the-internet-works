@@ -504,8 +504,10 @@
     $('.transport-buttons').hidden=sim.status!=='running';
     $('#toggle-explanation').hidden=sim.status!=='running';
     if(sim.status!=='running')setExplanationOpen(false);
-    $('#play').disabled=ui.packetOpen||sim.status!=='running';$('#play').innerHTML=playing?'Ⅱ <span>Pauza</span>':'▶ <span>Pokračovat</span>';$('#play').setAttribute('aria-label',playing?'Pozastavit přenos':'Pokračovat v přenosu');
-    $('#step').disabled=ui.packetOpen||sim.status!=='running'||sim.auth.working||sim.whatsapp?.working;$('#repeat').disabled=ui.packetOpen||!sim.lastAction;
+    $('.transport').hidden=sim.status!=='running';
+    $('#play').disabled=ui.packetOpen||sim.status!=='running';$('#play').classList.toggle('is-playing',playing);$('#play .play-label').textContent=playing?'Pauza':'Pokračovat';
+    const playbackLabel=playing?'Pozastavit přenos':'Pokračovat v přenosu';$('#play').setAttribute('aria-label',playbackLabel);$('#play').title=playbackLabel;
+    $('#step').disabled=ui.packetOpen||sim.status!=='running'||sim.auth.working||sim.whatsapp?.working;
     $('#playback-speed').value=String(playbackRate);$('#cancel-transfer').disabled=sim.status!=='running';
     map.setSignalWavesPlaying((sim.status!=='running'||playing)&&!ui.packetOpen&&!$('#settings-dialog').open);
     map.render(current,ui.selection,ui.selection.kind==='packet'?ui.selection.id:null,animate,ANIMATION_DELAY,sim.packets,sim.frame);
@@ -802,7 +804,7 @@
     $('#transmission-explanation').hidden=!show;
     $('.transport').classList.toggle('explanation-hidden',!show);
     button.setAttribute('aria-expanded',String(show));
-    button.setAttribute('aria-label',show?'Skrýt vysvětlení':'Zobrazit vysvětlení');
+    button.setAttribute('aria-label',show?'Skrýt vysvětlení':'Zobrazit vysvětlení');button.title=button.getAttribute('aria-label');
   }
   $('#toggle-explanation').addEventListener('click',e=>setExplanationOpen(e.currentTarget.getAttribute('aria-expanded')!=='true'));
   $('#step').addEventListener('click',()=>{stop();advance();});
@@ -837,11 +839,6 @@
     ui.transferOutcome=null;
     if(ui.mailComposer[context.device])ui.mailComposer[context.device].sendingId=null;
     syncReader();render();if(ui.monitorOpen){animateMonitor(from,false);$('#monitor-content').focus({preventScroll:true});}
-  });
-  $('#repeat').addEventListener('click',()=> {
-    stop();if(sim.status==='running')sim.status='stopped';if(!sim.repeat()){render();return;}
-    if(ui.selection.kind==='packet')ui.selection={kind:'node',id:sim.clientId()};
-    beginTransfer(transferApp(sim.action.type));
   });
   let settingsWasPlaying=false;
   const settingsPanel=new globalThis.InternetLab.SettingsPanel({getSettings:()=>net.settings,onOpen:()=>{ui.networkPanel=null;settingsWasPlaying=playing;stop();render();},onApply:applySettings,onClose:()=>{if(settingsWasPlaying)resumePlayback();else render();},onTutorial:()=>{tutorial.start();settingsPanel.dialog.close();tutorial.sync();}});

@@ -1,5 +1,14 @@
 # Záznam ověření
 
+## Nová spodní lišta přenosu · 13. prosince 2026
+
+Odstraněno tlačítko Opakovat stejnou akci z HTML i jeho obsluha v aplikaci. Modelové opakování a opakování pokusu v průvodci zůstávají zachované. Ovládání sjednoceno do jednoho kompaktního panelu s konzistentními SVG ikonami, hlavním zeleným přehráváním, přilehlým krokováním, rychlostí a odděleným zrušením přenosu. Větší displeje používají ikony s krátkými popisky; do 640 px se popisky skryjí. Dotyková tlačítka mají 44 × 44 px, přístupné názvy, viditelné zaměření a title nápovědu. Pauza/pokračování přepíná ikonu i přístupný název bez změny šířky. Vysvětlení se otevře nad ovládáním, v klidu a po zrušení se lišta zcela skryje. Odstraněna původní překrývající se CSS pravidla lišty; ostatní pravidla stylů zachována. Průvodce rezervuje místo vedle karty, do 900 px nad ní. Prostředky aktualizovány na `v=235`.
+
+Prošlo všech **31 souvisejících testů** zrušení přenosu, návratu zařízení a průvodce; syntaxe app.js a kontrola diffu v pořádku. V samostatné kartě prohlížeče ověřeno automatické spuštění webu, pauza/pokračování se změnou ikony, změna rychlosti na 2×, krokování kliknutím i klávesnicí, přepínač vysvětlení a zrušení na velké i mobilní obrazovce. Po zrušení se zobrazí Načítání zrušeno a lišta zmizí. Tlačítko opakování v DOM není. Otevření vysvětlení zachovalo souřadnici panelu y=644 px i výšku 58 px.
+
+Vizuálně ověřeno při výchozím zobrazení, 1650 × 950 a 320 × 568 px. Na mobilu se celý panel vejde do šířky 282 px bez vodorovného přetékání. Skutečně projit průvodce až ke krokování a paketu; při šířkách 975, 800 a 320 px se panel s kartou nepřekrývá. Konzole bez chyb a varování. Testovací karta zavřena, změna viewportu vrácena a původní uživatelská karta nezměněna.
+
+
 ## Samostatný WhatsApp a koncové šifrování · 12. prosince 2026
 
 Přidána samostatná aplikace WhatsApp s vlastní historií a serverem `203.0.113.45`; Instagram a jeho stav zůstávají oddělené. WhatsApp v Základních volbách zapne i Matějovu domácnost. Volba Koncové šifrování zpráv v Rozšiřujících zapíná WhatsApp, při vypnutí ho zachová pro srovnání. Oba účastníci mohou posílat text, obrázek a video z notebooků i telefonu. Historie vlastního účtu je společná pro jeho zařízení; synchronizace není samostatně animovaná. Server potvrzuje přijetí a následně doručení zařízení; otevření chatu nevytváří potvrzení přečtení.
