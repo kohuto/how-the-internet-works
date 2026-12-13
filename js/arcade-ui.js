@@ -73,6 +73,7 @@
     const site={files:{'index.html':{name:'index.html',content:ARCADE_PAGE}}};
     return lab.serverStorage(site,ARCADE_HOST,{
       source:arcadeHTML(ARCADE_PAGE),
+      showHeading:false,
       help:'Arkádový archiv je další samostatný web na stejném hostingu.'
     })+`<section class="arcade-server-record" aria-label="Záznam ze hry">
       <div class="section-label">ZÁZNAM ZE HRY</div>
