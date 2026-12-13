@@ -506,7 +506,7 @@
     $('.transport-buttons').hidden=!showTransport;$('.transport').hidden=!showTransport;
     $('#step-back').disabled=ui.packetOpen||!transferHistory.canBack;
     $('#play').disabled=ui.packetOpen||sim.status!=='running';$('#play').classList.toggle('is-playing',playing);
-    const playbackLabel=playing?'Pozastavit přenos':'Pokračovat v přenosu';$('#play').setAttribute('aria-label',playbackLabel);$('#play').title=playbackLabel;
+    const playbackLabel=playing?'Pozastavit přenos':'Pokračovat v přenosu';$('#play').setAttribute('aria-label',playbackLabel);$('#play').title=`${playbackLabel} (mezerník)`;
     $('#step').disabled=ui.packetOpen||sim.status!=='running'||sim.auth.working||sim.whatsapp?.working;
     $('#playback-speed').value=String(playbackRate);$('#cancel-transfer').disabled=sim.status!=='running';
     map.setSignalWavesPlaying((sim.status!=='running'||playing)&&!ui.packetOpen&&!$('#settings-dialog').open);
@@ -860,6 +860,13 @@
   });
   document.addEventListener('keydown',e=> {
     if(settingsPanel.dialog.open)return;
+    if(e.key===' '&&!e.defaultPrevented&&!e.isComposing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey) {
+      const control=e.target.closest?.('button,input,textarea,select,a[href],summary,video,audio,[role="button"],[role="tab"],[role="textbox"],[contenteditable]');
+      // Preserve typing and native keyboard actions; only the playback button shares this shortcut.
+      if(!$('#play').disabled&&!tutorial.modal.open&&!e.target.isContentEditable&&(!control||control.id==='play')) {
+        e.preventDefault();if(!e.repeat)$('#play').click();return;
+      }
+    }
     const picker=$('.drive-picker');
     if(ui.monitorOpen&&picker){
       if(e.key==='Escape'){e.preventDefault();if(picker.classList.contains('drive-share'))closeCloudShare();else closeCloudPicker();return;}

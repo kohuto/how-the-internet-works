@@ -1,5 +1,12 @@
 # Záznam ověření
 
+## Ovládání přenosu mezerníkem · 13. prosince 2026
+
+Mezerník pozastaví nebo znovu spustí přenos pomocí stejného ovládání jako tlačítko přehrávání. Obsluha potlačí výchozí posouvání stránky i dvojí aktivaci při zaměřeném tlačítku přehrávání a ignoruje opakované keydown při podržení. Zachová psaní, IME, kombinace s modifikátory a běžné ovládání formulářů, ostatních tlačítek, odkazů, mapových prvků i médií. V nastavení, modálním průvodci, detailu paketu a mimo běžící přenos se zkratka neuplatní. Nápověda tlačítka uvádí mezerník a atribut `aria-keyshortcuts` zpřístupňuje zkratku asistivním technologiím. README aktualizováno, prostředky `v=240`.
+
+Prošlo všech **45 souvisejících testů** krokování, historie, návratu zařízení a zrušení přenosu. Syntaxe app.js a kontrola diffu v pořádku. V samostatné kartě prohlížeče ověřeno přepnutí pauzy/pokračování mezerníkem na tlačítku přehrávání bez dvojí aktivace i mimo něj při zaměření informačního okna zařízení. Stránka se neposunula. Mezerník v nastavení a detailu paketu přenos nespustil. Při jiném rozpracovaném a pozastaveném přenosu vložil do Matějova rozepsaného chatu skutečnou mezeru a stav pauzy zachoval. Konzole bez chyb a varování, testovací karta zavřena a původní uživatelská karta nezměněna.
+
+
 ## Krokování po zařízeních · 13. prosince 2026
 
 Příprava a běžné předávání na switchích, routerech a rádiových prostřednících se seskupují s následujícím přesunem paketu. Jeden klik tak při běžném předávání dojde na další zařízení, včetně prvního odeslání. DNS, TLS, šifrování/dešifrování, úplné přijetí zprávy službou, výslovné čekání, výpočet na serveru a chyby či zablokování firewallem zůstávají samostatné. Částečné přijetí rozdělené zprávy nepřidává prázdné zastávky. Satelitní let se animuje jako jeden celý úsek. Vnitřní události se dál provedou ve stejném pořadí a modelovém čase. Historie zaznamenává celý viditelný krok a stejně ho vrací i přehrává dopředu. README aktualizováno, prostředky `v=239`.
