@@ -11,9 +11,7 @@
 .transfer-preview .monitor-heading{display:none}.transfer-preview .monitor-frame{box-shadow:none}
 .transfer-card-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
 .transfer-card-copy strong{font-size:12px}.transfer-card-copy>span{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
-.transfer-outcome{flex-shrink:0;padding:10px 13px;margin:0 0 8px;border:1px solid #d7c29b;border-radius:10px;background:#fff4dc;color:#755b2e;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
-.transfer-outcome.success{border-color:#bdd9c6;background:#edf7ee;color:#3f6c50}
-@media(max-width:700px){.transfer-card{left:10px;bottom:10px;width:min(235px,calc(100% - 80px));padding:9px;display:grid;grid-template-columns:54px minmax(0,1fr);gap:7px;align-items:center}.transfer-thumbnail{height:54px}.transfer-card-copy{gap:3px}.transfer-card-copy strong{font-size:10px}.transfer-card-copy>span{font-size:10px}.transfer-outcome{font-size:11px;padding:8px 10px}}
+@media(max-width:700px){.transfer-card{left:10px;bottom:10px;width:min(235px,calc(100% - 80px));padding:9px;display:grid;grid-template-columns:54px minmax(0,1fr);gap:7px;align-items:center}.transfer-thumbnail{height:54px}.transfer-card-copy{gap:3px}.transfer-card-copy strong{font-size:10px}.transfer-card-copy>span{font-size:10px}}
 .monitor-heading{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex:0 0 33px;margin-bottom:8px;color:#f9fffa;text-shadow:0 1px 4px #19362b35}
 
 

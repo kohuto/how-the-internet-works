@@ -28,7 +28,6 @@
   function resetDeviceUI(device) {
     const tabs={laptop:'tab',friend:'friendTab',phone:'phoneTab',cabin:'cabinTab',cafe:'cafeTab',hacker:'hackerTab','cafe-attacker':'cafeAttackerTab'};
     if(!tabs[device])return;
-    if(ui.transferOutcome?.device===device)ui.transferOutcome=null;
     const initial=createUI();ui[tabs[device]]='desktop';
     for(const field of ['address','message','messageType']){const key=field==='address'?addressKey(device):messageKey(device,field);if(Object.hasOwn(initial,key))ui[key]=initial[key];}
     for(const field of ['mailComposer','authDraft','phishDraft','privacyOpen','cookieOpen','chatbot','whatsapp','cloud','files'])if(Object.hasOwn(initial[field],device))ui[field][device]=initial[field][device];
@@ -53,12 +52,11 @@
       syncReader();render();
       if(!ui.packetOpen&&!ui.deviceOpen&&!ui.linkOpen&&!$('#settings-dialog').open)$('#play').focus({preventScroll:true});
     },
-    onRestore:(context,result)=>{
+    onRestore:context=>{
       if(sim.run!==context.run||!net.nodes[context.device]?.on)return;
       const from=$('.transfer-thumbnail').getBoundingClientRect();
       ui.networkPanel=null;ui.monitorDevice=context.device;ui[tabKey(context.device)]=context.app;ui.selection={kind:'node',id:context.device};
       ui.monitorOpen=true;ui.deviceOpen=false;ui.linkOpen=false;ui.packetOpen=false;
-      ui.transferOutcome=['failed','waiting'].includes(result.status)||sim.action?.type==='print'?{device:context.device,status:result.status,text:net.displayText(result.current?.description||result.current?.title||'Přenos je dokončený.')} :null;
       syncReader();render();animateMonitor(from,false);resumeBackground();
     }
   });
@@ -80,7 +78,7 @@
     if(!journey.current&&sim.status!=='running'&&sim.action&&sim.action.type!=='message'&&sim.resumePending()){playAutomatically();render();}
   }
   function beginTransfer(app) {
-    journey.clear();ui.transferOutcome=null;ui.networkPanel=null;
+    journey.clear();ui.networkPanel=null;
     const device=sim.clientId();ui.monitorDevice=device;ui[tabKey(device)]=app;ui.selection={kind:'node',id:device};
     ui.monitorOpen=true;ui.deviceOpen=false;ui.linkOpen=false;ui.packetOpen=false;ui.packetResume=false;
     syncReader();remaining=0;render();
@@ -163,7 +161,7 @@
     if(app!=='cloud'&&ui.cloud[ui.monitorDevice])Object.assign(ui.cloud[ui.monitorDevice],{uploadOpen:false,shareId:null});
     if(!net.appAvailable(app,ui.monitorDevice))return;
     if(!['desktop','web','print','message','whatsapp','cloud','files','chatbot','network','vpn','mail','attack','mitm'].includes(app))return;
-    if(journey.current)journey.browse();ui.transferOutcome=null;
+    if(journey.current)journey.browse();
     if(app!=='mail')clearMailComposer();
     if(ui.monitorDevice==='cafe-attacker'){if(!['desktop','mitm'].includes(app))return;ui.cafeAttackerTab=app;}else if(ui.monitorDevice==='cafe'){if(!['desktop','web','network','vpn','mail'].includes(app))return;ui.cafeTab=app;}else if(ui.monitorDevice==='hacker'){if(!['desktop','mail','attack','network','vpn'].includes(app))return;ui.hackerTab=app;}else if(ui.monitorDevice==='cabin'){if(app==='print')return;ui.cabinTab=app;}else if(ui.monitorDevice==='friend'){if(!['desktop','web','message','whatsapp','cloud','files','chatbot','network','vpn','mail'].includes(app))return;ui.friendTab=app;}else if(ui.monitorDevice==='phone'){if(app==='print')return;ui.phoneTab=app;}else ui.tab=app;syncReader();render();
     const input=['cloud','files'].includes(app)?$('.drive-scroll'):app==='vpn'?$('#monitor-content [data-action="vpn-toggle"]'):$('#monitor-content [data-field]');
@@ -401,7 +399,7 @@
       if(devicesChanged){sim.deviceModeChanged();map.finishAnimations();}
       transferHistory.reset();render();return;
     }
-    journey.clear();stop();sim.auth.cancel();sim.whatsapp?.cancelCrypto();sim.onAsyncReady=null;settingsWasPlaying=false;ui.transferOutcome=null;
+    journey.clear();stop();sim.auth.cancel();sim.whatsapp?.cancelCrypto();sim.onAsyncReady=null;settingsWasPlaying=false;
     net=new Network(next);sim=new Simulation(net);
     for(const key of Object.keys(ui))delete ui[key];
     Object.assign(ui,createUI());
@@ -457,10 +455,6 @@
     $('#monitor-overlay').hidden=!ui.monitorOpen;
     $('#monitor-content').classList.toggle('phone-window',ui.monitorDevice==='phone');
     $('#monitor-content').innerHTML=ui.monitorOpen?computerView(net,sim,ui):'';
-    if(ui.monitorOpen&&ui.transferOutcome?.device===ui.monitorDevice){
-      const notice=document.createElement('div');notice.className=`transfer-outcome ${ui.transferOutcome.status}`;notice.setAttribute('role','status');notice.textContent=ui.transferOutcome.text;
-      $('#monitor-content .monitor-heading')?.after(notice);
-    }
     renderJourney();
     if($('#connection-panel .network-panel-scroll'))$('#connection-panel .network-panel-scroll').scrollTop=networkScroll;
     if(networkFocus)$(`[data-network-focus="${networkFocus}"]`)?.focus({preventScroll:true});
@@ -802,7 +796,7 @@
   $('#step-back').addEventListener('click',()=>{
     if(ui.packetOpen)return;stop();map.finishAnimations();remaining=0;
     if(!transferHistory.back()){render();return;}
-    journey.clear();ui.transferOutcome=null;ui.networkPanel=null;ui.monitorDevice=sim.clientId();ui[tabKey(ui.monitorDevice)]=transferApp(sim.action.type);
+    journey.clear();ui.networkPanel=null;ui.monitorDevice=sim.clientId();ui[tabKey(ui.monitorDevice)]=transferApp(sim.action.type);
     ui.monitorOpen=false;ui.deviceOpen=false;ui.linkOpen=false;ui.packetOpen=false;ui.packetResume=false;ui.selection={kind:'node',id:sim.clientId()};
     const info=lastTransferView?.run===sim.run?lastTransferView:{device:sim.clientId(),app:transferApp(sim.action.type),caption:globalThis.InternetLab.transferCaption(sim),snapshot:computerView(net,sim,ui),width:760,height:480};
     journey.begin(sim,info);journey.browse();syncReader();render();$('#step-back').focus({preventScroll:true});
@@ -836,7 +830,6 @@
     stop();sim.cancel();journey.clear();map.finishAnimations();remaining=0;ui.packetResume=false;settingsWasPlaying=false;
     ui.networkPanel=null;ui.monitorDevice=context.device;ui[tabKey(context.device)]=context.app;ui.selection={kind:'node',id:context.device};
     ui.monitorOpen=!!net.nodes[context.device]?.on;ui.deviceOpen=false;ui.linkOpen=false;ui.packetOpen=false;
-    ui.transferOutcome=null;
     if(ui.mailComposer[context.device])ui.mailComposer[context.device].sendingId=null;
     syncReader();render();if(ui.monitorOpen){animateMonitor(from,false);$('#monitor-content').focus({preventScroll:true});}
   });

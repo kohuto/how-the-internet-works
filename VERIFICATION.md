@@ -1,5 +1,12 @@
 # Záznam ověření
 
+## Odstranění stavových hlášek nad monitorem · 13. prosince 2026
+
+Odstraněn společný oznamovací pruh vkládaný mezi tlačítko Zpět k mapě a rám monitoru. Zmizely všechny jeho varianty pro chybu, čekání a výsledek tisku. Odstraněn také nepoužívaný stav `transferOutcome`, jeho nastavování a mazání i styly pruhu pro běžné a mobilní zobrazení. Informace zůstávají přímo v příslušných aplikacích. README aktualizováno, prostředky `v=243`.
+
+Prošlo všech **45 souvisejících testů** návratu zařízení, zrušení přenosu, navigace prohlížeče a webu. Syntaxe app.js a kontrola diffu v pořádku. V samostatné kartě prohlížeče vyvolán neúspěšný webový přenos vypnutím domácí křižovatky a poté proveden úspěšný místní tisk. V obou případech se monitor vrátil bez oznamovacího pruhu; jeho přímé děti tvoří pouze záhlaví, rám a stojan. Chybový stav webu i výsledek tisku zůstávají v aplikacích. V JS a CSS nezůstaly žádné odkazy na odstraněný pruh či jeho stav. Konzole bez chyb a varování, testovací karta zavřena a původní uživatelská karta nezměněna.
+
+
 ## Souběžná cloudová odpověď a záložní kopie · 13. prosince 2026
 
 Automatická kopie do centra B se připraví hned po uložení změny v hlavním centru, souběžně s odpovědí do klientského zařízení. Obě cesty používají společnou frontu a rezervace spojů, ale oddělené TCP přijímací proudy. Dokončení nebo výpadek jedné větve zachová frontu i přijaté části druhé větve. Rychlejší záloha nepředstírá přijetí odpovědi klientem; rychlejší odpověď dál hned odemkne Cloud, zatímco kopie pokračuje. Nová akce po přijetí odpovědi může zálohu odložit, předchozí úplná kopie zůstává zachovaná a synchronizace se znovu připraví. Zrušení ukončí obě větve. README aktualizováno, prostředky `v=242`.
