@@ -1,5 +1,11 @@
 # Záznam ověření
 
+## Vzhled her v Arkádovém archivu · 13. prosince 2026
+
+Orbitální bloky mají vyšší tmavou mřížku, barevné dílky a náhled dalšího dílku. Majáky v mlze používají vlastní neonové bludiště se sbíratelnými tečkami. Had má jednobarevný zelený displej s hranatým tělem. Nové motivy jsou také v náhledech katalogu.
+
+V prohlížeči ověřeny všechny tři hry po skutečném stažení. Fungovalo otáčení dílků, sbírání teček, růst hada a spuštění nového kola po prohře. Konzole bez chyb a varování. Prošlo všech 577 automatických testů. Prostředky používají `v=248`.
+
 ## Hra z neoficiálního webu · 13. prosince 2026
 
 Přidán Arkádový archiv na samostatné modelové doméně v hostingu. Tři vlastní minihry se zobrazí ve Stažených hrách až po doručení odpovědi. Spuštění prvních dvou změní stav připravených dokumentů, které lze obnovit z výukové zálohy. Had na orbitě ukazuje samostatný přenos pevného fiktivního záznamu k serveru. Ovládání klávesnicí zpracovává pouze šipky na herní ploše. Prostředky používají `v=247`.

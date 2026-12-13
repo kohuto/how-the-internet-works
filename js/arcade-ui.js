@@ -4,11 +4,32 @@
   const {esc,ARCADE_GAMES,ARCADE_HOST,ARCADE_DOCUMENTS,ARCADE_DEMO_ACCOUNT}=lab;
   const button=(action,label,disabled=false)=>
     `<button type="button" class="secondary-button" data-arcade-action="${action}" ${disabled?'disabled':''}>${label}</button>`;
+  const tiles=rows=>rows.flat().map(tile=>`<i class="${tile}" aria-hidden="true"></i>`).join('');
+  const coverTiles={
+    blocks:[
+      '      333',
+      '  111  3 ',
+      '   1     ',
+      '  16  2  ',
+      '444662255'
+    ].map(row=>Array.from(row,tone=>tone===' '?'':'tone-'+tone)),
+    maze:[
+      ['wall edge-down','wall edge-down','wall edge-down','wall edge-down','wall edge-down','wall edge-down','wall edge-down','wall edge-down','wall edge-down'],
+      ['','pilot facing-right','crumb','crumb','prize','crumb','crumb','guard',''],
+      ['wall edge-up','wall edge-up','wall edge-up','wall edge-up','wall edge-up','wall edge-up','wall edge-up','wall edge-up','wall edge-up']
+    ],
+    snake:[
+      ['', '', '', '', '', '', '', '', ''],
+      ['', 'tail', 'tail', 'tail', '', '', '', '', ''],
+      ['', 'tail', '', 'tail', 'tail', 'pilot facing-right', '', 'prize', ''],
+      ['', '', '', '', '', '', '', '', '']
+    ]
+  };
 
   function arcadePage(lesson,browser,busy) {
     const protocol=browser.loadedSecure?'https':'http';
     const cards=ARCADE_GAMES.map(game=>`<article class="arcade-card arcade-${game.id}">
-      <div class="arcade-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="arcade-art" aria-hidden="true"><div class="arcade-tiles" style="--arcade-cols:9">${tiles(coverTiles[game.id])}</div></div>
       <div class="arcade-card-content"><h4>${game.title}</h4><p>${game.description}</p>
       <button type="button" class="primary-button" data-browser-url="${protocol}://${ARCADE_HOST}/stahnout/${game.id}" ${busy?'disabled':''}>Stáhnout ${game.title}</button></div>
     </article>`).join('');
@@ -64,9 +85,13 @@
         </section>`:''}
       </section>
       <div class="arcade-play-area">
-        <div class="arcade-board" role="region" aria-label="Herní plocha pro ${game.title}" tabindex="0" data-arcade-board></div>
+        <div class="arcade-board arcade-tiles" role="region" aria-label="Herní plocha pro ${game.title}" tabindex="0" data-arcade-board></div>
         <div class="arcade-play-controls">
           <div class="arcade-score"><span data-arcade-score>Skóre 0</span><button type="button" class="secondary-button" data-arcade-control="start">Hrát</button></div>
+          ${game.id==='blocks'?`<div class="arcade-blocks-hud">
+            <div><span>Další dílek</span><div class="arcade-next arcade-tiles" aria-hidden="true" data-arcade-next></div></div>
+            <div><span>Řady</span><output data-arcade-lines>0</output></div>
+          </div>`:''}
           <p class="arcade-muted">${hint}</p>
           <div class="arcade-directions" aria-label="Ovládání hry">${[
             ['left','←','Vlevo'],['up','↑',game.id==='blocks'?'Otočit dílek':'Nahoru'],['down','↓','Dolů'],['right','→','Vpravo']
@@ -126,8 +151,10 @@
     }
     control(action) {
       if(action==='start') {
-        if(this.game.over)this.game=lab.arcadeGame(this.id);
-        this.playing=!this.playing;
+        if(this.game.over) {
+          this.game=lab.arcadeGame(this.id);
+          this.playing=true;
+        } else this.playing=!this.playing;
         this.schedule();
         if(this.playing)this.board.focus({preventScroll:true});
       } else if(this.playing&&!this.game.over) {
@@ -139,8 +166,15 @@
       const game=this.game,button=this.panel.querySelector('[data-arcade-control="start"]');
       this.board.style.setProperty('--arcade-cols',game.width);
       this.board.style.aspectRatio=`${game.width} / ${game.height}`;
-      this.board.innerHTML=game.board().flat().map(tile=>`<i class="${tile}" aria-hidden="true"></i>`).join('');
+      this.board.innerHTML=tiles(game.board());
       this.panel.querySelector('[data-arcade-score]').textContent=game.won?`Vyhráno · ${game.score}`:game.over?`Konec kola · ${game.score}`:`Skóre ${game.score}`;
+      if(this.id==='blocks') {
+        const {cells,tone}=game.nextPiece();
+        const preview=Array.from({length:3},()=>Array(4).fill(''));
+        for(const [x,y] of cells)preview[y][x]=tone;
+        this.panel.querySelector('[data-arcade-next]').innerHTML=tiles(preview);
+        this.panel.querySelector('[data-arcade-lines]').value=game.lines;
+      }
       button.textContent=game.over?'Hrát znovu':this.playing?'Pauza':game.score?'Pokračovat':'Hrát';
     }
   }

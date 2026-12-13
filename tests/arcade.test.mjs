@@ -84,13 +84,18 @@ test('The profile demonstration sends fixed fictional data and the server sees i
 
 test('Each original board responds to its own game controls',()=>{
   const blocks=arcadeGame('blocks'),initial=blocks.board();
+  const next=blocks.nextPiece();
   blocks.move('left');
   assert.notDeepEqual(initial,blocks.board());
   for(let tick=0;tick<blocks.height;tick++)blocks.tick();
   assert(blocks.score>=10);
+  assert.equal(blocks.piece.tone,next.tone);
+  assert.deepEqual(blocks.piece.cells,next.cells);
   const maze=arcadeGame('maze');
   maze.move('up');maze.move('up');
-  assert.equal(maze.score,100);
+  assert.equal(maze.score,110);
+  maze.move('down');maze.move('up');
+  assert.equal(maze.score,110);
   const snake=arcadeGame('snake');
   for(let tick=0;tick<4;tick++)snake.tick();
   assert.equal(snake.score,100);

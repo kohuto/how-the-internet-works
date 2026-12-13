@@ -5,8 +5,8 @@
   const SERVER = 'hosting-web-3';
   const GAMES = Object.freeze([
     {id:'blocks', title:'Orbitální bloky', file:'orbitalni-bloky.hra', description:'Otáčej dílky a skládej celé řady.'},
-    {id:'maze', title:'Majáky v mlze', file:'majaky-v-mlze.hra', description:'Rozsviť majáky a vyhni se hlídkám.'},
-    {id:'snake', title:'Had na orbitě', file:'had-na-orbite.hra', description:'Sbírej energii pro stále delšího hada.'}
+    {id:'maze', title:'Majáky v mlze', file:'majaky-v-mlze.hra', description:'Posbírej světla v bludišti a vyhni se hlídkám.'},
+    {id:'snake', title:'Had', file:'had.hra', description:'Sbírej potravu a vyhni se vlastnímu ocasu.'}
   ].map(Object.freeze));
   const DOCUMENTS = Object.freeze([
     {id:'plan', title:'Plán výletu.txt', text:'V sobotu se sejdeme v devět u nádraží. Na cestu si vezmeme mapu.'},

@@ -3,30 +3,36 @@
   'use strict';
   const empty = (width,height)=>Array.from({length:height},()=>Array(width).fill(''));
   const step = {left:[-1,0], right:[1,0], up:[0,-1], down:[0,1]};
+  const PIECES=[
+    [[0,0],[1,0],[2,0],[1,1],[1,2]],
+    [[0,0],[1,0],[1,1]],
+    [[0,0],[1,0],[2,0],[3,0]],
+    [[0,0],[0,1],[1,1],[2,1]],
+    [[0,0],[1,0],[1,1],[2,1]],
+    [[0,0],[1,0],[0,1],[1,1]]
+  ];
 
   class OrbitalBlocks {
     constructor() {
       this.width=9;
-      this.height=12;
+      this.height=16;
       this.delay=580;
       this.score=0;
+      this.lines=0;
       this.over=false;
       this.grid=empty(this.width,this.height);
       this.serial=0;
       this.spawn();
     }
     spawn() {
-      const pieces=[
-        [[0,0],[1,0],[2,0],[1,1],[1,2]],
-        [[0,0],[1,0],[1,1]],
-        [[0,0],[1,0],[2,0],[3,0]],
-        [[0,0],[0,1],[1,1],[2,1]],
-        [[0,0],[1,0],[1,1],[2,1]],
-        [[0,0],[1,0],[0,1],[1,1]]
-      ];
-      const index=this.serial++%pieces.length;
-      this.piece={cells:pieces[index],x:3,y:0,tone:'tone-'+(1+index%4)};
+      const piece=this.nextPiece();
+      this.serial++;
+      this.piece={...piece,x:3,y:0};
       this.over=!this.fits(this.piece.cells,this.piece.x,this.piece.y);
+    }
+    nextPiece() {
+      const index=this.serial%PIECES.length;
+      return {cells:PIECES[index],tone:'tone-'+(1+index)};
     }
     fits(cells,x,y) {
       return cells.every(([dx,dy])=>x+dx>=0&&x+dx<this.width&&y+dy<this.height&&!this.grid[y+dy][x+dx]);
@@ -38,6 +44,7 @@
       const rows=this.grid.filter(row=>row.some(cell=>!cell));
       const cleared=this.height-rows.length;
       this.score+=10+cleared*100;
+      this.lines+=cleared;
       this.grid=[...empty(this.width,cleared),...rows];
       this.spawn();
     }
@@ -73,6 +80,14 @@
     '#.....#.....#',
     '#############'
   ];
+  const mazeWalls=MAZE.map((row,y)=>Array.from(row,(cell,x)=>{
+    if(cell!=='#')return '';
+    const edges=Object.entries(step)
+      .filter(([, [dx,dy]])=>MAZE[y+dy]?.[x+dx]&&MAZE[y+dy][x+dx]!=='#')
+      .map(([edge])=>'edge-'+edge);
+    return ['wall',...edges].join(' ');
+  }));
+  const PATROL=[2,3,4,5,6,7,8,9,10,9,8,7,6,5,4,3];
   class FogBeacons {
     constructor() {
       this.width=MAZE[0].length;
@@ -83,14 +98,15 @@
       this.won=false;
       this.x=6;
       this.y=5;
+      this.direction='right';
       this.guardStep=0;
-      this.beacons=new Set();
+      this.lights=new Map();
       MAZE.forEach((row,y)=>Array.from(row).forEach((cell,x)=>{
-        if(cell==='+')this.beacons.add(`${x},${y}`);
+        if(cell==='.'||cell==='+')this.lights.set(`${x},${y}`,cell==='+'?'prize':'crumb');
       }));
     }
     guard() {
-      return [2+([0,1,2,3,4,5,6,7,8,7,6,5,4,3,2,1][this.guardStep%16]),5];
+      return [PATROL[this.guardStep%PATROL.length],5];
     }
     tick() {
       this.guardStep++;
@@ -102,21 +118,27 @@
     }
     move(action) {
       const [dx,dy]=step[action],x=this.x+dx,y=this.y+dy;
-      if(MAZE[y]?.[x]==='#')return;
-      this.x=x;this.y=y;
+      const cell=MAZE[y]?.[x];
+      if(!cell||cell==='#')return;
+      this.x=x;this.y=y;this.direction=action;
       this.checkGuard();
-      if(this.beacons.delete(`${x},${y}`))this.score+=100;
-      if(!this.beacons.size){this.won=true;this.over=true;}
+      if(this.over)return;
+      const key=`${x},${y}`,light=this.lights.get(key);
+      if(light) {
+        this.lights.delete(key);
+        this.score+=light==='prize'?100:10;
+      }
+      if(!this.lights.size){this.won=true;this.over=true;}
     }
     board() {
-      const result=MAZE.map(row=>Array.from(row,cell=>cell==='#'?'wall':''));
-      for(const key of this.beacons) {
+      const result=mazeWalls.map(row=>row.slice());
+      for(const [key,light] of this.lights) {
         const [x,y]=key.split(',').map(Number);
-        result[y][x]='prize';
+        result[y][x]=light;
       }
       const [x,y]=this.guard();
       result[y][x]='guard';
-      result[this.y][this.x]='pilot';
+      result[this.y][this.x]='pilot facing-'+this.direction;
       return result;
     }
   }
@@ -160,7 +182,7 @@
       const result=empty(this.width,this.height);
       const [x,y]=this.power;
       result[y][x]='prize';
-      this.parts.forEach(([col,row],index)=>{result[row][col]=index?'tail':'pilot';});
+      this.parts.forEach(([col,row],index)=>{result[row][col]=index?'tail':'pilot facing-'+this.direction;});
       return result;
     }
   }

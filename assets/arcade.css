@@ -20,22 +20,27 @@
 .arcade-card p {margin:3px 0 7px;color:#d4ccea;font-size:.86rem}
 .arcade-card button {margin-top:auto;background:#ede7fe;color:#25203c;border-color:#ede7fe;width:100%;text-align:left}
 .arcade-site footer {margin-top:16px}
-.arcade-art {position:relative;min-height:62px;overflow:hidden;background:#292647}
-.arcade-art i {position:absolute;display:block}
-.arcade-blocks .arcade-art i {width:23px;height:23px;border:2px solid #aebafa;border-radius:5px;background:#5464ad;transform:rotate(-18deg)}
-.arcade-blocks .arcade-art i:nth-child(1) {top:18%;left:28%}
-.arcade-blocks .arcade-art i:nth-child(2) {top:45%;left:34%}
-.arcade-blocks .arcade-art i:nth-child(3) {top:37%;left:49%;background:#a4568a;border-color:#f6a4d5}
-.arcade-blocks .arcade-art i:nth-child(4) {top:13%;left:60%;background:#42847b;border-color:#a1e8d0}
-.arcade-maze .arcade-art {background:#27283e;background-image:repeating-linear-gradient(90deg,transparent 0 18px,#353654 18px 20px)}
-.arcade-maze .arcade-art i {height:42px;width:42px;top:21%;left:19%;border:5px solid #8582b4;border-right-color:transparent;border-radius:10px}
-.arcade-maze .arcade-art i:nth-child(2) {left:42%;transform:rotate(180deg)}
-.arcade-maze .arcade-art i:nth-child(3) {width:12px;height:12px;border:0;border-radius:3px;top:43%;left:73%;transform:rotate(45deg);background:#ffd485;box-shadow:0 0 15px #ffd485}
-.arcade-snake .arcade-art {background:#172d32}
-.arcade-snake .arcade-art i {width:28px;height:28px;background:#78cbb2;border-radius:8px;top:47%;left:27%}
-.arcade-snake .arcade-art i:nth-child(2) {top:39%;left:41%;background:#9be7ca}
-.arcade-snake .arcade-art i:nth-child(3) {top:17%;left:52%;background:#ccf6d9}
-.arcade-snake .arcade-art i:nth-child(4) {top:42%;left:75%;width:11px;height:11px;background:#f9d078;transform:rotate(45deg)}
+/* Small views of the original boards make the games recognizable in the catalog. */
+.arcade-art {
+  display:grid;
+  place-items:center;
+  height:62px;
+  overflow:hidden;
+}
+.arcade-art .arcade-tiles {width:106px;aspect-ratio:9 / 5;gap:1px}
+.arcade-blocks .arcade-art {background:#151528}
+.arcade-maze .arcade-art {background:#0d1529}
+.arcade-maze .arcade-art .arcade-tiles {width:136px;aspect-ratio:9 / 3;gap:0}
+.arcade-snake .arcade-art {background:#35412e}
+.arcade-snake .arcade-art .arcade-tiles {
+  width:106px;
+  aspect-ratio:9 / 4;
+  gap:0;
+  background:#b9c488;
+  padding:4px;
+  outline:2px solid #627052;
+  border-radius:4px;
+}
 
 .arcade-files {padding:14px 14px 18px;border-bottom:1px solid #cfdbd3}
 .arcade-files h3 {margin:.3em 0 .45em}
@@ -50,39 +55,142 @@
 .arcade-locked {color:#763326}
 .arcade-muted {font-size:.87rem}
 
-.arcade-game {min-height:100%;padding:14px;background:#1f2336;color:#f5effe;display:flex;flex-wrap:wrap;gap:14px;align-content:start}
+/* The three cabinets share layout and controls, with separate visual rules for each board. */
+.arcade-game {
+  min-height:100%;
+  padding:14px;
+  background:#101728;
+  color:#f4f3fc;
+  display:flex;
+  flex-wrap:wrap;
+  gap:16px;
+  align-content:start;
+}
+.arcade-game.arcade-maze {background:#0b1528}
+.arcade-game.arcade-snake {background:#222a24;color:#eef6e6}
 .arcade-game-info {flex:1 1 152px;min-width:0}
 .arcade-game header {display:grid;justify-items:start;gap:6px}
-.arcade-score {display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.arcade-score {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  margin-bottom:8px;
+  font-variant-numeric:tabular-nums;
+}
 .arcade-game h3,.arcade-game p {margin:0}
-.arcade-game header p,.arcade-game .arcade-muted {color:#d8d0f0}
-.arcade-play-area {flex:2 1 280px;min-width:0;display:flex;flex-wrap:wrap;gap:10px;align-items:start}
-.arcade-play-controls {flex:1 1 140px;min-width:0}
-.arcade-score {margin-bottom:8px}
-.arcade-board {
-  width:min(100%,clamp(136px,26vh,220px));
-  margin:0 auto;
-  padding:4px;
+.arcade-game header p,.arcade-game .arcade-muted {color:#ced5e6}
+.arcade-game.arcade-snake header p,.arcade-game.arcade-snake .arcade-muted {color:#cbd9c4}
+.arcade-play-area {flex:2 1 292px;min-width:0;display:flex;flex-wrap:wrap;gap:14px;align-items:start}
+.arcade-play-controls {flex:1 1 124px;min-width:0}
+.arcade-tiles {
   display:grid;
   grid-template-columns:repeat(var(--arcade-cols,9),minmax(0,1fr));
-  gap:2px;
-  background:#101321;
-  border:1px solid #6c6d9a;
+  grid-auto-rows:minmax(0,1fr);
+}
+.arcade-tiles i {position:relative;display:block;min-height:0}
+.arcade-board {
+  width:min(100%,clamp(162px,33vh,270px));
+  margin:0 auto;
+  padding:5px;
+  gap:1px;
+  background:#060b15;
+  border:1px solid #506e9b;
   border-radius:8px;
 }
 .arcade-board:focus-visible {outline:3px solid #f6d78e;outline-offset:3px}
-.arcade-board i {display:block;min-height:0;background:#1c2338;border-radius:3px}
-.arcade-board .tone-1 {background:#9da9ff}
-.arcade-board .tone-2 {background:#eb93c4}
-.arcade-board .tone-3 {background:#8ad9bc}
-.arcade-board .tone-4 {background:#f9d078}
-.arcade-board .wall {background:#747196}
-.arcade-board .prize {background:#f9d078;transform:scale(.56) rotate(45deg)}
-.arcade-board .pilot {background:#b3f5e1;border-radius:35%}
-.arcade-board .tail {background:#65bd9f;border-radius:35%}
-.arcade-board .guard {background:#e492a0;transform:scale(.82) rotate(45deg)}
+.arcade-blocks .arcade-board {
+  width:min(100%,clamp(124px,22vh,181px));
+  border:3px solid #587492;
+  background:#070a15;
+  box-shadow:0 0 0 2px #1f2c42;
+}
+.arcade-blocks .arcade-board i {background:#151c2d}
+.arcade-blocks .arcade-tiles .tone-1 {--tile:#ed429a}
+.arcade-blocks .arcade-tiles .tone-2 {--tile:#60e5d3}
+.arcade-blocks .arcade-tiles .tone-3 {--tile:#ffb044}
+.arcade-blocks .arcade-tiles .tone-4 {--tile:#748bff}
+.arcade-blocks .arcade-tiles .tone-5 {--tile:#b7e744}
+.arcade-blocks .arcade-tiles .tone-6 {--tile:#ae65f3}
+.arcade-blocks .arcade-tiles i[class^="tone-"] {
+  background:var(--tile);
+  border-radius:1px;
+  box-shadow:inset 1px 1px 0 #fff8,inset -2px -2px 0 #0005;
+}
+.arcade-blocks-hud {display:flex;align-items:flex-start;gap:16px;margin:6px 0 10px}
+.arcade-blocks-hud span {display:block;color:#ced5e6;font-size:.82rem}
+.arcade-blocks-hud output {font-size:1.2rem;font-weight:700}
+.arcade-next {
+  --arcade-cols:4;
+  width:64px;
+  aspect-ratio:4 / 3;
+  gap:1px;
+  margin-top:3px;
+  padding:4px;
+  border:1px solid #364961;
+  border-radius:4px;
+  background:#080d18;
+}
+.arcade-maze .arcade-board {gap:0;border-color:#4570aa;background:#050915}
+.arcade-maze .arcade-tiles .wall {
+  background:#121c39;
+  box-shadow:inset 0 var(--edge-up,0px) #638efb,
+    inset var(--edge-right,0px) 0 #638efb,
+    inset 0 var(--edge-down,0px) #638efb,
+    inset var(--edge-left,0px) 0 #638efb;
+}
+.arcade-maze .edge-up {--edge-up:2px}
+.arcade-maze .edge-down {--edge-down:-2px}
+.arcade-maze .edge-left {--edge-left:2px}
+.arcade-maze .edge-right {--edge-right:-2px}
+.arcade-tiles .facing-left {--facing:180deg}
+.arcade-tiles .facing-up {--facing:-90deg}
+.arcade-tiles .facing-down {--facing:90deg}
+.arcade-maze .arcade-tiles .prize::after,
+.arcade-maze .arcade-tiles .crumb::after,
+.arcade-maze .arcade-tiles .pilot::after,
+.arcade-maze .arcade-tiles .guard::after,
+.arcade-snake .arcade-tiles .pilot::after,
+.arcade-snake .arcade-tiles .prize::after {
+  content:"";
+  position:absolute;
+}
+.arcade-maze .arcade-tiles .crumb::after {inset:43%;border-radius:100%;background:#ffe5bd}
+.arcade-maze .arcade-tiles .prize::after {inset:30%;transform:rotate(45deg);background:#ffd35b}
+.arcade-maze .arcade-tiles .pilot::after {
+  inset:10%;
+  background:#ffcb4e;
+  clip-path:polygon(0 10%,56% 10%,100% 50%,56% 90%,0 90%,22% 50%);
+  transform:rotate(var(--facing,0deg));
+}
+.arcade-maze .arcade-tiles .guard::after {
+  inset:10%;
+  background:linear-gradient(90deg,#f378b6 0 34%,#881f64 34% 66%,#f378b6 66%);
+  clip-path:polygon(24% 0,76% 0,100% 24%,100% 76%,76% 100%,24% 100%,0 76%,0 24%);
+}
+.arcade-snake .arcade-board {
+  gap:0;
+  padding:8px;
+  border:4px solid #56664a;
+  background:#b9c488;
+  box-shadow:inset 1px 2px 3px #49583c55;
+}
+.arcade-snake .arcade-tiles .tail,.arcade-snake .arcade-tiles .pilot {background:#283620}
+.arcade-snake .arcade-tiles .pilot::after {
+  inset:0;
+  background:radial-gradient(circle at 68% 32%,#d1dda1 0 9%,transparent 12%),
+    radial-gradient(circle at 68% 68%,#d1dda1 0 9%,transparent 12%);
+  transform:rotate(var(--facing,0deg));
+}
+.arcade-snake .arcade-tiles .prize::after {
+  inset:18%;
+  background:#344328;
+  clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%);
+}
 .arcade-directions {margin-top:8px}
 .arcade-directions button {min-width:44px;min-height:40px;padding:2px 9px;font-size:1.15rem}
 .arcade-game .secondary-button {background:#eee9fc;color:#292442;border-color:#eee9fc}
 .arcade-profile {display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;background:#2c3047;border-radius:8px;margin:12px auto 0;padding:10px;max-width:430px}
+.arcade-snake .arcade-profile {background:#344033}
 .arcade-profile p {flex-basis:100%}
