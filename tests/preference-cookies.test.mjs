@@ -1,6 +1,6 @@
-import '../js/network.js';import '../js/settings.js';import '../js/cloud.js';import '../js/media.js';import '../js/web.js';
-import '../js/privacy.js';import '../js/auth.js';import '../js/vpn.js';import '../js/phishing.js';import '../js/mitm.js';import '../js/mail.js';import '../js/ads.js';import '../js/simulation.js';
-import '../js/browser-navigation.js';import '../js/map.js';import '../js/browser-ui.js';
+import '../scripts/network.js';import '../scripts/settings.js';import '../scripts/cloud.js';import '../scripts/media.js';import '../scripts/web.js';
+import '../scripts/privacy.js';import '../scripts/auth.js';import '../scripts/vpn.js';import '../scripts/phishing.js';import '../scripts/mitm.js';import '../scripts/mail.js';import '../scripts/ads.js';import '../scripts/simulation.js';
+import '../scripts/browser-navigation.js';import '../scripts/map.js';import '../scripts/browser-ui.js';
 import test from 'node:test';import assert from 'node:assert/strict';
 const {Network,LabSettings,Simulation,BrowserNavigation,LibraryPreferences,WebCookies,browserView,requestText,responseBody,libraryHTML}=globalThis.InternetLab;
 const create=(features=[])=>new Simulation(new Network(new LabSettings({features})));

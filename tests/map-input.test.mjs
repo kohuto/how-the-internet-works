@@ -1,5 +1,5 @@
-import '../js/network.js';
-import '../js/map.js';
+import '../scripts/network.js';
+import '../scripts/map.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 

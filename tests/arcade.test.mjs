@@ -1,9 +1,9 @@
-import '../js/network.js';import '../js/settings.js';import '../js/cloud.js';import '../js/media.js';
-import '../js/web.js';import '../js/privacy.js';import '../js/auth.js';import '../js/vpn.js';
-import '../js/phishing.js';import '../js/mitm.js';import '../js/mail.js';import '../js/ads.js';
-import '../js/whatsapp.js';import '../js/arcade-lesson.js';import '../js/arcade-games.js';import '../js/simulation.js';
-import '../js/map.js';import '../js/packet-ui.js';
-import '../js/cloud-ui.js';
+import '../scripts/network.js';import '../scripts/settings.js';import '../scripts/cloud.js';import '../scripts/media.js';
+import '../scripts/web.js';import '../scripts/privacy.js';import '../scripts/auth.js';import '../scripts/vpn.js';
+import '../scripts/phishing.js';import '../scripts/mitm.js';import '../scripts/mail.js';import '../scripts/ads.js';
+import '../scripts/whatsapp.js';import '../scripts/arcade-lesson.js';import '../scripts/arcade-games.js';import '../scripts/simulation.js';
+import '../scripts/map.js';import '../scripts/packet-ui.js';
+import '../scripts/cloud-ui.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 

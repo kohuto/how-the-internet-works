@@ -355,7 +355,7 @@ Ověřované principy: [MDN — cookies třetích stran a omezení prohlížeč�
 3. Počkejte na dokončení publikování. Projekt otevřete na adrese `https://UZIVATEL.github.io/REPOZITAR/` uvedené v nastavení Pages.
 4. Další verze zveřejníte běžným nahráním změněných souborů nebo commitem do stejné větve. Vlastní workflow, balíčky a build nejsou potřeba. Při změně JS/CSS současně zvyšte `v=117` v odpovídajících cestách v `index.html`, aby prohlížeče rychleji načetly novou verzi prostředků.
 
-Všechny cesty jsou relativní (`./assets/…`, `./js/…`), proto aplikace funguje i v podcestě projektových GitHub Pages. Soubor `.nojekyll` ponechá statické soubory bez zpracování Jekyllem.
+Všechny cesty jsou relativní (`./assets/…`, `./scripts/…`), proto aplikace funguje i v podcestě projektových GitHub Pages. Soubor `.nojekyll` ponechá statické soubory bez zpracování Jekyllem.
 
 Postup odpovídá [dokumentaci GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
@@ -364,62 +364,62 @@ Postup odpovídá [dokumentaci GitHub Pages](https://docs.github.com/en/pages/ge
 - `tests/auth.test.mjs`: ověření registrace, přihlášení, serverových relací, HTTP/HTTPS, zákazu/expirace cookies, výpadků, izolace účtů a seznamů Přehrát později.
 - `tests/youtube-ui.test.mjs`: stránka videí, formuláře, profil, seznam, dvousloupcová databáze, překlady, HTML zdroj a escapování.
 
-- `js/packet-ui.js`: přepínání společné zjednodušené hlavičky a oddělených IP/TCP/UDP hlaviček, volitelné TTL, samostatné zobrazení ethernetových/Wi-Fi rámců a vždy dostupná data.
+- `scripts/packet-ui.js`: přepínání společné zjednodušené hlavičky a oddělených IP/TCP/UDP hlaviček, volitelné TTL, samostatné zobrazení ethernetových/Wi-Fi rámců a vždy dostupná data.
 - `tests/tcp-reassembly.test.mjs`: skutečné skládání podle TCP SEQ při jiném pořadí příchodu, duplicitách, překryvech, chybějících bajtech a přetočení 32bitového čítače; kontrola médií i pošty.
 - `tests/packet-ui.test.mjs`: společná/rozlišená hlavička a nezávislé TTL, základní HTTP obsah, média, odstranění historie, UDP/DNS, MAC a ochrana TLS/VPN/pošty.
-- `js/settings.js`: katalog rozšíření, automatické návaznosti a samostatné volby zobrazovaných podrobností.
-- `js/settings-ui.js`: nastavení rozdělené do kategorií Základní, Rozšiřující a Pokročilé, se změnami nanečisto a jejich společným použitím.
-- `js/network.js` (`RouterFirewall`), `js/firewall-ui.js`, `assets/firewall.css`, `tests/firewall.test.mjs`: stavový filtr domácí přípojky, pravidla HTTP/IP, protokol, štít v mapě a testy souběhu s NATem, TLS, VPN a ostatními přípojkami.
+- `scripts/settings.js`: katalog rozšíření, automatické návaznosti a samostatné volby zobrazovaných podrobností.
+- `scripts/settings-ui.js`: nastavení rozdělené do kategorií Základní, Rozšiřující a Pokročilé, se změnami nanečisto a jejich společným použitím.
+- `scripts/network.js` (`RouterFirewall`), `scripts/firewall-ui.js`, `assets/firewall.css`, `tests/firewall.test.mjs`: stavový filtr domácí přípojky, pravidla HTTP/IP, protokol, štít v mapě a testy souběhu s NATem, TLS, VPN a ostatními přípojkami.
 - `tests/junctions.test.mjs`: společné a rozlišené zobrazení, přímé předávání bez kopií a učení MAC v základním režimu, původní rozesílání po zapnutí volby, zachování zamýšlených tras a běžícího přenosu, odstranění naplánovaných kopií při přepnutí, výpadky, místní tisk, hosting, Wi-Fi, satelit, kavárna, Instagram a VPN.
 - `assets/settings.css`: vždy dostupné tlačítko a přístupné dialogové okno nastavení.
 - `tests/settings.test.mjs`: 24 testů základního webu, závislostí, dostupnosti topologie/aplikací, jednotlivých rozšíření, oddělení reklamy, volitelného DNS včetně cache/A, nezávislého TLS a Cookies ve všech osmi kombinacích DNS/TLS/Cookies, chybějících cookie hlaviček a relací, návaznosti reklamy, HTTP formulářů, historie adres, certifikátů, MITM, bezpečných operací a zachování síťového chování při skrytých podrobnostech.
-- `js/transfer-journey.js`: prezentační životní cyklus automatického přenosu, odložené přechody na mapu a návrat výsledku, ochrana ruční navigace a popisy uživatelských akcí.
-- `js/network.js`: zařízení, linky, rozhraní, adresy, MAC učení, aktuální směrovací tabulky a stavové překlady NAT/PAT.
-- `js/cloud.js`: místní a cloudové soubory, uživatelská práva, verze, přijaté náhledy, samostatná kopie v centru B a výsledky operací.
-- `js/cloud-ui.js` a `assets/cloud.css`: oddělené aplikace Soubory a Cloud, místní i cloudový editor, výběr souboru pro nahrání, náhled a sdílení v počítači i telefonu.
-- `js/media.js`: typy obsahu, deterministické bajty, počty samostatných paketů, formátování a lokální náhledy.
+- `scripts/transfer-journey.js`: prezentační životní cyklus automatického přenosu, odložené přechody na mapu a návrat výsledku, ochrana ruční navigace a popisy uživatelských akcí.
+- `scripts/network.js`: zařízení, linky, rozhraní, adresy, MAC učení, aktuální směrovací tabulky a stavové překlady NAT/PAT.
+- `scripts/cloud.js`: místní a cloudové soubory, uživatelská práva, verze, přijaté náhledy, samostatná kopie v centru B a výsledky operací.
+- `scripts/cloud-ui.js` a `assets/cloud.css`: oddělené aplikace Soubory a Cloud, místní i cloudový editor, výběr souboru pro nahrání, náhled a sdílení v počítači i telefonu.
+- `scripts/media.js`: typy obsahu, deterministické bajty, počty samostatných paketů, formátování a lokální náhledy.
 - `tests/vpn-ui.test.mjs`: samostatná volitelná aplikace na klientských zařízeních, oddělení od fyzického připojení, stav před prvním přenosem, skutečný tunel, výpadky bez nechráněného návratu a nezávislost klientů.
-- `js/vpn.js`: oddělené vnitřní pakety a VPN obaly, ověření záznamů a konců tunelu, rozbalení, výstupní NAT a návrat.
-- `js/mitm.js`: pozorování na skutečné cestě, HTTP zásah, připravený nedůvěryhodný TLS protějšek a poškození chráněných dat bez dešifrování.
-- `js/connection-ui.js` a `assets/connection.css`: seznam Wi-Fi s přepínačem v záhlaví a formulářem hesla, mobilní data na telefonu a Podrobnosti připojení. Ethernet se do seznamu sítí nevkládá.
-- `js/mitm-ui.js`: pojmenování a zapínání hotspotu útočníka a přehled skutečně zachycených paketů.
-- `js/mail.js`: zkrácené požadavky a odpovědi SMTP/IMAP se společným Gmailem, uložení do samostatných schránek, potvrzené místní odeslané kopie, IMAP snímky a místní stav přečtení, volitelně chráněné části proudu, čitelné SMTP/IMAP bajty a jejich složení.
-- `js/mail-ui.js` a `assets/gmail.css`: zjednodušený Gmail pěti běžných klientů a počítače útočníka, doručená a potvrzená odeslaná pošta, statická grafická podoba vyhledávání a okno nové zprávy bez ukládání konceptů, čtení a odpovědi a detail společného serveru.
+- `scripts/vpn.js`: oddělené vnitřní pakety a VPN obaly, ověření záznamů a konců tunelu, rozbalení, výstupní NAT a návrat.
+- `scripts/mitm.js`: pozorování na skutečné cestě, HTTP zásah, připravený nedůvěryhodný TLS protějšek a poškození chráněných dat bez dešifrování.
+- `scripts/connection-ui.js` a `assets/connection.css`: seznam Wi-Fi s přepínačem v záhlaví a formulářem hesla, mobilní data na telefonu a Podrobnosti připojení. Ethernet se do seznamu sítí nevkládá.
+- `scripts/mitm-ui.js`: pojmenování a zapínání hotspotu útočníka a přehled skutečně zachycených paketů.
+- `scripts/mail.js`: zkrácené požadavky a odpovědi SMTP/IMAP se společným Gmailem, uložení do samostatných schránek, potvrzené místní odeslané kopie, IMAP snímky a místní stav přečtení, volitelně chráněné části proudu, čitelné SMTP/IMAP bajty a jejich složení.
+- `scripts/mail-ui.js` a `assets/gmail.css`: zjednodušený Gmail pěti běžných klientů a počítače útočníka, doručená a potvrzená odeslaná pošta, statická grafická podoba vyhledávání a okno nové zprávy bez ukládání konceptů, čtení a odpovědi a detail společného serveru.
 - `tests/https-levels.test.mjs`: vazba HTTPS/TLS, dvě a pět zpráv nezávisle na DNS, čitelný HTTP přenos v obou úrovních, chráněný formulář, historie, integrita a identita serveru, cookies/účty/soukromí, reklama, pošta a správa webu bez handshake.
 - `tests/optional-tls.test.mjs`: společné vypnutí/zapnutí ochrany přenosu pro poštu, správu podvodného webu a reklamu; skutečné čitelné bajty, UTF-8 a TCP SEQ, doručení až po úplné odpovědi, opakování bez duplikátů, nezávislá VPN a všechny přístupové sítě.
 - `tests/mail-ui.test.mjs`: ochrana zpráv dosud nenačtených ze serveru, čekání Odeslaných na SMTP potvrzení, nezávislé místní kopie, hledání a bezpečné zobrazení obsahu i vstupních polí, prohlížení serverových zpráv před načtením klientem a nezměněné příznaky, oddělené schránky a bezpečné náhledy odkazů.
-- `js/phishing.js`: pevný phishingový e-mail a formulář, místní blokování, serverové záznamy a volitelně chráněné správcovské API.
-- `js/phishing-ui.js`: samostatná Správa webu v doupěti, odkaz do nové zprávy v Gmailu, načtené záznamy, falešná YouTube a detail podvodného serveru.
-- `js/ads.js`: samostatné partnerské stránky, vložený reklamní požadavek, profil podle vlastní cookie, serverový výběr a oddělené doručení banneru, nastavení propojení a výpadky.
-- `js/ads-ui.js`: nabídka webů, e-shop a zprávy, reklama s vysvětlením, ovládání reklamní cookie a správcovský pohled.
-- `js/auth.js`: skutečný PBKDF2, modelové účty, registrace, ověřování přihlášení, serverová platnost relací a oddělené seznamy Přehrát později. Asynchronní výpočet zapisuje databázi pouze v navazujícím kroku simulace.
-- `js/auth-ui.js`: jednoduchý registrační a přihlašovací formulář, profil a odhlášení. Na serveru rozbalovací databáze se dvěma sloupci jméno/otisk, zvýrazněním kontrolovaného či vytvořeného řádku a samostatným přehledem relací.
-- `js/privacy.js`: vazba na ověřené relace, osobní profily a historie, přístup a výmaz na serveru, samostatný doklad, opakování žádosti a oddělené klientské kopie.
-- `js/privacy-ui.js`: nabídka Soukromí a moje údaje v YouTube a správcovský pohled na webovém serveru.
-- `js/web.js`: výukový model cookies prvé strany, výběr hlaviček, příjem, platnost, záznamy serveru a model TLS, neprůhledné chráněné záznamy oddělené od koncových dat, kontrola integrity, adresy, HTML uložené stránky YouTube a čitelná reprezentace HTTP.
-- `js/simulation.js`: časová fronta diskrétních událostí, souběžné přenosy paketů, předání zprávy přes Instagram, čekání a potvrzení přečtení, segmentace cloudových požadavků, odpovědí a kopie mezi centry.
+- `scripts/phishing.js`: pevný phishingový e-mail a formulář, místní blokování, serverové záznamy a volitelně chráněné správcovské API.
+- `scripts/phishing-ui.js`: samostatná Správa webu v doupěti, odkaz do nové zprávy v Gmailu, načtené záznamy, falešná YouTube a detail podvodného serveru.
+- `scripts/ads.js`: samostatné partnerské stránky, vložený reklamní požadavek, profil podle vlastní cookie, serverový výběr a oddělené doručení banneru, nastavení propojení a výpadky.
+- `scripts/ads-ui.js`: nabídka webů, e-shop a zprávy, reklama s vysvětlením, ovládání reklamní cookie a správcovský pohled.
+- `scripts/auth.js`: skutečný PBKDF2, modelové účty, registrace, ověřování přihlášení, serverová platnost relací a oddělené seznamy Přehrát později. Asynchronní výpočet zapisuje databázi pouze v navazujícím kroku simulace.
+- `scripts/auth-ui.js`: jednoduchý registrační a přihlašovací formulář, profil a odhlášení. Na serveru rozbalovací databáze se dvěma sloupci jméno/otisk, zvýrazněním kontrolovaného či vytvořeného řádku a samostatným přehledem relací.
+- `scripts/privacy.js`: vazba na ověřené relace, osobní profily a historie, přístup a výmaz na serveru, samostatný doklad, opakování žádosti a oddělené klientské kopie.
+- `scripts/privacy-ui.js`: nabídka Soukromí a moje údaje v YouTube a správcovský pohled na webovém serveru.
+- `scripts/web.js`: výukový model cookies prvé strany, výběr hlaviček, příjem, platnost, záznamy serveru a model TLS, neprůhledné chráněné záznamy oddělené od koncových dat, kontrola integrity, adresy, HTML uložené stránky YouTube a čitelná reprezentace HTTP.
+- `scripts/simulation.js`: časová fronta diskrétních událostí, souběžné přenosy paketů, předání zprávy přes Instagram, čekání a potvrzení přečtení, segmentace cloudových požadavků, odpovědí a kopie mezi centry.
 - `tests/backbone.test.mjs`: 35 samostatných páteřních podsítí, zachování rozhraní, přepočítání tras a TTL; výpadek každého jednoho páteřního spoje i routeru v základní, úplné a každé samostatně zapnuté sestavě; doručení zpráv při sedmi různých výpadcích a fotky přes W po odpojení E–N.
 - `tests/map-layout.test.mjs`: křížení, překryvy spojů, odstupy od zařízení a oblastí, délky úseků a výřezy všech sestav.
-- `js/map.js`: SVG scéna, pohyb paketů, měřítka a výběr.
-- `js/computer.js`: monitory notebooků, obrazovka telefonu, nastavení připojení a aplikace odvozené ze společného modelu.
-- `js/instagram-ui.js`: oba směry chatu, historie doručených zpráv, přílohy, stavy doručení a přečtení. Historie patří účtu: tvůj počítač, telefon a notebook na chatě sdílejí přijaté i odeslané zprávy se správným směrem bublin. Na ostatních vlastních zařízeních se odeslaná zpráva objeví po převzetí serverem; příjemce ji dál uvidí až po úplném doručení. Potvrzení přečtení může odeslat kterékoli zařízení příjemcova účtu, na kterém je chat otevřený.
-- `js/browser-navigation.js`: karty, snímky dokumentů, historie a sdílené cookies/DNS v jednom zařízení.
-- `js/server-ui.js`: společný seznam souborů a náhled uložené stránky pro detaily webových serverů.
-- `js/browser-ui.js`: horní lišta prohlížeče, web YouTube, nabídka, cookies a podrobnosti přenosu.
+- `scripts/map.js`: SVG scéna, pohyb paketů, měřítka a výběr.
+- `scripts/computer.js`: monitory notebooků, obrazovka telefonu, nastavení připojení a aplikace odvozené ze společného modelu.
+- `scripts/instagram-ui.js`: oba směry chatu, historie doručených zpráv, přílohy, stavy doručení a přečtení. Historie patří účtu: tvůj počítač, telefon a notebook na chatě sdílejí přijaté i odeslané zprávy se správným směrem bublin. Na ostatních vlastních zařízeních se odeslaná zpráva objeví po převzetí serverem; příjemce ji dál uvidí až po úplném doručení. Potvrzení přečtení může odeslat kterékoli zařízení příjemcova účtu, na kterém je chat otevřený.
+- `scripts/browser-navigation.js`: karty, snímky dokumentů, historie a sdílené cookies/DNS v jednom zařízení.
+- `scripts/server-ui.js`: společný seznam souborů a náhled uložené stránky pro detaily webových serverů.
+- `scripts/browser-ui.js`: horní lišta prohlížeče, web YouTube, nabídka, cookies a podrobnosti přenosu.
 - `tests/browser-navigation.test.mjs`: osm testů historie, skutečných nových odpovědí, izolace dokumentů, sdílení cookies, zařízení, TLS a blokování změny karet během přenosu.
-- `js/transfer-history.js` a `tests/transfer-history.test.mjs`: vratné stavy přenosu, zachování vazeb objektů a interních stavů služeb, opětovný průchod bez duplicit, asynchronní výpočty a omezená historie.
+- `scripts/transfer-history.js` a `tests/transfer-history.test.mjs`: vratné stavy přenosu, zachování vazeb objektů a interních stavů služeb, opětovný průchod bez duplicit, asynchronní výpočty a omezená historie.
 - `tests/visible-steps.test.mjs`: krokování po zařízeních, samostatné DNS/TLS/šifrování a blokování firewallem, úplné přijetí zpráv, čekání a výpočet na serveru, satelitní úseky, zachování všech vnitřních událostí a návrat o celý viditelný krok.
 - `tests/transfer-journey.test.mjs`: automatické zmenšení a návrat původní aplikace podle skutečného dokončení přenosu, všechny explicitní akce, chyby a offline příjemce, pauza/inspekce/asynchronní čekání, ruční navigace, opakování/reset/vypnutí a klientský výsledek při pokračující replikaci.
 - `tests/browser-errors.test.mjs`: čtyři příčiny chyby webu, DNS přes VPN a cache, časování zčervenání/zmizení a následné chyby, pozastavení při inspekci, zrušení starých časovačů, krok zpět a zachování předchozího dokumentu.
 - `tests/device-power.test.mjs`: výchozí připojení a prázdné aplikace po restartu, izolace ostatních zařízení a serverů, ukončení rozpracovaných přenosů, serverová pošta, čekající Instagram a vymazání místních karet a ovládání.
 - `tests/instagram-chat.test.mjs`: obousměrné zprávy, historie, skutečná viditelnost po doručení, přílohy, porty/NAT/VPN, offline příjemce, kontrola zpráv při každém doručení, ztracený požadavek, ztráta NAT po přijetí kontroly a potvrzení přečtení.
-- `js/app.js`: ovládání monitoru, detailů a přehrávání.
-- `js/tutorial.js`: volitelný úvodní průvodce a sledování skutečných kroků prvního přenosu.
+- `scripts/app.js`: ovládání monitoru, detailů a přehrávání.
+- `scripts/tutorial.js`: volitelný úvodní průvodce a sledování skutečných kroků prvního přenosu.
 - `tests/tutorial.test.mjs`: pořadí seznámení, volitelný přenos, doručení, odchody, chyby a preference zobrazení.
 - `assets/style.css`: rozložení mapy a detailů pro počítač, tablet a telefon.
 - `assets/computer.css`: vzhled monitoru, plochy a aplikací.
 - `assets/browser.css`: čistá podoba prohlížeče a rozložení pro notebooky i telefon.
-- `assets/instagram.css`: rozložení přímých zpráv, bubliny, přílohy a ovládání pro notebooky i telefon.
+- `assets/instagram-ui.css`: rozložení přímých zpráv, bubliny, přílohy a ovládání pro notebooky i telefon.
 - `tests/cafe-wifi.test.mjs`: počáteční odpojení, kontrola hesla bez obcházení, dostupnost a názvy sítí, stejné názvy s odlišnou identitou, ruční volba hosta, odpojení při vypnutí/přejmenování, zachování Wi-Fi při výpadku internetové přípojky a bezpečné vykreslení polí.
 - `tests/mitm.test.mjs`: 14 testů samostatné sítě/NAT, volby skutečné cesty, chybné kopie rámce, okamžiku HTTP změny a doručení, HTTP cookies/formuláře, ochrany HTTPS, odmítnutí certifikátu a poškozeného záznamu, VPN, výpadků, ostatních domácností, přepínání Wi-Fi, opakování, mezí přehledu a návaznosti Pošty/phishingu.
 - `tests/phishing-ui.test.mjs`: oddělený Gmail a Správa webu, shodná adresa odesílatele a vložený odkaz v SMTP, odeslaná kopie až po potvrzení a oddělení zachycených údajů do skutečně načteného správcovského přehledu.

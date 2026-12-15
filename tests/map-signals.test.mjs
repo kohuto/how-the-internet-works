@@ -1,7 +1,7 @@
-import '../js/network.js';
-import '../js/settings.js';
-import '../js/cloud.js';
-import '../js/map.js';
+import '../scripts/network.js';
+import '../scripts/settings.js';
+import '../scripts/cloud.js';
+import '../scripts/map.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 

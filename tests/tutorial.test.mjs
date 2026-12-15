@@ -1,6 +1,6 @@
-import '../js/network.js';
-import '../js/map.js';
-import '../js/tutorial.js';
+import '../scripts/network.js';
+import '../scripts/map.js';
+import '../scripts/tutorial.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 const {TutorialState,TutorialPanel,tutorialProgress}=globalThis.InternetLab;
